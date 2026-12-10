@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Smuggler's Lost Manifest</title>
+<meta name="description" content="A 40 to 50 minute classroom CLUE-style escape room for 7th and 8th grade. Teams take the 3D tour of Mohenjo-daro and Dholavira, open nine chests with codes only the tour shows, decide which rival guide is telling the truth, and cross out suspects, places and items until they can name who smuggled what, and where it was hidden.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* VOICE a classroom mystery escape room: dramatic, playful, readable for 12 to 14 year olds
+   IDEA locked in the trade office with a tampered manifest; two rival guides feed you tips, one honest per chest
+   COLOUR night office: felt green ground, mahogany, brass, aged paper; terracotta Brick Guide, lapis Stone Guide
+   TYPE Limelight deco display, Josefin Sans reading, Special Elite notes and codes */
+:root{color-scheme:dark;--felt:#173d31;--felt2:#1f4d3e;--wood:#4a2418;--wood2:#6b3524;--brass:#e0b45a;--paper:#f1e4c8;--ink:#2a1d14;--muted:#b9c7b8;--line:#3f6b5a;--brick:#c8643c;--brick2:#8f3f22;--stone:#5b8fc9;--stone2:#2f5784;--ok:#86d39a;--bad:#f08a72}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--felt);background-image:radial-gradient(circle at 30% 0,#24584a 0,transparent 60%);color:var(--paper);font:17px/1.55 "Josefin Sans",system-ui,sans-serif;min-height:100vh}
+a{color:var(--brass)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(16px,3vw)}
+h1,h2,h3{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.15;margin:0;letter-spacing:.01em}
+header{background:linear-gradient(#2b130c,var(--wood));border-bottom:5px double var(--brass)}
+.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding-block:14px}
+.brand h1{font-size:clamp(22px,3vw,32px);color:var(--brass)}
+.brand p{margin:2px 0 0;color:#e9d6b4;font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{background:rgba(0,0,0,.25);border:1px solid var(--wood2);border-radius:999px;padding:6px 14px;font-family:"Special Elite",monospace;font-size:15px;white-space:nowrap}
+.pill b{color:var(--brass);font-weight:400}
+.btn{border:2px solid var(--brass);background:transparent;color:var(--brass);border-radius:10px;padding:9px 16px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.btn:hover{background:rgba(224,180,90,.12)}
+.btn.solid{background:var(--brass);color:#24180f}
+.btn.solid:hover{background:#f0c86d}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:6px 12px;min-height:38px;font-size:15px}
+main{padding-block:22px 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:920px){.grid{grid-template-columns:1fr}}
+.card{background:rgba(10,30,24,.55);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card+.card{margin-top:22px}
+.eyebrow{font-family:"Special Elite",monospace;color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.lockhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:12px}
+.lockhead h2{font-size:clamp(22px,2.6vw,30px);color:var(--brass)}
+.stopbadge{font-family:"Special Elite",monospace;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:14px}
+.riddle{background:var(--paper);color:var(--ink);border-radius:12px;padding:16px 18px;font-family:"Special Elite",monospace;font-size:17px;margin:14px 0;box-shadow:inset 0 0 0 2px #c9b48c}
+.codebox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.codebox input{background:#0d221b;border:2px solid var(--brass);border-radius:10px;padding:10px 14px;font-family:"Special Elite",monospace;font-size:22px;letter-spacing:.2em;text-transform:uppercase;width:min(100%,300px)}
+.small{font-family:"Special Elite",monospace;color:var(--muted);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.msg{border-radius:10px;padding:10px 14px;margin:12px 0;font-size:16px}
+.msg.ok{background:rgba(134,211,154,.12);border:1px solid var(--ok)}
+.msg.bad{background:rgba(240,138,114,.12);border:1px solid var(--bad)}
+.msg.info{background:rgba(224,180,90,.1);border:1px solid var(--wood2)}
+.wait{font-family:"Special Elite",monospace;color:var(--bad)}
+.argue{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media (max-width:620px){.argue{grid-template-columns:1fr}}
+.guide{border-radius:14px;padding:14px 16px;display:flex;flex-direction:column}
+.guide.b{background:linear-gradient(160deg,rgba(200,100,60,.3),rgba(143,63,34,.18));border:2px solid var(--brick)}
+.guide.s{background:linear-gradient(160deg,rgba(91,143,201,.3),rgba(47,87,132,.18));border:2px solid var(--stone)}
+.guide .who{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:6px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none}
+.b .av{background:var(--brick2)}
+.s .av{background:var(--stone2)}
+.guide .claim{margin:0 0 8px}
+.guide .tip{margin:0;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.25);font-size:16px}
+.guide .pick{margin-top:auto}
+.guide .pickwrap{margin-top:12px}
+.b .pick{border-color:var(--brick);color:#ffd2bd}
+.s .pick{border-color:var(--stone);color:#d3e6ff}
+/* notes sheet */
+.notes{background:var(--paper);color:var(--ink);border-radius:14px;padding:16px 18px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.notes h3{font-size:22px;color:var(--wood2)}
+.notes .cat{font-family:"Special Elite",monospace;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#6d5a45;margin:12px 0 4px;border-bottom:1px solid #cdb98f;padding-bottom:2px}
+.notes ul{list-style:none;margin:0;padding:0}
+.notes li{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:16px}
+.notes li .ic{width:22px;text-align:center}
+.notes li.x{color:#9a8a74}
+.notes li.x .nm{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#9b1c26}
+.notes li .mk{margin-left:auto;font-family:"Special Elite",monospace;font-size:13px;color:#9b1c26}
+.notes .left{margin-top:10px;font-family:"Special Elite",monospace;font-size:14px;color:#6d5a45}
+/* chest track */
+.track{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;margin-top:12px}
+.track span{height:34px;border-radius:8px;display:grid;place-items:center;font-size:16px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.track span.open{border-color:var(--ok)}
+.track span.now{border-color:var(--brass);box-shadow:0 0 0 2px rgba(224,180,90,.35)}
+.track span.cp{border-style:dashed}
+.journal ol{margin:8px 0 0;padding-left:20px;font-size:15px}
+.journal li{margin-bottom:8px}
+.tag{font-family:"Special Elite",monospace;font-size:13px;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.tag.b{background:var(--brick2)}
+.tag.s{background:var(--stone2)}
+.linkish{background:none;border:none;color:var(--brass);text-decoration:underline;padding:0;font-size:14px}
+/* setup */
+.setup{max-width:680px;margin:24px auto;text-align:center}
+.setup h2{font-size:clamp(28px,4vw,42px);color:var(--brass);margin-bottom:10px}
+.setup label{display:block;text-align:left;font-weight:700;margin:18px 0 6px}
+.setup input,select{width:100%;background:#0d221b;border:2px solid var(--line);border-radius:10px;padding:12px 14px;font-size:18px}
+textarea{width:100%;background:#0d221b;border:2px solid var(--line);border-radius:10px;padding:12px 14px;font-size:17px;min-height:110px;resize:vertical}
+.acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+@media (max-width:620px){.acc{grid-template-columns:1fr}}
+.acc label{font-weight:700;font-size:15px}
+dialog{background:#123329;color:var(--paper);border:2px solid var(--brass);border-radius:16px;max-width:min(720px,94vw);padding:22px 24px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h2{color:var(--brass);margin-bottom:10px}
+dialog ol{padding-left:22px}
+dialog li{margin-bottom:8px}
+.key td,.key th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;font-size:15px;vertical-align:top}
+.key{border-collapse:collapse;width:100%}
+footer{color:var(--muted);font-size:14px;padding-block:20px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.cert{background:var(--paper);color:var(--ink);border:6px double var(--wood2);border-radius:14px;padding:26px;text-align:center}
+.cert h2{color:var(--wood2);font-size:32px}
+.cert .big{font-family:"Special Elite",monospace;font-size:19px}
+.cert blockquote{text-align:left;background:#fff8e8;border-left:4px solid var(--wood2);margin:14px 0;padding:10px 14px}
+@media print{header,footer,.noprint{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hd">
+    <div class="brand">
+      <h1>The Smuggler's Lost Manifest</h1>
+      <p>A mystery escape room through the Mohenjo-daro and Dholavira 3D tour</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<footer>
+  <div class="wrap">
+    <span>7th &amp; 8th Grade Social Studies · Indus Valley</span>
+    <span>
+      <button class="linkish" id="helpBtn">How to play</button> ·
+      <button class="linkish" id="newBtn">Start over</button> ·
+      <button class="linkish" id="teachBtn">Teacher key</button>
+    </span>
+  </div>
+</footer>
+
+<dialog id="howDlg">
+  <h2>How to play</h2>
+  <ol>
+    <li>Someone changed the city's trade manifest and smuggled a treasure out. The sealed envelope holds three answers: <b>WHO</b> the smuggler is, <b>WHERE</b> they hid it, and <b>WHAT</b> they smuggled.</li>
+    <li>Your notes sheet starts with 4 suspects, 4 places and 4 items, and every one of them is still possible.</li>
+    <li>There are 9 locked chests. Each one matches a few stops on the <a href="https://lighthearted-churros-5613c2.netlify.app/" target="_blank" rel="noopener">3D tour</a>. The code is something you can only find in the tour itself, like a label on the screen, a stop's title, or what you see there.</li>
+    <li>Inside each chest, two rival guides each give you a tip. <b>Only one of them is telling the truth.</b> Check their facts against the tour narration, then trust the honest guide. Their tip crosses one card off your notes.</li>
+    <li>Trust a liar and you'll cross off the wrong card. Two checkpoint locks, one after each city, only open if every card you've crossed off is really innocent.</li>
+    <li>When one suspect, one place and one item are left, make your accusation and explain the evidence.</li>
+  </ol>
+  <p><b>Tip:</b> keep the tour open in a second tab and play it alongside the game. Every team's case is different, so another table's answers won't help you.</p>
+  <div class="row"><button class="btn solid" id="howClose">Got it</button></div>
+</dialog>
+<dialog id="keyDlg">
+  <h2>Teacher key</h2>
+  <div id="keyBody"></div>
+  <div class="row"><button class="btn" id="keyClose">Close</button></div>
+</dialog>
+
+<script>
+const TOUR='https://lighthearted-churros-5613c2.netlify.app/';
+const CARDS={
+ who:[{n:'Purple Bead Maker',ic:'📿',d:'master bead artisan'},{n:'Blue Water Keeper',ic:'💧',d:'looks after wells and drains'},{n:'White Seal Carver',ic:'🪨',d:'carves the stone seals'},{n:'Red Merchant',ic:'🧺',d:'courtyard trader'}],
+ where:[{n:'The Great Bath',ic:'🛁',d:'Mohenjo-daro'},{n:'The Great Hall',ic:'🏛️',d:'Mohenjo-daro'},{n:'The Eastern Reservoir',ic:'🌊',d:'Dholavira'},{n:'The North Gate',ic:'🚪',d:'Dholavira'}],
+ what:[{n:'Stone Weight',ic:'⚖️',d:'a cube-shaped trade weight'},{n:'Unicorn Seal',ic:'🦄',d:'a carved stamp seal'},{n:'Bale of Cotton',ic:'🧶',d:'the region’s first cash crop'},{n:'Gypsum Sign',ic:'🪧',d:'from the great signboard'}]
+};
+const CATS=['who','where','what'],CATN={who:'Suspects (WHO)',where:'Places (WHERE)',what:'Items (WHAT)'};
+// Chest codes come from things only the tour shows: on-screen labels, stop titles and numbers, and the scene itself.
+// Guide claims come from the tour narration (true) or contradict it (false).
+const CHESTS=[
+ {city:'Mohenjo-daro',stops:'Mohenjo-daro stops 1 to 3',name:'The Dock Crate',ic:'⚓',
+  q:'At stop 1, a label floats over the water on the right. It says the Indus River flows ____ to the sea. Read the screen, not the narration.',a:['SOUTH'],
+  hint:'Stop 1, look at the bottom right corner of the 3D view for "Indus River ↓ flows ___ to the sea."',
+  T:'Mohenjo-daro was planned from the start. Its streets cross in a grid, wide enough for ox carts.',
+  F:'Mohenjo-daro just grew slowly around its farmland, the same way cities in Egypt did.',src:'Stop 2, The Lower Town'},
+ {city:'Mohenjo-daro',stops:'Mohenjo-daro stops 4 to 6',name:'The Market Basket',ic:'🧺',
+  q:'At stop 4, Market Day, a cart is coming down the street toward you. What color are the two oxen pulling it?',a:['WHITE','CREAM','OFFWHITE','IVORY','BEIGE','GRAY','GREY','LIGHTGRAY','LIGHTGREY'],
+  hint:'Stop 4, look straight down the middle of the street for a cart with two oxen.',
+  T:'Mohenjo-daro had more than 700 brick-lined wells, about one for every three houses.',
+  F:'The whole city shared one public well, so people waited in line for water every day.',src:'Stop 6, Wells'},
+ {city:'Mohenjo-daro',stops:'Mohenjo-daro stops 7 and 8',name:'The Drain Grate',ic:'🕳️',
+  q:'Find the stop number of "Covered Drains", then the stop number of "Crafts, Seals and Play". Type the two numbers together.',a:['78'],
+  hint:'The caption box says "STOP _ OF 15" above each title.',
+  T:'Almost every house had a bathroom joined by clay pipes to covered brick drains under the street.',
+  F:'Only the richest family had a drain. Everyone else dumped waste water into the open street.',src:'Stop 7, Covered Drains'},
+ {city:'Mohenjo-daro',stops:'Mohenjo-daro stops 9 to 11',name:'The Citadel Strongbox',ic:'🧰',
+  q:'Go to the stop called "The Citadel", then press ▶ once. Type the LAST word of the next stop’s title.',a:['BATH'],
+  hint:'The Citadel is stop 9. The title of stop 10 is "The Great ____".',
+  T:'No temples, palaces or royal tombs have been found in Mohenjo-daro.',
+  F:'The king’s palace stood on the Citadel, right next to the Great Bath.',src:'Stop 10, The Great Bath'},
+ {city:'Mohenjo-daro',stops:'Mohenjo-daro stops 12 to 15',name:'The Granary Sack',ic:'🌾',
+  q:'How many stops does the Mohenjo-daro tour have? Type that number, then the stop number of "The Pillared Hall" right after it.',a:['1514'],
+  hint:'The caption says "STOP _ OF __". The Pillared Hall is one of the last stops.',
+  T:'No grain was ever found in the so-called Granary. Many archaeologists now call it the Great Hall.',
+  F:'Archaeologists found piles of burned grain inside the Great Granary.',src:'Stop 12, The Great Hall'},
+ {city:'Dholavira',stops:'Dholavira stops 1 to 3',name:'The Water Jar',ic:'🏺',
+  q:'Switch to Dholavira. The title of stop 2 ends with one word. What is it?',a:['WATER'],
+  hint:'Stop 2 is called "A City Ringed by _____".',
+  T:'Rain might not fall for years here, so people stored water in reservoirs cut into the rock.',
+  F:'Dholavira sat on a huge river, so it never had to store water.',src:'Dholavira stops 1 and 2'},
+ {city:'Dholavira',stops:'Dholavira stops 4 to 7',name:'The Stonecutter’s Chest',ic:'🪓',
+  q:'Stop 4’s title is "Dams and ______". Fill in the last word.',a:['CANALS'],
+  hint:'Look at the title of Dholavira stop 4.',
+  T:'Dholavira was built mostly of stone, which took far more work to cut and move than brick.',
+  F:'Dholavira was built of baked brick, exactly like Mohenjo-daro.',src:'Dholavira stop 5, The Fortifications'},
+ {city:'Dholavira',stops:'Dholavira stops 8 to 10',name:'The Signboard Case',ic:'🪧',
+  q:'At the signboard stop, the caption admits that the signs shown on screen are only ___________.',a:['APPROXIMATE','APPROXIMATES'],
+  hint:'Read the very end of the caption at Dholavira stop 10, in parentheses.',
+  T:'No one can read the script on the signboard yet. It’s the same script found on the seals.',
+  F:'Experts finally read the signboard. It says "Welcome to Dholavira."',src:'Dholavira stop 10, The Signboard'},
+ {city:'Dholavira',stops:'Dholavira stops 11 to 14',name:'The Memorial Chest',ic:'☸️',
+  q:'How many stops does the Dholavira tour have? Type that number, then the stop number of "Memorial Circles" right after it.',a:['1413'],
+  hint:'The caption says "STOP _ OF __". Memorial Circles is near the end.',
+  T:'The memorial circles look like graves, but no human remains were found inside them.',
+  F:'Rulers were found buried inside every memorial circle, with their treasure.',src:'Dholavira stop 13, Memorial Circles'}
+];
+const CHECKS={4:'Mohenjo-daro checkpoint',8:'Dholavira checkpoint'};
+const WAIT_CODE=15,WAIT_CHECK=30,HINT_PEN=60,CHECK_PEN=60;
+
+// ---- seeded case ----
+function hash(s){let h1=0xdeadbeef^0,h2=0x41c6ce57^0;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0))>>>0}
+function rng(seed){let a=hash(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuffle=(arr,r)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function makeCase(team){
+  const r=rng('manifest|'+norm(team));
+  const env={};CATS.forEach(c=>env[c]=Math.floor(r()*4));
+  let clears=[];CATS.forEach(c=>{for(let k=0;k<4;k++)if(k!==env[c])clears.push({c,k})});
+  // every city gets at least one clear from each category
+  for(let tries=0;tries<200;tries++){clears=shuffle(clears,r);const a=new Set(clears.slice(0,5).map(x=>x.c)),b=new Set(clears.slice(5).map(x=>x.c));if(a.size===3&&b.size===3)break}
+  const chests=clears.map(x=>{const honest=r()<.5?'b':'s';const others=[0,1,2,3].filter(k=>k!==x.k);const lie=others[Math.floor(r()*others.length)];return{c:x.c,truthCard:x.k,lieCard:lie,honest}});
+  return{env,chests};
+}
+const tipText=(c,k)=>{const n=CARDS[c][k].n;return c==='who'?`${n} was with me all night, so they're innocent. Cross them off.`:c==='where'?`I guarded ${n} all night. Nothing was hidden there.`:`I just saw the ${n} safe in the storeroom, so it isn't the smuggled item.`};
+
+// ---- state ----
+let S=null,CASE=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY=t=>'slmx:'+norm(t);
+const now=()=>Date.now();
+function save(){if(!S)return;try{localStorage.setItem(KEY(S.team),JSON.stringify(S));localStorage.setItem('slmx:last',S.team)}catch(e){}}
+function load(t){try{const o=JSON.parse(localStorage.getItem(KEY(t)));return o&&o.v===1?o:null}catch(e){return null}}
+function elapsed(){if(!S)return 0;return Math.floor(((S.doneAt||now())-S.start)/1000)+S.pen}
+const fmt=sec=>Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+function crossed(){const x={who:new Set(),where:new Set(),what:new Set()};S.picks.forEach((p,k)=>{if(!p)return;const ch=CASE.chests[k];x[ch.c].add(p===ch.honest?ch.truthCard:ch.lieCard)});return x}
+function guideSays(k,g){const ch=CASE.chests[k],C=CHESTS[k];const honest=g===ch.honest;return{claim:honest?C.T:C.F,tip:tipText(ch.c,honest?ch.truthCard:ch.lieCard)}}
+
+function stats(){
+  const el=$('#stats');
+  if(!S){el.innerHTML=`<a class="btn sm" href="${TOUR}" target="_blank" rel="noopener">Open 3D tour ↗</a>`;return}
+  const opened=S.picks.filter(Boolean).length;
+  el.innerHTML=`<span class="pill">Team <b>${esc(S.team)}</b></span><span class="pill">Time <b id="clock">${fmt(elapsed())}</b></span><span class="pill">Chests <b>${opened}/9</b></span><a class="btn sm" href="${TOUR}" target="_blank" rel="noopener">Open 3D tour ↗</a>`;
+}
+setInterval(()=>{const c=$('#clock');if(c&&S)c.textContent=fmt(elapsed());document.querySelectorAll('[data-until]').forEach(x=>{const left=Math.ceil((+x.dataset.until-now())/1000);if(left<=0)render();else x.textContent=x.dataset.label+' '+left+'s'})},500);
+const waitBadge=l=>S.until>now()?`<p class="wait" data-until="${S.until}" data-label="${l}">${l} ${Math.ceil((S.until-now())/1000)}s</p>`:'';
+
+function setup(){
+  const last=(()=>{try{return localStorage.getItem('slmx:last')||''}catch(e){return ''}})();
+  $('#app').innerHTML=`<section class="setup card">
+    <div class="eyebrow">The trade office · after dark</div>
+    <h2>The manifest has been changed.</h2>
+    <p>Every trade good that leaves the Indus cities is written on the manifest. Last night someone scratched one line out and smuggled a treasure away. The answer is sealed in an envelope: <b>who</b> did it, <b>where</b> they hid it, and <b>what</b> they took.</p>
+    <p>Two rival tour guides say they know what happened. The <b style="color:#ffb08c">Brick Guide</b> is from Mohenjo-daro and the <b style="color:#a9cdf6">Stone Guide</b> is from Dholavira. At every chest, one of them is honest and the other is lying. The 3D tour is the only way to tell which is which.</p>
+    <label for="team">Team name (your teacher may give you one)</label>
+    <input id="team" maxlength="30" autocomplete="off" placeholder="e.g. Table 4, 3rd hour" value="${esc(last)}">
+    <div class="row" style="justify-content:center;margin-top:18px">
+      <button class="btn solid" id="go">Open the case</button>
+      <a class="btn" href="${TOUR}" target="_blank" rel="noopener">Open 3D tour ↗</a>
+    </div>
+    <p class="small" style="margin-top:14px">Your team name sets your own case, different from every other team's. To keep going after closing the tab, type the exact same name.</p>
+  </section>`;
+  stats();
+  $('#go').onclick=()=>{const t=$('#team').value.trim();if(!t){$('#team').focus();return}
+    S=load(t);const fresh=!S;CASE=makeCase(t);
+    if(fresh)S={v:1,team:t,start:now(),pen:0,i:0,phase:'code',picks:Array(9).fill(null),hintShown:{},wrongs:0,until:0,cp:{},doneAt:0,acc:null,why:'',msg:''};
+    save();render();if(fresh)$('#howDlg').showModal()};
+  $('#team').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+}
+
+function notesView(){
+  const x=crossed();
+  const left=CATS.map(c=>4-x[c].size);
+  return `<div class="notes"><h3>Detective notes</h3>
+  ${CATS.map(c=>`<div class="cat">${CATN[c]}</div><ul>${CARDS[c].map((cd,k)=>{const is=x[c].has(k);return `<li class="${is?'x':''}"><span class="ic">${cd.ic}</span><span class="nm">${esc(cd.n)}</span>${is?'<span class="mk">cleared</span>':''}</li>`}).join('')}</ul>`).join('')}
+  <div class="left">Still possible: ${left[0]} who · ${left[1]} where · ${left[2]} what</div></div>`;
+}
+function trackView(){
+  let h='';for(let k=0;k<9;k++){const st=S.picks[k]?'open':(k===S.i&&!S.doneAt?'now':'');h+=`<span class="${st}" title="${esc(CHESTS[k].name)}">${S.picks[k]?'🔓':CHESTS[k].ic}</span>`;if(CHECKS[k])h+=`<span class="cp ${S.cp[k]?'open':''}" title="${CHECKS[k]}">${S.cp[k]?'✅':'🔒'}</span>`}
+  return `<div class="card"><div class="eyebrow">Your path · 9 chests and 2 checkpoints</div><div class="track">${h}</div></div>`;
+}
+function journalView(editable){
+  const rows=S.picks.map((p,k)=>{if(!p)return '';const g=guideSays(k,p);return `<li><b>${esc(CHESTS[k].name)}</b>: you trusted the <span class="tag ${p}">${p==='b'?'Brick Guide':'Stone Guide'}</span>.<br><span style="color:var(--muted)">"${esc(g.claim)}"</span>${editable!=null&&k<=editable?`<br><button class="linkish" data-flip="${k}">Change my mind: trust the ${p==='b'?'Stone':'Brick'} Guide instead</button>`:''}</li>`}).join('');
+  return `<div class="card journal"><div class="eyebrow">Case journal</div>${rows?`<ol>${rows}</ol>`:'<p style="color:var(--muted)">Every guide you trust is recorded here.</p>'}</div>`;
+}
+
+function chestView(){
+  const k=S.i,C=CHESTS[k],locked=S.until>now();
+  let h=`<div class="card"><div class="lockhead"><div><div class="eyebrow">Chest ${k+1} of 9 · ${C.city}</div><h2>${C.ic} ${esc(C.name)}</h2></div><span class="stopbadge">Tour: ${esc(C.stops)}</span></div>`;
+  if(S.phase==='code'){
+    h+=`<p>Go to <b>${esc(C.stops)}</b> on the tour. Watch and listen to these stops, because the guides will argue about them. Then find the code.</p>
+    <div class="riddle">${esc(C.q)}</div>
+    <div class="codebox"><input id="code" maxlength="16" autocomplete="off" aria-label="Code" ${locked?'disabled':''}><button class="btn solid" id="try" ${locked?'disabled':''}>Try the lock</button></div>
+    ${S.msg?`<div class="msg bad">${esc(S.msg)}</div>`:''}${waitBadge('Lock jammed. Try again in')}
+    ${S.hintShown[k]?`<div class="msg info">💡 ${esc(C.hint)}</div>`:`<div class="row"><button class="btn sm" id="hint">💡 Hint (+1 minute)</button></div>`}`;
+  }else{
+    const B=guideSays(k,'b'),St=guideSays(k,'s');
+    h+=`<div class="msg ok">The chest is open. Inside, both guides are waiting with a tip. Only one of them is telling the truth about ${esc(C.stops)}.</div>
+    <div class="argue">
+      <div class="guide b"><div class="who"><span class="av">🧱</span>Brick Guide</div><p class="claim">"${esc(B.claim)}"</p><p class="tip">Tip: ${esc(B.tip)}</p><div class="pickwrap"><button class="btn sm pick" data-pick="b">Trust the Brick Guide</button></div></div>
+      <div class="guide s"><div class="who"><span class="av">🪨</span>Stone Guide</div><p class="claim">"${esc(St.claim)}"</p><p class="tip">Tip: ${esc(St.tip)}</p><div class="pickwrap"><button class="btn sm pick" data-pick="s">Trust the Stone Guide</button></div></div>
+    </div>
+    <p class="small">Not sure? Replay ${esc(C.stops)} on the tour before you choose. Nobody will tell you if you're right until the checkpoint.</p>`;
+  }
+  return h+'</div>';
+}
+function checkView(k){
+  const locked=S.until>now();
+  return `<div class="card"><div class="eyebrow">${CHECKS[k]}</div><h2 style="color:var(--brass)">🔒 Checkpoint lock</h2>
+  <p>This lock only opens if every card you crossed off so far is truly innocent. That means you trusted the honest guide at every chest.</p>
+  <p>If it stays shut, look back at your case journal, check the guides' facts against the tour, and change your mind where you need to. Each failed try adds 1 minute.</p>
+  <div class="row"><button class="btn solid" id="testCp" ${locked?'disabled':''}>Test the lock</button></div>
+  ${S.msg?`<div class="msg bad">${esc(S.msg)}</div>`:''}${waitBadge('The lock is resetting.')}</div>`;
+}
+function accuseView(){
+  const x=crossed();
+  const opts=c=>CARDS[c].map((cd,k)=>`<option value="${k}" ${x[c].has(k)?'disabled':''} ${S.acc&&+S.acc[c]===k?'selected':''}>${esc(cd.n)}${x[c].has(k)?' (cleared)':''}</option>`).join('');
+  return `<div class="card"><div class="eyebrow">The sealed envelope</div><h2 style="color:var(--brass)">Make your accusation</h2>
+  <p>Only one suspect, one place and one item are left on your notes. Name them, then explain how you know.</p>
+  <div class="acc">${CATS.map(c=>`<div><label for="a_${c}">${c.toUpperCase()}</label><select id="a_${c}"><option value="">Choose…</option>${opts(c)}</select></div>`).join('')}</div>
+  <label for="why" style="font-weight:700">How the tour helped you crack it (at least 25 words):</label>
+  <textarea id="why" placeholder="We knew the ___ Guide was lying at the ___ because the tour said ___. That let us clear ___.">${esc(S.why||'')}</textarea>
+  <p class="small" id="wc"></p>
+  ${S.msg?`<div class="msg bad">${esc(S.msg)}</div>`:''}
+  <div class="row"><button class="btn solid" id="accuse">Open the envelope</button></div></div>`;
+}
+function certView(){
+  const e=CASE.env;
+  return `<div class="cert"><div class="eyebrow" style="color:#6d5a45">Case closed</div>
+  <h2>Team ${esc(S.team)} solved it!</h2>
+  <p class="big">${esc(CARDS.who[e.who].n)} smuggled the ${esc(CARDS.what[e.what].n)} and hid it at ${esc(CARDS.where[e.where].n)}.</p>
+  <p class="big">Time: ${fmt(elapsed())} · Wrong codes: ${S.wrongs}</p>
+  <blockquote><b>Our evidence:</b><br>${esc(S.why)}</blockquote>
+  <div class="row noprint" style="justify-content:center"><button class="btn solid" onclick="print()">Print or save as PDF</button></div></div>`;
+}
+
+function render(){
+  stats();
+  if(!S)return setup();
+  if(!CASE)CASE=makeCase(S.team);
+  let main,editable=null;
+  if(S.doneAt)main=certView();
+  else if(S.phase==='check'){main=checkView(S.i);editable=S.i}
+  else if(S.phase==='accuse')main=accuseView();
+  else main=chestView();
+  $('#app').innerHTML=`<div class="grid"><div>${main}${trackView()}${journalView(editable)}</div><div>${notesView()}</div></div>`;
+  bind();
+}
+function bind(){
+  const tr=$('#try');if(tr){const go=()=>{const C=CHESTS[S.i];const g=norm($('#code').value);if(!g)return;
+    if(C.a.includes(g)){S.phase='argue';S.msg='';S.until=0}
+    else{S.wrongs++;S.msg='The lock won’t budge. The answer is somewhere in the tour, on the screen or in the caption.';S.until=now()+WAIT_CODE*1000}
+    save();render()};tr.onclick=go;$('#code').onkeydown=e=>{if(e.key==='Enter')go()};$('#code').focus()}
+  const hi=$('#hint');if(hi)hi.onclick=()=>{S.pen+=HINT_PEN;S.hintShown[S.i]=1;save();render()};
+  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+    S.picks[S.i]=b.dataset.pick;S.msg='';
+    if(CHECKS[S.i])S.phase='check';else{S.i++;S.phase='code'}
+    save();render();scrollTo(0,0)});
+  document.querySelectorAll('[data-flip]').forEach(b=>b.onclick=()=>{const k=+b.dataset.flip;S.picks[k]=S.picks[k]==='b'?'s':'b';save();render()});
+  const cp=$('#testCp');if(cp)cp.onclick=()=>{
+    const bad=S.picks.slice(0,S.i+1).some((p,k)=>p!==CASE.chests[k].honest);
+    if(!bad){S.cp[S.i]=true;S.msg='';S.until=0;if(S.i>=8)S.phase='accuse';else{S.i++;S.phase='code'}}
+    else{S.pen+=CHECK_PEN;S.msg='Click. The lock stays shut. At least one guide you trusted was lying. Recheck their facts against the tour.';S.until=now()+WAIT_CHECK*1000}
+    save();render();scrollTo(0,0)};
+  const why=$('#why');if(why){const wc=()=>{$('#wc').textContent=why.value.trim().split(/\s+/).filter(Boolean).length+' words (at least 25)'};wc();why.oninput=()=>{wc();S.why=why.value;save()};
+    $('#accuse').onclick=()=>{const a={};CATS.forEach(c=>a[c]=$('#a_'+c).value);S.acc=a;S.why=why.value;
+      const n=why.value.trim().split(/\s+/).filter(Boolean).length;
+      if(CATS.some(c=>a[c]===''))S.msg='Choose a suspect, a place and an item.';
+      else if(n<25)S.msg='Explain your evidence in at least 25 words.';
+      else if(CATS.some(c=>+a[c]!==CASE.env[c]))S.msg='That isn’t what’s in the envelope. Look at your notes: which cards are still not crossed off?';
+      else{S.doneAt=now();S.msg=''}
+      save();render();scrollTo(0,0)}}
+}
+function teacher(){
+  $('#keyBody').innerHTML=`<p>Enter the teacher code to see the answers.</p><div class="codebox"><input id="tk" type="password" autocomplete="off" aria-label="Teacher code" style="font-size:18px;letter-spacing:.1em"><button class="btn solid" id="tkGo">Show key</button></div><p class="small" id="tkMsg"></p>`;
+  $('#keyDlg').showModal();
+  const go=()=>{if(norm($('#tk').value)!=='SEAL400'){$('#tkMsg').textContent='That code is not right.';return}
+    $('#keyBody').innerHTML=`<p>Codes are the same for every team. Tips and the solution change with the team name.</p>
+    <table class="key"><tr><th>#</th><th>Chest</th><th>Code</th><th>Honest fact</th></tr>${CHESTS.map((C,k)=>`<tr><td>${k+1}</td><td>${esc(C.name)}<br><span style="color:var(--muted)">${esc(C.stops)}</span></td><td><b>${C.a[0]}</b></td><td>${esc(C.T)}<br><span style="color:var(--muted)">${esc(C.src)}</span></td></tr>`).join('')}</table>
+    <label for="tteam" style="display:block;font-weight:700;margin-top:14px">Look up a team's solution (type the exact team name)</label>
+    <div class="codebox"><input id="tteam" autocomplete="off" style="font-size:17px;letter-spacing:0;text-transform:none"><button class="btn sm" id="tLook">Look up</button></div><div id="tOut"></div>`;
+    const look=()=>{const t=$('#tteam').value.trim();if(!t)return;const c=makeCase(t);
+      $('#tOut').innerHTML=`<p><b>${esc(t)}:</b> ${esc(CARDS.who[c.env.who].n)} · ${esc(CARDS.where[c.env.where].n)} · ${esc(CARDS.what[c.env.what].n)}</p><p class="small">Honest guide by chest: ${c.chests.map((x,k)=>(k+1)+' '+(x.honest==='b'?'Brick':'Stone')).join(', ')}</p>`};
+    $('#tLook').onclick=look;$('#tteam').onkeydown=e=>{if(e.key==='Enter')look()}};
+  $('#tkGo').onclick=go;$('#tk').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+$('#helpBtn').onclick=()=>$('#howDlg').showModal();
+$('#howClose').onclick=()=>$('#howDlg').close();
+$('#keyClose').onclick=()=>$('#keyDlg').close();
+$('#teachBtn').onclick=teacher;
+$('#newBtn').onclick=()=>{if(S){try{localStorage.removeItem(KEY(S.team));localStorage.removeItem('slmx:last')}catch(e){}}S=null;CASE=null;render()};
+render();
+</script>
+</body>
+</html>
