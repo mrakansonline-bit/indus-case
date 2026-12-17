@@ -1,0 +1,46 @@
+/* Shared look with the Smuggler's Lost Manifest game:
+   felt green, mahogany, brass, aged paper; Limelight titles, Josefin Sans text, Special Elite labels */
+html body{--felt:#173d31;--felt2:#1f4d3e;--wood:#4a2418;--wood2:#6b3524;--brass:#e0b45a;--paper:#f1e4c8;--ink2:#2a1d14;--muted2:#b9c7b8;
+  --ink:#f1e4c8;--muted:#cdd7cb;--line:#3f6b5a;--accent:#e0b45a;--panel:rgba(16,42,34,.88);--mo:#e0b45a;--dh:#7fb0e0;
+  font-family:"Josefin Sans",system-ui,sans-serif}
+html body h1,html body h2,html body h3,html body .serif,html body .lbl{font-family:Limelight,Georgia,serif;font-weight:400;letter-spacing:.01em}
+html body .eyebrow,html body #caption .step,html body .where,html body kbd,html body #hud,html body #loading,html body .keys{font-family:"Special Elite",monospace;letter-spacing:.06em}
+html body a{color:var(--brass)}
+/* panels and buttons */
+html body .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+html body #start .card{border:2px solid var(--brass);box-shadow:0 0 0 6px rgba(74,36,24,.85),0 20px 50px rgba(0,0,0,.5)}
+html body #start h1,html body #caption h2,html body #info h3{color:var(--brass);font-weight:400}
+html body .btn{background:transparent;color:var(--brass);border:2px solid var(--brass);border-radius:10px;font-weight:700}
+html body .btn:hover{background:rgba(224,180,90,.14)}
+html body .btn.primary,html body a.btn.primary{background:var(--brass);color:#24180f;border-color:var(--brass)}
+html body .btn.primary:hover{background:#f0c86d;filter:none}
+html body select.btn{background:#0d221b;color:var(--paper);border-color:var(--line)}
+html body select.btn option{color:#111;background:#fff}
+html body #dots i.on,html body #prog{background:var(--brass)}
+html body #caption{border-top:4px double var(--brass)}
+html body #topbar .btn{background:rgba(13,34,27,.85)}
+/* city picker page */
+html body:not(:has(canvas)){background:var(--felt);background-image:radial-gradient(circle at 30% 0,#24584a 0,transparent 60%)}
+html body main h1{color:var(--brass)}
+html body .card:not(.panel){background:rgba(10,30,24,.55);border:1px solid var(--line);border-radius:16px}
+html body .card h2{color:var(--brass)}
+html body .card .where{color:var(--muted2)}
+html body .mo a.primary,html body .dh a.primary,html body .both a.btn{background:var(--brass);color:#24180f;border:2px solid var(--brass)}
+html body a.btn{border:2px solid var(--brass);color:var(--brass);background:transparent;font-weight:700;border-radius:10px}
+html body .both{background:linear-gradient(#2b130c,var(--wood));border:2px solid var(--brass)}
+html body .tip{border-color:var(--line);background:rgba(10,30,24,.45)}
+html body .case{background:linear-gradient(#2b130c,var(--wood));border:2px solid var(--brass)}
+html body .case input{border:2px solid var(--brass);background:#0d221b;font-family:"Special Elite",monospace}
+/* clue panel: keep the paper case file, use the game's type */
+html body #casePanel{font-family:"Josefin Sans",system-ui,sans-serif;background:var(--paper);border:2px solid var(--brass);border-radius:14px}
+html body #casePanel .cp-head{background:linear-gradient(#2b130c,var(--wood));border-bottom:5px double var(--brass)}
+html body #casePanel h3{font-family:Limelight,Georgia,serif;font-weight:400;color:var(--brass)}
+html body #casePanel .cp-kind,html body #casePanel h4{font-family:"Special Elite",monospace;letter-spacing:.06em}
+html body #casePanel .quote{font-family:"Special Elite",monospace;font-size:17px}
+html body #casePanel .stamp b{font-family:"Special Elite",monospace}
+html body #casePanel .cp-btn{background:var(--brass);color:#24180f;border:2px solid var(--wood2);border-radius:10px}
+html body #caseEntry{background:rgba(74,36,24,.5);border:2px solid var(--brass)}
+html body #caseEntry label{font-family:"Special Elite",monospace;color:var(--brass)}
+html body #caseEntry input{background:#0d221b;border:2px solid var(--brass);font-family:"Special Elite",monospace}
+html body .card h2,html body .case h3,html body .both h3,html body #start h1,html body #caption h2,html body #info h3{font-family:Limelight,Georgia,serif;font-weight:400}
+html body .case h3 i,html body .case h3 em{font-style:normal}
