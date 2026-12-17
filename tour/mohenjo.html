@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mohenjo-daro — A Walk Through the Ancient City</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#f6efe3; --muted:rgba(246,239,227,.72); --panel:rgba(28,20,14,.78); --line:rgba(246,226,196,.18); --accent:#d9944a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#d8cbb4; color:var(--ink); font-family:Inter, system-ui, sans-serif; }
+  canvas#c { display:block; width:100vw; height:100vh; touch-action:none; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+  .serif { font-family:"Cormorant Garamond", Georgia, serif; }
+  button { font-family:inherit; }
+  a.btn { text-decoration:none; display:inline-flex; align-items:center; }
+  .vsel { max-width:150px; padding:6px 6px; }
+  .vsel option { color:#111; }
+  #caption .ctl { flex-wrap:wrap; }
+  #caption #dots { flex:1 1 100%; order:-1; margin-bottom:4px; }
+  .btn { background:rgba(255,255,255,.08); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer; font-size:13px; }
+  .btn:hover { background:rgba(255,255,255,.16); }
+  .btn.primary { background:var(--accent); color:#24150a; border-color:transparent; font-weight:600; }
+  .btn.primary:hover { filter:brightness(1.06); }
+
+  #start { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at center, rgba(30,18,10,.35), rgba(20,12,6,.8)); }
+  #start .card { width:min(560px,92vw); padding:30px 32px 26px; }
+  #start .eyebrow { letter-spacing:.18em; text-transform:uppercase; font-size:11px; color:var(--accent); font-weight:600; }
+  #start h1 { margin:6px 0 4px; font-size:44px; line-height:1; font-weight:700; }
+  #start p { color:var(--muted); font-size:14px; line-height:1.55; margin:10px 0 0; }
+  #start .row { display:flex; gap:10px; margin-top:22px; flex-wrap:wrap; }
+  #start .row .btn { padding:12px 18px; font-size:15px; flex:1; min-width:180px; }
+  #start .keys { margin-top:18px; font-size:12px; color:var(--muted); line-height:1.8; }
+  kbd { font:11px ui-monospace, Menlo, monospace; background:rgba(255,255,255,.1); border:1px solid var(--line); border-bottom-width:2px; padding:1px 5px; border-radius:4px; color:var(--ink); }
+  #loading { font-size:12px; color:var(--muted); margin-top:14px; }
+
+  #caption { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); width:min(720px,94vw); padding:18px 22px 14px; z-index:5; display:none; }
+  #caption .step { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+  #caption h2 { margin:4px 0 6px; font-size:30px; line-height:1.05; font-weight:700; }
+  #caption p { margin:0; font-size:14.5px; line-height:1.55; color:var(--muted); min-height:44px; }
+  #caption .ctl { display:flex; align-items:center; gap:8px; margin-top:12px; }
+  #dots { display:flex; gap:5px; flex:1; }
+  #dots i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.22); cursor:pointer; }
+  #dots i.on { background:var(--accent); }
+  #prog { position:absolute; left:0; bottom:0; height:2px; background:var(--accent); border-radius:0 0 0 12px; width:0; }
+
+  #hud { position:fixed; left:12px; top:12px; padding:8px 12px; font:12px/1.5 ui-monospace, Menlo, monospace; z-index:4; display:none; pointer-events:none; }
+  #hud b { color:var(--accent); }
+  #topbar { position:fixed; right:12px; top:12px; display:none; gap:8px; z-index:6; }
+  #cross { position:fixed; left:50%; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; pointer-events:none; display:none; z-index:3; }
+  #cross:before,#cross:after { content:""; position:absolute; background:rgba(255,255,255,.85); }
+  #cross:before { left:6px; top:0; width:2px; height:14px; } #cross:after { top:6px; left:0; height:2px; width:14px; }
+  #labels { position:fixed; inset:0; pointer-events:none; z-index:2; }
+  .lbl { position:absolute; transform:translate(-50%,-100%); white-space:nowrap; font-family:"Cormorant Garamond", serif; font-weight:700; font-size:17px;
+    color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.8), 0 0 12px rgba(0,0,0,.5); padding-bottom:6px; }
+  .lbl:after { content:""; position:absolute; left:50%; bottom:0; width:1px; height:6px; background:rgba(255,255,255,.8); }
+  #info { position:fixed; left:12px; bottom:12px; width:min(380px,92vw); padding:14px 16px; z-index:5; display:none; }
+  #info h3 { margin:0 0 4px; font-size:22px; } #info p { margin:0; font-size:13px; line-height:1.5; color:var(--muted); }
+  #map { position:fixed; inset:0; z-index:15; display:none; align-items:center; justify-content:center; background:rgba(15,10,6,.7); }
+  #mapbox { position:relative; padding:12px; }
+  #mapc { display:block; width:min(82vh,92vw); height:min(82vh,92vw); border-radius:8px; cursor:crosshair; }
+  #me { position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:#ff5a3c; border:2px solid #fff; pointer-events:none; }
+  #mapbox .cap { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:8px; }
+  #water { position:fixed; inset:0; background:rgba(40,90,110,.45); pointer-events:none; display:none; z-index:1; }
+  #stick { position:fixed; width:120px; height:120px; border-radius:50%; border:1px solid rgba(255,255,255,.4); background:rgba(0,0,0,.2); z-index:6; display:none; pointer-events:none; }
+  #stick i { position:absolute; left:40px; top:40px; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.5); }
+  .tbtn { position:fixed; width:58px; height:58px; border-radius:50%; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.35); color:#fff; font-size:12px; font-weight:600; display:none; align-items:center; justify-content:center; z-index:6; user-select:none; -webkit-user-select:none; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="water"></div>
+<div id="labels"></div>
+<div id="cross"></div>
+<div id="hud" class="panel"></div>
+<div id="topbar"><a class="btn" href="index.html">All cities</a><button class="btn" id="bTour">Guided tour</button><button class="btn" id="bMap">Map</button><button class="btn" id="bFly">Fly</button></div>
+<div id="info" class="panel"><h3 class="serif" id="infoT"></h3><p id="infoP"></p></div>
+
+<div id="caption" class="panel">
+  <div class="step" id="cStep"></div>
+  <h2 class="serif" id="cTitle"></h2>
+  <p id="cText"></p>
+  <div class="ctl">
+    <div id="dots"></div>
+    <button class="btn" id="cPrev" title="Previous (←)">◀</button>
+    <button class="btn" id="cPlay" title="Pause / play (P)">❚❚</button>
+    <button class="btn" id="cNext" title="Next (→)">▶</button>
+    <button class="btn" id="cVoice" title="Narration on">🔊</button>
+    <select class="btn vsel" id="vSel" title="Narrator voice"></select>
+    <select class="btn vsel" id="sSel" title="Narration speed"></select>
+    <button class="btn primary" id="cWalk">Explore from here</button>
+    <a class="btn primary" id="cNextCity" href="#" style="display:none"></a>
+  </div>
+  <div id="prog"></div>
+</div>
+
+<div id="map"><div id="mapbox" class="panel"><canvas id="mapc" width="1024" height="1024"></canvas><div id="me"></div>
+  <div class="cap"><span>Click to walk there</span><span><kbd>M</kbd> / <kbd>Esc</kbd> to close</span></div></div></div>
+<div id="stick"><i></i></div>
+<div class="tbtn" id="tJump" style="right:22px;bottom:96px">Jump</div>
+<div class="tbtn" id="tDown" style="right:22px;bottom:24px">Down</div>
+
+<div id="start"><div class="card panel">
+  <div class="eyebrow">Indus Valley · c. 2500 BCE</div>
+  <h1 class="serif">Mohenjo-daro</h1>
+  <p>A reconstruction of the great Indus city at its height, based on the excavated plan: the raised Citadel with the Great Bath, and the brick-built Lower Town with its grid of streets, wells and covered drains.</p>
+  <div class="eyebrow" id="cityStep" style="margin-top:8px"></div>
+  <div class="row">
+    <button class="btn primary" id="sTour" disabled>Start guided tour</button>
+    <button class="btn" id="sWalk" disabled>Explore on foot</button>
+  </div>
+  <div class="keys" id="keyhelp">
+    Walking: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + mouse · <kbd>Space</kbd> jump · <kbd>Shift</kbd> run · <kbd>F</kbd> fly · <kbd>M</kbd> map · <kbd>T</kbd> tour<br>
+    Tour: <kbd>←</kbd> <kbd>→</kbd> step · <kbd>P</kbd> pause
+  </div>
+  <div style="margin-top:12px;font-size:13px"><a href="index.html" style="color:var(--accent)">← Choose a different city</a> · Turn your sound on to hear the narrator.</div>
+  <div id="loading">Building the city…</div>
+</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+const $ = id => document.getElementById(id);
+const isTouch = matchMedia('(pointer: coarse)').matches;
+if (isTouch) $('keyhelp').innerHTML = 'Walking: drag the left side to move, the right side to look. Map and tour buttons are at the top.';
+
+// ---------- seeded random ----------
+let seed = 20250117;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const rr = (a, b) => a + (b - a) * rnd();
+const pick = a => a[(rnd() * a.length) | 0];
+
+// ---------- renderer ----------
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+const HAZE = new THREE.Color('#cfc3ad');
+scene.fog = new THREE.Fog(HAZE, 250, 1900);
+scene.background = HAZE;
+const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 6000);
+camera.rotation.order = 'YXZ';
+
+const sky = new THREE.Mesh(new THREE.SphereGeometry(4500, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { top: { value: new THREE.Color('#6f9fd0') }, hor: { value: HAZE }, sunDir: { value: new THREE.Vector3() } },
+  vertexShader: 'varying vec3 v; void main(){ v=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform vec3 top,hor,sunDir; varying vec3 v; void main(){ float t=pow(max(v.y,0.),.5);
+    vec3 c=mix(hor,top,t); float s=max(dot(normalize(v),sunDir),0.); c+=vec3(1.,.85,.6)*(pow(s,600.)*2.+pow(s,8.)*.18); gl_FragColor=vec4(c,1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`
+}));
+scene.add(sky);
+
+scene.add(new THREE.HemisphereLight('#c9dcef', '#8a6646', 1.1));
+const sun = new THREE.DirectionalLight('#ffeed4', 2.3);
+const SUN_DIR = new THREE.Vector3(0.55, 0.62, 0.38).normalize();
+sky.material.uniforms.sunDir.value.copy(SUN_DIR);
+sun.castShadow = true;
+sun.shadow.mapSize.set(isTouch ? 2048 : 4096, isTouch ? 2048 : 4096);
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+scene.add(sun, sun.target);
+
+// ---------- materials with procedural patterns ----------
+const timeU = { value: 0 };
+function patMat(pattern, opts = {}) {
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, ...opts });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uTime = timeU;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos; varying vec3 vWNrm;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 wp4 = vec4(transformed,1.0); vec3 nn = objectNormal;
+        #ifdef USE_INSTANCING
+          wp4 = instanceMatrix * wp4; nn = mat3(instanceMatrix) * nn;
+        #endif
+        wp4 = modelMatrix * wp4; vWPos = wp4.xyz; vWNrm = normalize(mat3(modelMatrix) * nn);`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vWPos; varying vec3 vWNrm; uniform float uTime;
+        float h12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
+        float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+          return mix(mix(h12(i),h12(i+vec2(1,0)),f.x), mix(h12(i+vec2(0,1)),h12(i+vec2(1,1)),f.x), f.y); }
+        float fbm(vec2 p){ return .5*vn(p)+.25*vn(p*2.03)+.125*vn(p*4.1)+.0625*vn(p*8.3); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        {
+        vec3 an=abs(vWNrm); vec2 uv;
+        if(an.y>0.5) uv=vWPos.xz; else if(an.x>an.z) uv=vec2(vWPos.z,vWPos.y); else uv=vec2(vWPos.x,vWPos.y);
+        float fw=fwidth(uv.x)+fwidth(uv.y);
+        float detail=1.-smoothstep(0.012,0.05,fw);
+        vec3 base=diffuseColor.rgb;
+        #if PATTERN == 1
+          // Harappan baked brick, 7 x 14 x 28 cm (1:2:4), courses with mortar
+          float ch = an.y>0.5 ? 0.15 : 0.08;
+          float row=floor(uv.y/ch);
+          float u=uv.x/0.30 + (mod(row,2.)>0.5 ? 0.5 : 0.);
+          vec2 cell=vec2(floor(u),row);
+          float dx=min(fract(u),1.-fract(u))*0.30, dy=min(fract(uv.y/ch),1.-fract(uv.y/ch))*ch;
+          float mortar=1.-smoothstep(0.004,0.004+fw*.7,min(dx,dy));
+          float v=0.82+0.32*h12(cell+floor(vWPos.xz*0.01)*17.);
+          vec3 bc=base*v*(0.93+0.14*vn(vWPos.xz*0.3+vWPos.y));
+          bc=mix(bc, vec3(0.62,0.52,0.40)*0.75, mortar*0.85);
+          diffuseColor.rgb=mix(base*(0.9+0.2*fbm(uv*0.5)), bc, detail);
+        #elif PATTERN == 2
+          // mud plaster
+          float n=fbm(uv*1.7)*0.6+fbm(uv*9.)*0.4;
+          diffuseColor.rgb=base*(0.84+0.3*n);
+        #elif PATTERN == 3
+          // timber grain
+          float g=vn(vec2(uv.x*1.5, uv.y*28.))*0.6+vn(vec2(uv.x*0.5,uv.y*6.))*0.4;
+          diffuseColor.rgb=base*(0.75+0.45*g);
+        #elif PATTERN == 4
+          // ground: dust, packed earth and sparse grass
+          float big=fbm(vWPos.xz*0.012), mid=fbm(vWPos.xz*0.09), fine=h12(floor(vWPos.xz*12.));
+          vec3 dust=vec3(0.60,0.49,0.35), earth=vec3(0.50,0.39,0.27), grass=vec3(0.36,0.40,0.20);
+          vec3 c=mix(dust,earth,smoothstep(.35,.7,mid));
+          float city = step(-460.,vWPos.x)*step(vWPos.x,440.)*step(-420.,vWPos.z)*step(vWPos.z,420.);
+          float g=smoothstep(.55,.72,big+mid*.3)*(1.-city*.85);
+          float river=smoothstep(560.,700.,vWPos.x)*(1.-step(1300.,vWPos.x));
+          g=max(g, river*.8*smoothstep(.3,.6,mid));
+          c=mix(c,grass,g);
+          c*=0.92+0.16*mix(0.5,fine,detail);
+          diffuseColor.rgb=c*base;
+        #elif PATTERN == 5
+          // water
+          float w=fbm(vWPos.xz*0.15+vec2(uTime*0.05,uTime*0.03))*0.6+fbm(vWPos.xz*0.6-vec2(uTime*0.12,0.))*0.4;
+          diffuseColor.rgb=base*(0.8+0.4*w);
+        #elif PATTERN == 6
+          // cloth / generic subtle noise
+          diffuseColor.rgb=base*(0.9+0.2*fbm(uv*3.));
+        #endif
+        }`);
+  };
+  m.defines = { PATTERN: pattern };
+  m.customProgramCacheKey = () => 'pat' + pattern + (opts.flatShading ? 'f' : '') + (opts.transparent ? 't' : '');
+  return m;
+}
+const M = {
+  brick: patMat(1), plaster: patMat(2), wood: patMat(3), ground: patMat(4, { color: '#ffffff' }),
+  water: patMat(5, { color: '#3f7f86', roughness: 0.25, transparent: true, opacity: 0.86 }),
+  cloth: patMat(6, { side: THREE.DoubleSide }), leaf: patMat(6, { flatShading: true }), plain: patMat(0),
+};
+
+// ---------- collision height map (floor height per 0.5 m cell) ----------
+const X0 = -520, Z0 = -440, CS = 0.5, GW = 2080, GD = 1760;
+const HM = new Float32Array(GW * GD);
+function hmRect(x0, z0, x1, z1, h, mode = 'max') {
+  const a = Math.max(0, Math.floor((x0 - X0) / CS + 0.01)), b = Math.min(GW - 1, Math.ceil((x1 - X0) / CS - 0.01) - 1);
+  const c = Math.max(0, Math.floor((z0 - Z0) / CS + 0.01)), d = Math.min(GD - 1, Math.ceil((z1 - Z0) / CS - 0.01) - 1);
+  for (let z = c; z <= d; z++) for (let x = a; x <= b; x++) {
+    const i = z * GW + x; HM[i] = mode === 'set' ? h : Math.max(HM[i], h);
+  }
+}
+function floorAt(x, z) {
+  const gx = Math.floor((x - X0) / CS), gz = Math.floor((z - Z0) / CS);
+  if (gx >= 0 && gz >= 0 && gx < GW && gz < GD) return HM[gz * GW + gx];
+  if (x > 700 && x < 1300) return -1.6;
+  return 0;
+}
+
+// ---------- instanced geometry batches ----------
+const GEO = {
+  box: new THREE.BoxGeometry(1, 1, 1),
+  cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 18),
+  cyl6: new THREE.CylinderGeometry(0.5, 0.5, 1, 7),
+  cone: new THREE.CylinderGeometry(0.32, 0.5, 1, 10),
+  ico: new THREE.IcosahedronGeometry(1, 1),
+  sph: new THREE.SphereGeometry(1, 12, 8),
+  dome: new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+};
+const batches = new Map();
+function batch(geo, mat, shadow = true) {
+  const k = geo + '|' + mat;
+  if (!batches.has(k)) batches.set(k, { geo, mat, shadow, items: [] });
+  return batches.get(k);
+}
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
+const mapRects = [];  // for the 2D map
+function box(mat, x0, y0, z0, x1, y1, z1, color, solid = true, mapCol) {
+  batch('box', mat).items.push([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, color, 0]);
+  if (solid) hmRect(x0, z0, x1, z1, y1);
+  if (mapCol !== false) mapRects.push([x0, z0, x1, z1, y1, mapCol || color]);
+}
+function prim(geo, mat, cx, cy, cz, sx, sy, sz, color, rotY = 0, shadow = true, tiltZ = 0) {
+  batch(geo, mat, shadow).items.push([cx, cy, cz, sx, sy, sz, color, rotY, tiltZ]);
+}
+function buildBatches() {
+  for (const b of batches.values()) {
+    const im = new THREE.InstancedMesh(GEO[b.geo], M[b.mat], b.items.length);
+    b.items.forEach((it, i) => {
+      _q.setFromEuler(new THREE.Euler(0, it[7], it[8] || 0, 'YXZ'));
+      _m.compose(_p.set(it[0], it[1], it[2]), _q, _s.set(it[3], it[4], it[5]));
+      im.setMatrixAt(i, _m); im.setColorAt(i, _c.set(it[6]));
+    });
+    im.castShadow = b.shadow; im.receiveShadow = true;
+    im.computeBoundingSphere();
+    scene.add(im);
+  }
+}
+
+// ---------- palettes ----------
+const BRICK = ['#a85b3b', '#b2653f', '#9d5034', '#b6714a', '#a4603f', '#ae5f3a'];
+const BRICK_LIGHT = ['#bd7a52', '#c48558', '#b87449'];
+const MUD = ['#c7a477', '#bf9a6b', '#cdae84', '#b99366'];
+const CLOTH = ['#9b3a2b', '#3d5180', '#c28a2f', '#7d5a3a', '#e3d6bd', '#5e6e3a', '#8a2f45'];
+const brick = () => pick(BRICK), mud = () => pick(MUD);
+
+// ---------- ground, river, fields ----------
+{
+  const g1 = new THREE.Mesh(new THREE.PlaneGeometry(3700, 6000, 1, 1), M.ground);
+  g1.rotation.x = -Math.PI / 2; g1.position.set(700 - 1850, 0, 0); g1.receiveShadow = true; scene.add(g1);
+  const g2 = new THREE.Mesh(new THREE.PlaneGeometry(2400, 6000), M.ground);
+  g2.rotation.x = -Math.PI / 2; g2.position.set(1300 + 1200, 0, 0); g2.receiveShadow = true; scene.add(g2);
+  const bed = new THREE.Mesh(new THREE.PlaneGeometry(600, 6000), new THREE.MeshStandardMaterial({ color: '#7a6a52', roughness: 1 }));
+  bed.rotation.x = -Math.PI / 2; bed.position.set(1000, -1.6, 0); scene.add(bed);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(620, 6000, 1, 1), M.water);
+  water.rotation.x = -Math.PI / 2; water.position.set(1000, -0.35, 0); water.receiveShadow = true; scene.add(water);
+  // banks
+  box('plaster', 696, -1.6, -3000, 704, 0, 3000, '#9b8466', false, false);
+  box('plaster', 1296, -1.6, -3000, 1304, 0, 3000, '#9b8466', false, false);
+  // fields between town and river
+  const crops = ['#7c8f3e', '#8fa046', '#b8a05a', '#6f8a3a', '#a99a4e', '#93863f'];
+  for (let z = -900; z < 900; z += rr(40, 70)) {
+    const zz = z + rr(34, 60);
+    for (let x = 455; x < 690;) {
+      const w = rr(35, 70), x1 = Math.min(690, x + w);
+      if (x1 - x > 12) box('plaster', x + 1, 0, z + 1, x1 - 1, 0.25, zz - 1, pick(crops), false, false);
+      x = x1 + 1.5;
+    }
+  }
+  // irrigation canals from the Indus to the fields
+  for (const z of [-620, -330, -40, 250, 540]) {
+    box('plaster', 452, 0, z - 2.2, 702, 0.5, z - 1.5, '#8f7a5c', false, false); box('plaster', 452, 0, z + 1.5, 702, 0.5, z + 2.2, '#8f7a5c', false, false);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(250, 3), M.water); w.rotation.x = -Math.PI / 2; w.position.set(577, 0.32, z); scene.add(w);
+    for (let x = 470; x < 690; x += 45) { const w2 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, rr(40, 70)), M.water); w2.rotation.x = -Math.PI / 2; w2.position.set(x, 0.3, z + (rnd() < 0.5 ? -1 : 1) * 28); scene.add(w2); }
+  }
+  // boats on the Indus
+  for (let i = 0; i < 6; i++) {
+    const bx = rr(780, 1220), bz = rr(-700, 700), ry = rr(-0.3, 0.3);
+    prim('box', 'wood', bx, -0.15, bz, 2.4, 0.9, 9, '#6b4a2c', ry);
+    prim('cyl6', 'wood', bx, 3, bz, 0.18, 6, 0.18, '#5a3d24');
+    prim('box', 'cloth', bx, 3.6, bz + 0.3, 0.05, 4, 3.4, '#e6dcc4', ry);
+  }
+}
+
+// ---------- trees ----------
+function tree(x, z, s = 1, kind = 'round') {
+  if (kind === 'palm') {
+    const h = rr(7, 11) * s;
+    prim('cyl6', 'wood', x, h / 2, z, 0.45, h, 0.45, '#7a6046');
+    for (let k = 0; k < 6; k++) prim('ico', 'leaf', x + Math.cos(k) * 1.6, h + 0.2, z + Math.sin(k) * 1.6, 2.4, 0.5, 1.0, pick(['#55702e', '#4b6a2b', '#607a33']), k);
+    return;
+  }
+  const h = rr(2.5, 4) * s;
+  prim('cyl6', 'wood', x, h / 2, z, 0.5 * s, h, 0.5 * s, '#5d4632');
+  const cr = rr(2.4, 3.6) * s;
+  prim('ico', 'leaf', x, h + cr * 0.55, z, cr * 1.15, cr * 0.75, cr * 1.15, pick(['#5b7330', '#4f6a2c', '#6a7d36', '#4b5f29']), rnd() * 6);
+  prim('ico', 'leaf', x + rr(-1, 1) * s, h + cr * 0.9, z + rr(-1, 1) * s, cr * 0.8, cr * 0.6, cr * 0.8, pick(['#61793a', '#567030']), rnd() * 6);
+}
+
+// ---------- house builder ----------
+const houses = [];
+function roomBox(x0, z0, x1, z1, h, wallCol, plastered) {
+  box(plastered ? 'plaster' : 'brick', x0, 0, z0, x1, h, z1, wallCol);
+  box('plaster', x0 - 0.08, h, z0 - 0.08, x1 + 0.08, h + 0.22, z1 + 0.08, mud(), true, false);
+}
+function courtyardHouse(x0, z0, x1, z1, doorSide, opts = {}) {
+  const w = x1 - x0, d = z1 - z0;
+  const r = Math.min(opts.r || rr(3.6, 5), Math.min(w, d) / 3.2);
+  const two = opts.two ?? rnd() < 0.45;
+  const plastered = rnd() < 0.3;
+  const col = plastered ? mud() : brick();
+  const H1 = 3.9, H2 = 7.4;
+  const hgt = () => (two && rnd() < 0.75 ? H2 : H1) + rr(-0.15, 0.15);
+  const strips = [  // [side, x0,z0,x1,z1, along-axis]
+    ['n', x0, z0, x1, z0 + r, 'x'], ['s', x0, z1 - r, x1, z1, 'x'],
+    ['w', x0, z0 + r, x0 + r, z1 - r, 'z'], ['e', x1 - r, z0 + r, x1, z1 - r, 'z'],
+  ];
+  for (const [side, a0, b0, a1, b1, ax] of strips) {
+    const L = ax === 'x' ? a1 - a0 : b1 - b0;
+    if (L < 1) continue;
+    // door gap
+    let gap = null;
+    if (side === doorSide) { const c = (ax === 'x' ? a0 : b0) + L * rr(0.3, 0.7); gap = [c - 0.75, c + 0.75]; }
+    // split into rooms
+    let s = ax === 'x' ? a0 : b0; const e = ax === 'x' ? a1 : b1;
+    const segs = [];
+    while (s < e - 0.01) { let n = Math.min(e, s + rr(3, 6)); if (e - n < 2) n = e; segs.push([s, n]); s = n; }
+    for (const [p, q] of segs) {
+      const pieces = [];
+      if (gap && gap[0] < q && gap[1] > p) { if (gap[0] > p) pieces.push([p, gap[0]]); if (gap[1] < q) pieces.push([gap[1], q]); }
+      else pieces.push([p, q]);
+      const h = hgt();
+      for (const [u, v] of pieces) {
+        if (v - u < 0.3) continue;
+        if (ax === 'x') roomBox(u, b0, v, b1, h, col, plastered); else roomBox(a0, u, a1, v, h, col, plastered);
+      }
+      if (gap && gap[0] < q && gap[1] > p) {   // lintel + wooden door frame over passage
+        const u = Math.max(p, gap[0]), v = Math.min(q, gap[1]);
+        if (ax === 'x') { box('brick', u, 2.4, b0, v, h, b1, col, false, false); box('wood', u, 2.25, b0 - 0.05, v, 2.4, b1 + 0.05, '#5b3f26', false, false); }
+        else { box('brick', a0, 2.4, u, a1, h, v, col, false, false); box('wood', a0 - 0.05, 2.25, u, a1 + 0.05, 2.4, v, '#5b3f26', false, false); }
+      }
+    }
+  }
+  // courtyard
+  const cx0 = x0 + r, cz0 = z0 + r, cx1 = x1 - r, cz1 = z1 - r;
+  box('brick', cx0, 0, cz0, cx1, 0.06, cz1, pick(BRICK_LIGHT), true, false);
+  const cw = cx1 - cx0, cd = cz1 - cz0;
+  const house = { x0, z0, x1, z1, cx: (cx0 + cx1) / 2, cz: (cz0 + cz1) / 2, well: false, two };
+  if (cw > 3 && cd > 3) {
+    // private well in a corner
+    if (opts.well ?? rnd() < 0.4) {
+      const wx = cx0 + 1.1, wz = cz1 - 1.1; well(wx, wz, 0.55); house.well = true;
+    }
+    // stair to roof
+    if (rnd() < 0.55 && cw > 4) {
+      const n = Math.round((two ? H2 : H1) / 0.3), run = Math.min(cw - 2, n * 0.28), sw = 1.0;
+      for (let i = 0; i < n; i++) {
+        const t = (i + 1) / n, xa = cx1 - run + run * (i / n);
+        box('brick', xa, 0, cz0, xa + run / n + 0.01, (two ? H1 : H1) * t, cz0 + sw, col, true, false);
+      }
+    }
+    // bathing platform & pots
+    if (rnd() < 0.5) box('brick', cx1 - 1.8, 0, cz1 - 1.8, cx1 - 0.2, 0.12, cz1 - 0.2, '#c28a5e', true, false);
+    for (let k = 0, nk = (rnd() * 4) | 0; k < nk; k++) {
+      const px = rr(cx0 + 0.5, cx1 - 0.5), pz = rr(cz0 + 0.5, cz1 - 0.5);
+      prim('sph', 'plaster', px, 0.3, pz, 0.32, 0.36, 0.32, pick(['#a3532f', '#8f4628', '#b5683f']));
+    }
+  }
+  houses.push(house);
+  return house;
+}
+function well(x, z, r = 0.6, h = 0.75) {
+  prim('cyl', 'brick', x, h / 2, z, r * 2 + 0.5, h, r * 2 + 0.5, brick());
+  prim('cyl', 'plain', x, h - 0.02, z, r * 2, 0.06, r * 2, '#1d2b2c', 0, false);
+  hmRect(x - r - 0.25, z - r - 0.25, x + r + 0.25, z + r + 0.25, h);
+}
+
+// ---------- lower town ----------
+const LT = { x0: -150, x1: 420, z0: -390, z1: 390 };
+const NS = [[-150, -144], [-96, -90], [55, 65] /* First Street */, [206, 212], [334, 340], [414, 420]];
+const EW = [[-390, -384], [-262, -256], [-44, -36] /* East Street */, [156, 162], [384, 390]];
+const featured = {};
+box('plaster', LT.x0 - 6, 0, LT.z0 - 6, LT.x1 + 6, 0.03, LT.z1 + 6, '#8f7456', false, '#c9b08c');
+// covered drains along main streets
+function drainNS(x, z0, z1) {
+  box('brick', x - 0.3, 0, z0, x + 0.3, 0.22, z1, '#9a5a3c', true, '#9a5a3c');
+  for (let z = z0 + 3; z < z1 - 1; z += rr(7, 12)) box('plaster', x - 0.45, 0, z, x + 0.45, 0.26, z + 0.9, '#8d8578', true, false);
+}
+function drainEW(z, x0, x1) {
+  box('brick', x0, 0, z - 0.3, x1, 0.22, z + 0.3, '#9a5a3c', true, '#9a5a3c');
+  for (let x = x0 + 3; x < x1 - 1; x += rr(7, 12)) box('plaster', x, 0, z - 0.45, x + 0.9, 0.26, z + 0.45, '#8d8578', true, false);
+}
+for (const [a, b] of NS) for (let i = 0; i < EW.length - 1; i++) {
+  const zA = EW[i][1], zB = EW[i + 1][0];
+  drainNS(a + 0.6, zA + 0.5, zB - 0.5); drainNS(b - 0.6, zA + 0.5, zB - 0.5);
+}
+for (const [a, b] of EW) for (let i = 0; i < NS.length - 1; i++) {
+  const xA = NS[i][1], xB = NS[i + 1][0];
+  drainEW(a + 0.6, xA + 0.5, xB - 0.5); drainEW(b - 0.6, xA + 0.5, xB - 0.5);
+}
+// public wells at a few crossings
+const publicWells = [[61.6, 120], [61.6, -150], [140, -40], [-93, 60], [209, 250], [270, -40]];
+for (const [x, z] of publicWells) { well(x, z, 0.75, 0.85); box('brick', x - 1.6, 0, z - 1.6, x + 1.6, 0.08, z + 1.6, '#c08359', true, false); }
+featured.well = publicWells[0];
+
+function fillBlock(bx0, bz0, bx1, bz1) {
+  // sub-blocks separated by 3 m lanes
+  const LANE = 3;
+  const nx = Math.max(1, Math.round((bx1 - bx0) / 46)), nz = Math.max(1, Math.round((bz1 - bz0) / 40));
+  const xs = [bx0], zs = [bz0];
+  for (let i = 1; i < nx; i++) xs.push(bx0 + (bx1 - bx0) * i / nx + rr(-4, 4));
+  for (let i = 1; i < nz; i++) zs.push(bz0 + (bz1 - bz0) * i / nz + rr(-4, 4));
+  xs.push(bx1); zs.push(bz1);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+    const sx0 = xs[i] + (i ? LANE / 2 : 0.8), sx1 = xs[i + 1] - (i < nx - 1 ? LANE / 2 : 0.8);
+    const sz0 = zs[j] + (j ? LANE / 2 : 0.8), sz1 = zs[j + 1] - (j < nz - 1 ? LANE / 2 : 0.8);
+    subBlock(sx0, sz0, sx1, sz1);
+  }
+}
+function subBlock(x0, z0, x1, z1) {
+  const w = x1 - x0, d = z1 - z0;
+  if (w < 9 || d < 9) return;
+  const alongX = w >= d;           // rows run along the long axis
+  const rows = (alongX ? d : w) > 24 ? 2 : 1;
+  for (let r = 0; r < rows; r++) {
+    let a = alongX ? x0 : z0; const e = alongX ? x1 : z1;
+    const c0 = alongX ? z0 + (d / rows) * r : x0 + (w / rows) * r, c1 = c0 + (alongX ? d : w) / rows;
+    while (a < e - 6) {
+      let n = Math.min(e, a + rr(12, 22)); if (e - n < 9) n = e;
+      const doorSide = alongX ? (r === 0 ? 'n' : 's') : (r === 0 ? 'w' : 'e');
+      const hx0 = alongX ? a : c0, hx1 = alongX ? n : c1, hz0 = alongX ? c0 : a, hz1 = alongX ? c1 : n;
+      if (rnd() < 0.04) {  // small open yard with a tree
+        tree((hx0 + hx1) / 2, (hz0 + hz1) / 2, 0.8);
+      } else {
+        const ds = (rows === 1 && rnd() < 0.5) ? ({ n: 's', s: 'n', w: 'e', e: 'w' })[doorSide] : doorSide;
+        const hs = courtyardHouse(hx0 + 0.05, hz0 + 0.05, hx1 - 0.05, hz1 - 0.05, ds);
+        // shops on First Street: awnings and goods on the street front
+        if (hx1 > 50 && hx1 < 56) shopFront(hx1, hz0, hz1, 1);
+        if (hx0 > 64 && hx0 < 70) shopFront(hx0, hz0, hz1, -1);
+      }
+      a = n;
+    }
+  }
+}
+function shopFront(x, z0, z1, dir) {
+  if (rnd() < 0.35) return;
+  const zc = (z0 + z1) / 2, zw = Math.min(5, (z1 - z0) - 2);
+  const col = pick(CLOTH);
+  // awning on wooden posts
+  const xo = x + dir * 2.2;
+  prim('cyl6', 'wood', xo, 1.25, zc - zw / 2, 0.12, 2.5, 0.12, '#5b3f26');
+  prim('cyl6', 'wood', xo, 1.25, zc + zw / 2, 0.12, 2.5, 0.12, '#5b3f26');
+  hmRect(xo - 0.1, zc - zw / 2 - 0.1, xo + 0.1, zc - zw / 2 + 0.1, 2.5); hmRect(xo - 0.1, zc + zw / 2 - 0.1, xo + 0.1, zc + zw / 2 + 0.1, 2.5);
+  box('cloth', Math.min(x, xo), 2.5, zc - zw / 2 - 0.2, Math.max(x, xo), 2.62, zc + zw / 2 + 0.2, col, false, false);
+  // goods: pots, baskets, mats
+  box('cloth', Math.min(x, x + dir * 1.8), 0, zc - zw / 2 + 0.3, Math.max(x, x + dir * 1.8), 0.04, zc + zw / 2 - 0.3, pick(['#c2a36a', '#a88a52']), false, false);
+  for (let k = 0; k < 5; k++) prim('sph', 'plaster', x + dir * rr(0.4, 1.6), 0.28, rr(zc - zw / 2 + 0.6, zc + zw / 2 - 0.6), 0.3, 0.32, 0.3, pick(['#a3532f', '#8f4628', '#b5683f', '#c9b48a']));
+}
+for (let i = 0; i < NS.length - 1; i++) for (let j = 0; j < EW.length - 1; j++)
+  fillBlock(NS[i][1], EW[j][1], NS[i + 1][0], EW[j + 1][0]);
+
+// featured house: one with a well near First Street
+featured.house = houses.filter(h => h.well && h.x0 > 70 && h.x0 < 140 && h.z0 > 30 && h.z0 < 150 && h.x1 - h.x0 > 14)[0] || houses.find(h => h.well);
+featured.craft = houses.filter(h => h !== featured.house && h.x0 > 100 && h.x0 < 190 && h.z0 > -160 && h.z0 < -70 && h.x1 - h.x0 > 13 && h.z1 - h.z0 > 13)[0] || houses[40];
+{ // bead-maker's workshop: kiln, drying beads, pots
+  const h = featured.craft;
+  prim('dome', 'brick', h.cx - 1.2, 0, h.cz, 1.1, 1.0, 1.1, '#8c4a30'); hmRect(h.cx - 2.3, h.cz - 1.1, h.cx - 0.1, h.cz + 1.1, 1.0);
+  box('cloth', h.cx + 0.2, 0.06, h.cz - 1, h.cx + 2.2, 0.1, h.cz + 1, '#c2a36a', false, false);
+  for (let k = 0; k < 24; k++) prim('sph', 'plain', h.cx + 0.4 + rnd() * 1.6, 0.14, h.cz - 0.8 + rnd() * 1.6, 0.05, 0.05, 0.05, pick(['#c0392b', '#e67e22', '#d4ac6e', '#1f6f8b', '#7d3c98', '#2e2e2e']), 0, false);
+}
+// ox carts bringing crops to market along First Street
+function oxCart(x, z, dir) {   // dir = -1 faces north, +1 faces south
+  const W = '#5a3e26', s = dir;
+  box('wood', x - 0.7, 0.7, z - 1.1, x + 0.7, 0.92, z + 1.1, '#7a5a38', true, false);
+  box('wood', x - 0.75, 0.92, z - 1.1, x - 0.65, 1.3, z + 1.1, W, false, false); box('wood', x + 0.65, 0.92, z - 1.1, x + 0.75, 1.3, z + 1.1, W, false, false);
+  for (const sx of [-1, 1]) { prim('cyl', 'wood', x + sx * 0.86, 0.66, z + 0.2 * s, 1.32, 0.14, 1.32, '#4a3320', 0, true, Math.PI / 2); prim('cyl', 'wood', x + sx * 0.95, 0.66, z + 0.2 * s, 0.25, 0.1, 0.25, '#2f2014', 0, false, Math.PI / 2); }
+  box('wood', x - 0.06, 0.8, Math.min(z + s * 1.1, z + s * 3.2), x + 0.06, 0.9, Math.max(z + s * 1.1, z + s * 3.2), W, false, false);
+  for (let k = 0; k < 5; k++) prim('sph', 'cloth', x + rr(-0.45, 0.45), 1.1, z + rr(-0.8, 0.8), 0.32, 0.26, 0.32, pick(['#c2a36a', '#d9c68f', '#a88a52', '#e8e0cc']));
+  for (const bx of [-0.5, 0.5]) {   // a pair of zebu bulls
+    const zc = z + s * 4.1, col = pick(['#d8d0c0', '#cfc6b4', '#bfb3a0']);
+    box('plain', x + bx - 0.3, 0.75, zc - 0.9, x + bx + 0.3, 1.45, zc + 0.9, col, true, false);
+    prim('sph', 'plain', x + bx, 1.5, zc - s * 0.6, 0.24, 0.22, 0.3, col);
+    for (const lx of [-0.2, 0.2]) for (const lz of [-0.7, 0.7]) box('plain', x + bx + lx - 0.07, 0, zc + lz - 0.07, x + bx + lx + 0.07, 0.78, zc + lz + 0.07, '#8f8676', false, false);
+    box('plain', x + bx - 0.18, 1.0, zc + s * 0.9, x + bx + 0.18, 1.4, zc + s * 1.4, col, false, false);
+    box('plain', x + bx - 0.26, 1.38, zc + s * 1.05, x + bx - 0.2, 1.62, zc + s * 1.12, '#3b3128', false, false);
+    box('plain', x + bx + 0.2, 1.38, zc + s * 1.05, x + bx + 0.26, 1.62, zc + s * 1.12, '#3b3128', false, false);
+  }
+  box('wood', x - 0.9, 1.45, z + s * 3.25, x + 0.9, 1.55, z + s * 3.4, W, false, false);   // yoke
+}
+oxCart(58.2, 190, -1); oxCart(62.2, 165, 1); oxCart(58.4, 128, -1); oxCart(61.8, 214, 1);
+featured.market = [60, 175];
+
+// kilns and outskirts
+for (const [x, z] of [[120, 440], [160, 452], [-60, 445], [300, 436]]) {
+  prim('dome', 'brick', x, 0, z, 3.2, 3.6, 3.2, '#8c4a30'); hmRect(x - 3, z - 3, x + 3, z + 3, 3.4);
+  prim('cyl', 'plain', x, 3.4, z, 0.7, 0.3, 0.7, '#2a2420', 0, false);
+}
+
+// ---------- citadel ----------
+const T = 12;                     // platform height
+const CIT = { x0: -440, x1: -240, z0: -260, z1: 150 };
+const BATH = { cx: -330, cz: -78 };
+const POOL = { x0: BATH.cx - 3.5, x1: BATH.cx + 3.5, z0: BATH.cz - 6, z1: BATH.cz + 6 };
+const HOLE = { x0: POOL.x0, x1: POOL.x1, z0: POOL.z0 - 2.4, z1: POOL.z1 + 2.4 };
+{
+  // massive mud-brick platform with baked-brick revetment
+  box('brick', CIT.x0, 0, CIT.z0, CIT.x1, T - 3, CIT.z1, '#a5603f', true, '#b98a62');
+  box('plaster', CIT.x0 - 2.5, 0, CIT.z0 - 2.5, CIT.x1 + 2.5, 2.2, CIT.z1 + 2.5, '#b08b62', true, false);   // battered footing
+  // top 3 m layer, leaving a hole for the Great Bath
+  const tops = [
+    [CIT.x0, CIT.z0, CIT.x1, HOLE.z0], [CIT.x0, HOLE.z1, CIT.x1, CIT.z1],
+    [CIT.x0, HOLE.z0, HOLE.x0, HOLE.z1], [HOLE.x1, HOLE.z0, CIT.x1, HOLE.z1],
+  ];
+  for (const [a, b, c, d] of tops) box('brick', a, T - 3, b, c, T, d, '#a5603f', true, false);
+  hmRect(CIT.x0, CIT.z0, CIT.x1, CIT.z1, T);
+  for (const [a, b, c, d] of tops) box('plaster', a, T, b, c, T + 0.02, d, '#a88a62', false, '#cdb38f');
+  // parapet with a gap for the stair
+  const STZ = [-28, -16];
+  box('brick', CIT.x0, T, CIT.z0, CIT.x0 + 0.8, T + 1.1, CIT.z1, '#9c5636');
+  box('brick', CIT.x0, T, CIT.z0, CIT.x1, T + 1.1, CIT.z0 + 0.8, '#9c5636');
+  box('brick', CIT.x0, T, CIT.z1 - 0.8, CIT.x1, T + 1.1, CIT.z1, '#9c5636');
+  box('brick', CIT.x1 - 0.8, T, CIT.z0, CIT.x1, T + 1.1, STZ[0], '#9c5636');
+  box('brick', CIT.x1 - 0.8, T, STZ[1], CIT.x1, T + 1.1, CIT.z1, '#9c5636');
+  // grand stair on the east side
+  const n = 40, run = 0.75;
+  for (let i = 0; i < n; i++) {
+    const xa = CIT.x1 + (n - i - 1) * run;
+    box('brick', xa, 0, STZ[0], xa + run, (i + 1) * (T / n), STZ[1], i % 2 ? '#b06844' : '#a95f3e');
+  }
+  box('brick', CIT.x1, 0, STZ[0] - 1.2, CIT.x1 + n * run, T * 0.5, STZ[0], '#9c5636', true, false);
+  box('brick', CIT.x1, 0, STZ[1], CIT.x1 + n * run, T * 0.5, STZ[1] + 1.2, '#9c5636', true, false);
+  // bastions on the south-east corner and along the east face
+  for (const [x, z, s] of [[CIT.x1 - 4, CIT.z1 - 4, 14], [CIT.x1 - 3, 60, 11], [CIT.x1 - 3, -120, 11], [CIT.x1 - 3, -210, 11], [CIT.x0 + 3, CIT.z1 - 4, 12], [CIT.x1 - 4, CIT.z0 + 4, 12]]) {
+    box('brick', x - s / 2, 0, z - s / 2, x + s / 2, T + 3.5, z + s / 2, '#a25b3b');
+    box('plaster', x - s / 2 - 0.1, T + 3.5, z - s / 2 - 0.1, x + s / 2 + 0.1, T + 3.7, z + s / 2 + 0.1, mud(), true, false);
+  }
+}
+// helper: build on the citadel top (y offset T)
+function cbox(mat, x0, y0, z0, x1, y1, z1, col, solid = true, mapCol) { box(mat, x0, T + y0, z0, x1, T + y1, z1, col, solid, mapCol); }
+function croom(x0, z0, x1, z1, h, col) { cbox('brick', x0, 0, z0, x1, h, z1, col); cbox('plaster', x0 - 0.08, h, z0 - 0.08, x1 + 0.08, h + 0.22, z1 + 0.08, mud(), true, false); }
+
+// --- The Great Bath ---
+{
+  const { cx, cz } = BATH;
+  // pool floor and the two stairways
+  box('brick', HOLE.x0, T - 3, HOLE.z0, HOLE.x1, T - 2.4, HOLE.z1, '#8e4f33');
+  hmRect(HOLE.x0, HOLE.z0, HOLE.x1, HOLE.z1, T - 2.4, 'set');
+  for (const dir of [-1, 1]) {
+    const zEdge = dir < 0 ? HOLE.z0 : HOLE.z1;
+    // landing filling the stair end around a central stair 2.4 m wide
+    const sx0 = cx - 1.2, sx1 = cx + 1.2;
+    for (const [a, b] of [[HOLE.x0, sx0], [sx1, HOLE.x1]]) {
+      const zz0 = dir < 0 ? HOLE.z0 : POOL.z1, zz1 = dir < 0 ? POOL.z0 : HOLE.z1;
+      box('brick', a, T - 2.4, zz0, b, T, zz1, '#9a5536');
+      hmRect(a, zz0, b, zz1, T, 'set');
+    }
+    for (let i = 0; i < 8; i++) {
+      const h = T - 2.4 + (i + 1) * 0.3;
+      const za = dir < 0 ? HOLE.z0 + (7 - i) * 0.3 : POOL.z1 + i * 0.3;
+      box('brick', sx0, T - 2.4, za, sx1, h, za + 0.3, i % 2 ? '#b8704a' : '#ad6543', false, false);
+      hmRect(sx0, za, sx1, za + 0.3, h, 'set');
+    }
+    // wooden tread edges
+    box('wood', sx0 - 0.05, T - 0.02, zEdge - (dir < 0 ? 0 : 0.15), sx1 + 0.05, T + 0.05, zEdge + (dir < 0 ? 0.15 : 0), '#5c4128', false, false);
+  }
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(POOL.x1 - POOL.x0, POOL.z1 - POOL.z0), M.water);
+  w.rotation.x = -Math.PI / 2; w.position.set(cx, T - 0.55, cz); scene.add(w);
+  // paved courtyard
+  const C = { x0: cx - 11, x1: cx + 11, z0: cz - 14, z1: cz + 14 };
+  for (const [a, b, c, d] of [[C.x0, C.z0, C.x1, HOLE.z0], [C.x0, HOLE.z1, C.x1, C.z1], [C.x0, HOLE.z0, HOLE.x0, HOLE.z1], [HOLE.x1, HOLE.z0, C.x1, HOLE.z1]])
+    cbox('brick', a, 0, b, c, 0.08, d, '#c08159', true, '#c08159');
+  // colonnade (brick piers) and gallery roof
+  const G = { x0: C.x0 - 3.2, x1: C.x1 + 3.2, z0: C.z0 - 3.2, z1: C.z1 + 3.2 };
+  const pier = (x, z) => cbox('brick', x - 0.5, 0, z - 0.5, x + 0.5, 3.6, z + 0.5, '#a65e3d');
+  for (let x = C.x0; x <= C.x1 + 0.01; x += C.x1 - C.x0 > 0 ? (C.x1 - C.x0) / 7 : 1) { pier(x, C.z0); pier(x, C.z1); }
+  for (let z = C.z0 + (C.z1 - C.z0) / 9; z < C.z1 - 0.1; z += (C.z1 - C.z0) / 9) { pier(C.x0, z); pier(C.x1, z); }
+  for (const [a, b, c, d] of [[G.x0, G.z0, G.x1, C.z0 + 0.5], [G.x0, C.z1 - 0.5, G.x1, G.z1], [G.x0, C.z0, C.x0 + 0.5, C.z1], [C.x1 - 0.5, C.z0, G.x1, C.z1]]) {
+    cbox('wood', a, 3.6, b, c, 3.8, d, '#6b4b2d', false, false);
+    cbox('plaster', a - 0.1, 3.8, b - 0.1, c + 0.1, 4.05, d + 0.1, mud(), false, '#a98563');
+  }
+  for (const [a, b, c, d] of [[G.x0, G.z0, G.x1, C.z0], [G.x0, C.z1, G.x1, G.z1], [G.x0, C.z0, C.x0, C.z1], [C.x1, C.z0, G.x1, C.z1]])
+    cbox('brick', a, 0, b, c, 0.08, d, '#b87650', true, false);
+  // ring of rooms with entrances south, north and east
+  const R = { x0: G.x0 - 5, x1: G.x1 + 5, z0: G.z0 - 5, z1: G.z1 + 5 };
+  const ringStrips = [
+    ['x', R.x0, R.z0, R.x1, G.z0, [cx - 1, cx + 1]],
+    ['x', R.x0, G.z1, R.x1, R.z1, [cx - 1.5, cx + 1.5]],
+    ['z', R.x0, G.z0, G.x0, G.z1, null],
+    ['z', G.x1, G.z0, R.x1, G.z1, [cz + 4, cz + 6]],
+  ];
+  for (const [ax, a0, b0, a1, b1, gap] of ringStrips) {
+    let s = ax === 'x' ? a0 : b0; const e = ax === 'x' ? a1 : b1;
+    while (s < e - 0.1) {
+      const nn = Math.min(e, s + 4.2);
+      let pieces = [[s, nn]];
+      if (gap && gap[0] < nn && gap[1] > s) pieces = [[s, gap[0]], [gap[1], nn]].filter(([u, v]) => v - u > 0.2);
+      const h = rnd() < 0.3 ? 8 : 4.6;
+      for (const [u, v] of pieces) { if (ax === 'x') croom(u, b0, v, b1, h, '#a85e3c'); else croom(a0, u, a1, v, h, '#a85e3c'); }
+      s = nn;
+    }
+  }
+  // the well room east of the bath
+  const wx = R.x1 + 4, wz = cz;
+  for (const [a, b, c, d] of [[R.x1, wz - 4, R.x1 + 8, wz - 3.4], [R.x1, wz + 3.4, R.x1 + 8, wz + 4], [R.x1 + 7.4, wz - 4, R.x1 + 8, wz + 4]]) cbox('brick', a, 0, b, c, 4.2, d, '#a85e3c');
+  well(wx, wz, 0.7, T + 0.9); prim('cyl', 'brick', wx, T + 0.45, wz, 2.0, 0.9, 2.0, '#a5603f');
+  featured.bathRect = R;
+}
+// --- block of eight bathrooms north of the Great Bath ---
+{
+  const z1 = BATH.cz - 27, z0 = z1 - 15, x0 = BATH.cx - 13, x1 = BATH.cx + 13;
+  cbox('brick', x0, 0, z0, x1, 0.08, z1, '#bf8058', true, '#bf8058');
+  const pz0 = z0 + 6.5, pz1 = z1 - 6.5;  // central passage
+  for (let i = 0; i < 4; i++) {
+    const a = x0 + 1 + i * 6, b = a + 5.2;
+    for (const [r0, r1, open] of [[z0, pz0, 'south'], [pz1, z1, 'north']]) {
+      cbox('brick', a, 0, r0, a + 0.6, 3.2, r1, '#a25a3a'); cbox('brick', b - 0.6, 0, r0, b, 3.2, r1, '#a25a3a');
+      if (open === 'south') cbox('brick', a, 0, r0, b, 3.2, r0 + 0.6, '#a25a3a'); else cbox('brick', a, 0, r1 - 0.6, b, 3.2, r1, '#a25a3a');
+      // doorway jambs facing the passage
+      const zz = open === 'south' ? r1 - 0.6 : r0;
+      cbox('brick', a, 0, zz, a + 1.6, 3.2, zz + 0.6, '#a25a3a'); cbox('brick', b - 1.6, 0, zz, b, 3.2, zz + 0.6, '#a25a3a');
+      cbox('plaster', a - 0.1, 3.2, r0 - 0.1, b + 0.1, 3.42, r1 + 0.1, mud(), false, false);
+      cbox('brick', a + 1.4, 0, (r0 + r1) / 2 - 1, b - 1.4, 0.18, (r0 + r1) / 2 + 1, '#c99067', true, false);
+    }
+  }
+  featured.baths = [(x0 + x1) / 2, (z0 + z1) / 2];
+}
+// --- the "Great Granary" / Great Hall west of the bath ---
+{
+  const x0 = -412, x1 = -362, z0 = -96, z1 = -69;
+  cbox('brick', x0 - 1, 0, z0 - 1, x1 + 1, 0.4, z1 + 1, '#a05a3a');
+  const cols = 9, rows = 3, gap = 1.0;
+  const bw = (x1 - x0 - gap * (cols - 1)) / cols, bd = (z1 - z0 - gap * (rows - 1)) / rows;
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const a = x0 + i * (bw + gap), b = z0 + j * (bd + gap);
+    cbox('brick', a, 0, b, a + bw, 1.8, b + bd, i % 2 ? '#a45d3c' : '#9c5536');
+  }
+  // wooden superstructure
+  const H = 7.5;
+  for (let i = 0; i <= cols; i++) for (let j = 0; j <= rows; j++) {
+    const x = x0 + Math.min(i, cols) * (bw + gap) - (i === cols ? gap : 0) - (i ? gap / 2 : -0.2), z = z0 + j * (bd + gap) - (j ? gap / 2 : -0.2) - (j === rows ? gap / 2 : 0);
+    cbox('wood', x - 0.22, 1.8, z - 0.22, x + 0.22, H, z + 0.22, '#6a4a2c');
+  }
+  for (let j = 0; j <= rows; j++) { const z = z0 + j * (bd + gap) - (j ? gap / 2 : -0.2) - (j === rows ? gap / 2 : 0); cbox('wood', x0, H - 0.4, z - 0.25, x1, H, z + 0.25, '#5e4127', false, false); }
+  for (let i = 0; i <= cols; i += 3) { const x = x0 + i * (bw + gap) - (i ? gap / 2 : -0.2) - (i === cols ? gap / 2 : 0); cbox('wood', x - 0.25, H - 0.8, z0, x + 0.25, H - 0.4, z1, '#5e4127', false, false); }
+  // pitched plank roof over most of the hall, open at the east end to show the frame
+  for (let k = 0; k < 2; k++) {
+    const zz0 = k ? (z0 + z1) / 2 : z0 - 0.6, zz1 = k ? z1 + 0.6 : (z0 + z1) / 2;
+    cbox('wood', x0 - 0.6, H, zz0, x1 - (bw + gap) * 2, H + 0.35, zz1, '#7a5a38', false, '#7a5a38');
+  }
+  // plank walls on the west half
+  cbox('wood', x0 - 0.1, 1.8, z0 - 0.1, x0 + (bw + gap) * 5, H - 0.4, z0 + 0.15, '#7d5d3a');
+  cbox('wood', x0 - 0.1, 1.8, z1 - 0.15, x0 + (bw + gap) * 5, H - 0.4, z1 + 0.1, '#7d5d3a');
+  // loading platform and steps on the north side
+  cbox('brick', -392, 0, z0 - 6, -380, 1.8, z0 - 1, '#a65f3e');
+  for (let i = 0; i < 6; i++) cbox('brick', -392, 0, z0 - 6 - (6 - i) * 0.5, -380, (i + 1) * 0.3, z0 - 6 - (5 - i) * 0.5, '#b06844');
+  featured.hall = [(x0 + x1) / 2, (z0 + z1) / 2];
+}
+// --- the "College" (SD area) north-east of the bath ---
+{
+  const x0 = -312, x1 = -250, z0 = -175, z1 = -145;
+  const h = courtyardOn(x0, z0, x1, z1);
+  featured.college = [(x0 + x1) / 2, (z0 + z1) / 2];
+}
+function courtyardOn(x0, z0, x1, z1) {
+  const r = 5;
+  for (const [a, b, c, d, ax] of [[x0, z0, x1, z0 + r, 'x'], [x0, z1 - r, x1, z1, 'x'], [x0, z0 + r, x0 + r, z1 - r, 'z'], [x1 - r, z0 + r, x1, z1 - r, 'z']]) {
+    let s = ax === 'x' ? a : b; const e = ax === 'x' ? c : d;
+    while (s < e - 0.1) {
+      const nn = Math.min(e, s + rr(3.5, 5.5)); const hh = rnd() < 0.5 ? 8 : 4.4;
+      const gap = ax === 'x' && b > z0 && Math.abs((s + nn) / 2 - (x0 + x1) / 2) < 2.5;
+      if (!gap) { if (ax === 'x') croom(s, b, nn, d, hh, '#a75f3d'); else croom(a, s, c, nn, hh, '#a75f3d'); }
+      s = nn;
+    }
+  }
+  cbox('brick', x0 + r, 0, z0 + r, x1 - r, 0.08, z1 - r, '#c08159', true, '#c08159');
+  for (let x = x0 + r + 2; x < x1 - r - 1; x += 4) { cbox('brick', x - 0.4, 0, z0 + r + 1.2, x + 0.4, 3.4, z0 + r + 2, '#a65e3d'); cbox('brick', x - 0.4, 0, z1 - r - 2, x + 0.4, 3.4, z1 - r - 1.2, '#a65e3d'); }
+  cbox('plaster', x0 + r, 3.4, z0 + r - 0.1, x1 - r, 3.62, z0 + r + 2.3, mud(), false, false);
+  cbox('plaster', x0 + r, 3.4, z1 - r - 2.3, x1 - r, 3.62, z1 - r + 0.1, mud(), false, false);
+}
+// --- pillared Assembly Hall (L area) in the south of the citadel ---
+{
+  const x0 = -345, x1 = -318, z0 = 70, z1 = 97;
+  cbox('brick', x0, 0, z0, x1, 0.1, z1, '#c08159', true, '#c08159');
+  for (const [a, b, c, d] of [[x0, z0, x1, z0 + 0.8], [x0, z0, x0 + 0.8, z1], [x1 - 0.8, z0, x1, z1]]) cbox('brick', a, 0, b, c, 4.6, d, '#a25a3a');
+  cbox('brick', x0, 0, z1 - 0.8, x0 + 10, 4.6, z1, '#a25a3a'); cbox('brick', x1 - 10, 0, z1 - 0.8, x1, 4.6, z1, '#a25a3a');
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) {
+    const x = x0 + 4 + i * 4.75, z = z0 + 5 + j * 5.7;
+    cbox('brick', x - 0.6, 0, z - 0.6, x + 0.6, 4.6, z + 0.6, '#a65e3d');
+  }
+  // brick benches in rows between the aisles
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const x = x0 + 4 + i * 4.75 + 1.2, z = z0 + 5 + j * 5.7 - 0.4; cbox('brick', x, 0, z, x + 2.3, 0.45, z + 0.8, '#b8714b'); }
+  for (let z = z0 + 2.5; z < z1; z += 2.9) cbox('wood', x0, 4.6, z - 0.15, x1, 4.85, z + 0.15, '#6b4b2d', false, false);
+  cbox('plaster', x0 - 0.3, 4.85, z0 - 0.3, x1 + 0.3, 5.15, (z0 + z1) / 2, mud(), false, '#a98563');
+  featured.assembly = [(x0 + x1) / 2, (z0 + z1) / 2];
+}
+// other citadel residences (avoid the monuments)
+{
+  const keep = [[-420, -110, -230, -40], [-418, -186, -355, -60], [-350, -118, -305, -98], [-318, -182, -244, -138], [-352, 62, -310, 104], [-260, -40, -232, -4], [-436, -27, -236, -13], [-307, -44, -293, 44]];
+  const free = (a, b, c, d) => !keep.some(([p, q, r, s]) => a < r && c > p && b < s && d > q);
+  for (let z = CIT.z0 + 6; z < CIT.z1 - 20; z += rr(24, 32)) for (let x = CIT.x0 + 6; x < CIT.x1 - 24; x += rr(26, 34)) {
+    const w = rr(16, 22), d = rr(15, 20);
+    if (!free(x - 2, z - 2, x + w + 2, z + d + 2)) continue;
+    if (rnd() < 0.25) { tree(x + w / 2, z + d / 2, 0.9); continue; }
+    const ds = pick(['n', 's', 'e', 'w']);
+    const hs = courtyardHouseAt(x, z, x + w, z + d, ds);
+  }
+}
+function courtyardHouseAt(x0, z0, x1, z1, ds) {
+  // reuse the house builder by lifting boxes onto the platform
+  const startBatch = new Map(); for (const [k, b] of batches) startBatch.set(k, b.items.length);
+  const startRects = mapRects.length;
+  const saved = hmRect;
+  courtyardHouseLift(x0, z0, x1, z1, ds);
+}
+function courtyardHouseLift(x0, z0, x1, z1, ds) {
+  const before = new Map(); for (const [k, b] of batches) before.set(k, b.items.length);
+  const mr = mapRects.length;
+  // temporarily build at ground, then lift items by T and re-stamp the heightmap
+  const hmBackup = [];
+  const a = Math.max(0, Math.floor((x0 - 1 - X0) / CS)), b = Math.min(GW - 1, Math.ceil((x1 + 1 - X0) / CS));
+  const c = Math.max(0, Math.floor((z0 - 1 - Z0) / CS)), d = Math.min(GD - 1, Math.ceil((z1 + 1 - Z0) / CS));
+  for (let z = c; z <= d; z++) for (let x = a; x <= b; x++) { const i = z * GW + x; hmBackup.push(HM[i]); HM[i] = 0; }
+  courtyardHouse(x0, z0, x1, z1, ds, { well: rnd() < 0.5 });
+  let k = 0;
+  for (let z = c; z <= d; z++) for (let x = a; x <= b; x++) { const i = z * GW + x; HM[i] = Math.max(hmBackup[k++], HM[i] > 0 ? HM[i] + T : T); }
+  for (const [key, bt] of batches) for (let i = before.get(key) || 0; i < bt.items.length; i++) bt.items[i][1] += T;
+  for (let i = mr; i < mapRects.length; i++) mapRects[i][4] += T;
+  houses.pop();
+}
+
+// ---------- trees and palms around the city ----------
+for (let i = 0; i < 520; i++) {
+  const x = rr(-1200, 690), z = rr(-1100, 1100);
+  const inCity = x > LT.x0 - 12 && x < LT.x1 + 12 && z > LT.z0 - 12 && z < LT.z1 + 12;
+  const inCit = x > CIT.x0 - 8 && x < CIT.x1 + 40 && z > CIT.z0 - 8 && z < CIT.z1 + 8;
+  const fields = x > 450 && x < 690 && Math.abs(z) < 900;
+  if (inCity || inCit || (fields && rnd() < 0.85)) continue;
+  tree(x, z, rr(0.9, 1.4), x > 560 && rnd() < 0.5 ? 'palm' : 'round');
+}
+for (let z = -1000; z < 1000; z += rr(14, 30)) tree(rr(672, 694), z, rr(0.9, 1.2), rnd() < 0.6 ? 'palm' : 'round');
+for (let z = -1000; z < 1000; z += rr(16, 34)) tree(rr(1306, 1330), z, rr(0.9, 1.2), rnd() < 0.5 ? 'palm' : 'round');
+// trees in the gap between citadel and lower town
+for (let i = 0; i < 30; i++) tree(rr(-205, -160), rr(-250, 260), rr(0.8, 1.2));
+
+buildBatches();
+
+// ---------- people ----------
+const PEOPLE = 260;
+const bodyMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.17, 0.27, 1.12, 8), M.cloth, PEOPLE);
+const headMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 10, 8), M.plain, PEOPLE);
+bodyMesh.castShadow = headMesh.castShadow = true;
+const people = [];
+const routes = [];
+for (const [a, b] of NS) routes.push([[(a + b) / 2 + (b - a > 8 ? rr(-3, 3) : 0), LT.z0 + 4], [(a + b) / 2, LT.z1 - 4]]);
+for (const [a, b] of EW) routes.push([[LT.x0 + 4, (a + b) / 2], [LT.x1 - 4, (a + b) / 2]]);
+const citRoutes = [[[BATH.cx - 9, BATH.cz + 30], [BATH.cx - 9, BATH.cz + 60]], [[-300, -40], [-300, 40]], [[-420, -20], [-260, -20]]];
+for (let i = 0; i < PEOPLE; i++) {
+  const onCit = i >= 12 && i < 38;
+  const r = onCit ? pick(citRoutes) : (i < 90 ? routes[2] : pick(routes));
+  const off = rr(-2.5, 2.5);
+  const dir = r[1][0] !== r[0][0] && r[1][1] !== r[0][1] ? 0 : 1;
+  const p = {
+    ax: r[0][0], az: r[0][1], bx: r[1][0], bz: r[1][1], off, t: rnd(), sp: rr(0.9, 1.5) / Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]),
+    fw: rnd() < 0.5 ? 1 : -1, y: onCit ? T : 0, pause: 0, idle: rnd() < 0.18,
+  };
+  if (i < 12) { const wl = publicWells[i % publicWells.length]; p.idle = true; p.ax = p.bx = wl[0] + Math.cos(i) * 1.8; p.az = p.bz = wl[1] + Math.sin(i) * 1.8; }
+  people.push(p);
+  bodyMesh.setColorAt(i, _c.set(pick(CLOTH)));
+  headMesh.setColorAt(i, _c.set(pick(['#6b4330', '#7a4e36', '#5e3a29', '#83573d'])));
+}
+scene.add(bodyMesh, headMesh);
+function updatePeople(dt, time) {
+  for (let i = 0; i < PEOPLE; i++) {
+    const p = people[i];
+    if (!p.idle) { p.t += p.sp * dt * p.fw; if (p.t > 1) { p.t = 1; p.fw = -1; } if (p.t < 0) { p.t = 0; p.fw = 1; } }
+    const dx = p.bx - p.ax, dz = p.bz - p.az, L = Math.hypot(dx, dz) || 1;
+    const nx = -dz / L, nz = dx / L;
+    const x = p.ax + dx * p.t + nx * p.off * p.fw, z = p.az + dz * p.t + nz * p.off * p.fw;
+    const bob = p.idle ? 0 : Math.abs(Math.sin(time * 6 + i)) * 0.05;
+    const y = (p.y || floorAt(x, z));
+    _m.compose(_p.set(x, y + 0.56 + bob, z), _q.identity(), _s.set(1, 1, 1)); bodyMesh.setMatrixAt(i, _m);
+    _m.compose(_p.set(x, y + 1.27 + bob, z), _q, _s); headMesh.setMatrixAt(i, _m);
+  }
+  bodyMesh.instanceMatrix.needsUpdate = headMesh.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- landmarks & tour ----------
+const H0 = featured.house;
+const LM = [
+  { id: 'bath', mapDy: 18, name: 'The Great Bath', at: [BATH.cx, T + 6, BATH.cz] },
+  { id: 'hall', mapDy: -16, name: 'Great Hall ("Granary")', at: [featured.hall[0], T + 10, featured.hall[1]] },
+  { id: 'baths', name: 'Eight Bathrooms', at: [featured.baths[0], T + 5, featured.baths[1]] },
+  { id: 'college', name: 'The "College"', at: [featured.college[0], T + 10, featured.college[1]] },
+  { id: 'assembly', name: 'Pillared Hall', at: [featured.assembly[0], T + 7, featured.assembly[1]] },
+  { id: 'stair', name: 'Citadel Stair', at: [CIT.x1 + 15, T + 2, -22] },
+  { id: 'first', name: 'First Street', at: [60, 6, 100] },
+  { id: 'east', name: 'East Street', at: [140, 6, -40] },
+  { id: 'well', name: 'Public Well', at: [featured.well[0], 3, featured.well[1]] },
+  { id: 'river', name: 'Indus River ↓ flows south to the sea', at: [860, 12, 330], water: true },
+  { id: 'river2', name: 'Indus River', at: [900, 12, -380], water: true },
+  { id: 'canals', name: 'Irrigation canals', at: [600, 6, -40], water: true },
+];
+const STOPS = [
+  { title: 'Mohenjo-daro, c. 2500 BCE', pos: [980, 280, 620], look: [-40, 0, -40],
+    text: 'Mohenjo-daro means "mound of the dead." It was the largest city of the Indus Valley (Harappan) civilization, which flourished for about 800 years, from about 2700 to 1900 BCE, along the Indus River in what is now Pakistan. The river, on the right, gave the city water, rich flood soil for farming, and a route for boats. Archaeologists found its ruins in 1922. As many as 40,000 to 50,000 people may have lived here.' },
+  { title: 'The Lower Town', pos: [330, 90, 300], look: [110, 0, 20],
+    text: 'Unlike cities in Egypt and Mesopotamia, which grew up slowly around farmland, Mohenjo-daro was planned from the start. Streets cross at right angles in a grid and were wide enough for ox carts. The lower city, where most people lived and worked, was about three times the size of the citadel.' },
+  { title: 'First Street', pos: [60, 1.75, 260], look: [60, 2.2, 120],
+    text: 'The main north–south avenue was about 33 feet wide and about half a mile long, lined with shops and workshops. Builders used bricks of a standard 1 : 2 : 4 shape. River clay was pressed into wooden molds, then dried in the sun or baked in kilns.' },
+  { title: 'Market Day', pos: [59.6, 2.4, 229], look: [60.2, 0.9, 196],
+    text: 'Farmers watered their fields with canals from the river and carried crops to market in ox carts: barley, wheat, cotton, dates, melons, peas and sesame. Cotton was first grown as a crop in this region. Traders used standard cube-shaped stone weights and marked measuring rods, so goods could be measured fairly.' },
+  { title: 'A Courtyard House', pos: [H0.cx + 12, 21, H0.cz + 15], look: [H0.cx, 0, H0.cz],
+    text: 'Homes had anywhere from one to a dozen rooms around an open courtyard, with flat roofs and often a second story. Doors opened onto side lanes. Narrow upstairs windows had screens of terracotta or alabaster. Larger homes probably belonged to wealthier families.' },
+  { title: 'Wells', pos: [featured.well[0] - 3.5, 2.3, featured.well[1] + 8], look: [featured.well[0], 0.5, featured.well[1]],
+    text: 'More than 700 brick-lined wells supplied fresh water, about one well for every three houses. Many homes had a private well, and public wells stood along the streets.' },
+  { title: 'Covered Drains', pos: [100, 1.3, -37.4], look: [140, 0.1, -36.6],
+    text: 'Almost every house had a bathroom joined by clay pipes to covered brick drains under the street edges, which carried waste water out of the city toward the Indus River. A system like it would not be built again for about 2,000 years, in ancient Rome.' },
+  { title: 'Crafts, Seals and Play', pos: [featured.craft.cx + 9, 14, featured.craft.cz + 11], look: [featured.craft.cx, 0, featured.craft.cz],
+    text: 'Artisans made pottery, stone and clay beads (baked in kilns, then drilled), ivory objects, cotton cloth and toys. Small stone seals carved with animals and pictographs turn up everywhere, and the "unicorn" appears on most of them. Over 400 signs are known, but no one can read them yet. Dice, game boards and clay toys show that people also played games.' },
+  { title: 'The Citadel', pos: [-140, 22, 40], look: [-330, 12, -60],
+    text: 'To the west rose the walled Citadel, built on a mud-brick platform about 40 feet high. The height kept its buildings above the floods. Floods damaged Mohenjo-daro many times, and the city was rebuilt on top of its own ruins, perhaps as many as seven times.' },
+  { title: 'The Great Bath', pos: [BATH.cx + 7, T + 5.5, BATH.cz + 14], look: [BATH.cx, T - 1.5, BATH.cz],
+    text: 'A pool about 39 feet long, 23 feet wide and 8 feet deep, waterproofed with brick, gypsum and bitumen, with stairs at both ends. A well in a nearby room supplied the water, and a drain carried it away. It may have been used for ritual bathing. No temples, palaces or royal tombs have been found in the city.' },
+  { title: 'Eight Bathrooms', pos: [BATH.cx + 4, T + 13, BATH.cz - 18], look: [featured.baths[0], T, featured.baths[1]],
+    text: 'Just north of the Great Bath, eight small bathrooms face each other in two rows across a central passage. Each had a brick floor and drained into the Citadel’s drainage system.' },
+  { title: 'The Great Hall ("Granary")', pos: [-372, T + 15, -40], look: [featured.hall[0], T + 2, featured.hall[1]],
+    text: 'Mortimer Wheeler called this the Great Granary: solid brick blocks with air passages between them, under a wooden superstructure. A scale and stone weights were found nearby, but no grain was ever found here. Many archaeologists now call it the Great Hall, a large public building whose use is unknown.' },
+  { title: 'The "College"', pos: [-262, T + 22, -118], look: [featured.college[0], T, featured.college[1]],
+    text: 'This large building has many rooms around a pillared courtyard. It has been called the "College" or a priests’ residence, but what it was really used for is unknown.' },
+  { title: 'The Pillared Hall', pos: [-318, T + 9, 112], look: [featured.assembly[0], T + 1, featured.assembly[1]],
+    text: 'In the south of the Citadel stood a hall about 90 feet on each side, with rows of brick piers and low brick benches between the aisles. It may have been a place for public meetings.' },
+  { title: 'An Unsolved Mystery', pos: [-700, 230, 520], look: [80, 0, -40],
+    text: 'After about 1900 BCE the Indus cities declined. Some scholars once blamed invaders, but there is little evidence for that. Most now point to climate change and natural events such as floods, droughts and earthquakes. Mohenjo-daro became a UNESCO World Heritage Site in 1980. Click Explore from here to walk the streets.' },
+];
+const dots = $('dots');
+STOPS.forEach((s, i) => { const d = document.createElement('i'); d.title = s.title; d.onclick = () => gotoStop(i); dots.appendChild(d); });
+
+// ---------- state & controls ----------
+const player = { x: 60, z: 230, y: 0, vy: 0, yaw: 0, pitch: 0, fly: false, ground: true };
+let mode = 'intro';   // intro | tour | walk
+const tour = { i: 0, phase: 'move', t: 0, dur: 5, hold: 14, from: null, playing: true };
+const camLook = new THREE.Vector3();
+const keys = new Set();
+const touchMove = { x: 0, y: 0 }, touchBtn = { up: false, down: false };
+
+function showCaption(i) {
+  const s = STOPS[i];
+  $('cStep').textContent = `Stop ${i + 1} of ${STOPS.length}`;
+  $('cTitle').textContent = s.title; $('cText').textContent = s.text;
+  [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+}
+function gotoStop(i) {
+  tour.i = Math.max(0, Math.min(STOPS.length - 1, i));
+  tour.from = { p: camera.position.clone(), l: camLook.clone() };
+  const s = STOPS[tour.i];
+  const dist = camera.position.distanceTo(new THREE.Vector3(...s.pos));
+  tour.dur = Math.max(3, Math.min(9, dist / 70 + 2.5));
+  { const a = tour.from.p, b = new THREE.Vector3(...s.pos); let mx = 0;
+    for (let q = 0; q <= 80; q++) { const x = a.x + (b.x - a.x) * q / 80, z = a.z + (b.z - a.z) * q / 80; mx = Math.max(mx, floorAt(x, z)); }
+    tour.clear = Math.max(0, mx + 10 - Math.min(a.y, b.y)); }
+  tour.phase = 'move'; tour.t = 0; showCaption(tour.i); stopSpeech();
+  $('cNextCity').style.display = tour.i === STOPS.length - 1 ? 'inline-flex' : 'none';
+}
+function startTour(from = 0) {
+  unlockAudio();
+  mode = 'tour'; $('start').style.display = 'none'; $('caption').style.display = 'block';
+  $('hud').style.display = 'none'; $('cross').style.display = 'none'; $('info').style.display = 'none';
+  $('topbar').style.display = 'none'; setTouchUI(false);
+  if (document.pointerLockElement) document.exitPointerLock();
+  tour.playing = true; $('cPlay').textContent = '❚❚';
+  gotoStop(from);
+}
+function startWalk(atCamera) {
+  stopSpeech();
+  mode = 'walk'; $('start').style.display = 'none'; $('caption').style.display = 'none';
+  $('hud').style.display = 'block'; $('cross').style.display = isTouch ? 'none' : 'block'; $('topbar').style.display = 'flex';
+  setTouchUI(true);
+  if (atCamera) {
+    const p = camera.position;
+    player.x = p.x; player.z = p.z;
+    const f = floorAt(p.x, p.z);
+    const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+    player.yaw = Math.atan2(-dir.x, -dir.z); player.pitch = Math.max(-0.6, Math.asin(dir.y));
+    if (p.y - f > 25) { setFly(true); player.y = p.y - 1.6; } else { setFly(false); player.y = f; }
+  } else { player.x = 60; player.z = 300; player.y = floorAt(60, 300); player.yaw = 0; player.pitch = 0.02; setFly(false); }
+  eyeY = player.y;
+  lockPointer();
+}
+function setFly(on) {
+  player.fly = on; player.vy = 0; $('bFly').textContent = on ? 'Walk' : 'Fly';
+  $('tJump').textContent = on ? 'Up' : 'Jump'; $('tDown').style.display = (on && isTouch && mode === 'walk') ? 'flex' : 'none';
+  if (!on) { const f = floorAt(player.x, player.z); if (player.y < f) player.y = f; }
+}
+function setTouchUI(on) {
+  if (!isTouch) return;
+  $('tJump').style.display = on ? 'flex' : 'none';
+  $('tDown').style.display = on && player.fly ? 'flex' : 'none';
+}
+$('sTour').onclick = () => startTour(0);
+$('sWalk').onclick = () => startWalk(false);
+$('cNext').onclick = () => gotoStop(tour.i + 1);
+$('cPrev').onclick = () => gotoStop(tour.i - 1);
+$('cPlay').onclick = () => { tour.playing = !tour.playing; $('cPlay').textContent = tour.playing ? '❚❚' : '▶︎'; };
+$('cWalk').onclick = () => startWalk(true);
+$('bTour').onclick = () => startTour(0);
+$('bFly').onclick = () => setFly(!player.fly);
+$('bMap').onclick = () => toggleMap();
+
+addEventListener('keydown', e => {
+  keys.add(e.code);
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+  if (mode === 'tour') {
+    if (e.code === 'ArrowRight') gotoStop(tour.i + 1);
+    if (e.code === 'ArrowLeft') gotoStop(tour.i - 1);
+    if (e.code === 'KeyP') $('cPlay').onclick();
+    if (e.code === 'Escape' || e.code === 'KeyW') startWalk(true);
+  } else if (mode === 'walk') {
+    if (e.code === 'KeyF') setFly(!player.fly);
+    if (e.code === 'KeyT') startTour(0);
+    if (e.code === 'KeyM') toggleMap();
+    if (e.code === 'Escape' && mapOpen) toggleMap(false);
+  }
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+function lockPointer() { if (isTouch) return; try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
+let dragging = false;
+canvas.addEventListener('mousedown', () => { if (mode !== 'walk') return; dragging = true; if (!document.pointerLockElement) lockPointer(); });
+addEventListener('mouseup', () => dragging = false);
+addEventListener('mousemove', e => { if (mode === 'walk' && (document.pointerLockElement === canvas || dragging)) look(e.movementX, e.movementY, 0.0022); });
+function look(dx, dy, s) { player.yaw -= dx * s; player.pitch = Math.max(-1.5, Math.min(1.5, player.pitch - dy * s)); }
+if (isTouch) {
+  let moveId = null, lookId = null, mx0 = 0, my0 = 0, lx = 0, ly = 0;
+  canvas.addEventListener('touchstart', e => {
+    if (mode !== 'walk') return;
+    for (const t of e.changedTouches) {
+      if (t.clientX < innerWidth / 2 && moveId === null) { moveId = t.identifier; mx0 = t.clientX; my0 = t.clientY; const s = $('stick'); s.style.display = 'block'; s.style.left = (mx0 - 60) + 'px'; s.style.top = (my0 - 60) + 'px'; }
+      else if (lookId === null) { lookId = t.identifier; lx = t.clientX; ly = t.clientY; }
+    }
+    e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('touchmove', e => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === moveId) { let dx = t.clientX - mx0, dy = t.clientY - my0; const l = Math.hypot(dx, dy), m = 50; if (l > m) { dx *= m / l; dy *= m / l; }
+        touchMove.x = dx / m; touchMove.y = dy / m; $('stick').firstChild.style.transform = `translate(${dx}px,${dy}px)`; }
+      else if (t.identifier === lookId) { look(t.clientX - lx, t.clientY - ly, 0.005); lx = t.clientX; ly = t.clientY; }
+    }
+    e.preventDefault();
+  }, { passive: false });
+  const end = e => { for (const t of e.changedTouches) {
+    if (t.identifier === moveId) { moveId = null; touchMove.x = touchMove.y = 0; $('stick').style.display = 'none'; $('stick').firstChild.style.transform = ''; }
+    if (t.identifier === lookId) lookId = null; } };
+  canvas.addEventListener('touchend', end); canvas.addEventListener('touchcancel', end);
+  for (const [id, k] of [['tJump', 'up'], ['tDown', 'down']]) {
+    $(id).addEventListener('touchstart', e => { touchBtn[k] = true; e.preventDefault(); }, { passive: false });
+    $(id).addEventListener('touchend', () => touchBtn[k] = false);
+  }
+}
+
+// ---------- map ----------
+const MB = { x0: -470, x1: 470, z0: -470, z1: 470 };
+const mapc = $('mapc'), mctx = mapc.getContext('2d');
+(function drawMap() {
+  const S = mapc.width / (MB.x1 - MB.x0);
+  mctx.fillStyle = '#d8c5a2'; mctx.fillRect(0, 0, mapc.width, mapc.height);
+  const sorted = mapRects.slice().sort((a, b) => a[4] - b[4]);
+  for (const [x0, z0, x1, z1, y, col] of sorted) {
+    _c.set(col); const k = 0.75 + Math.min(0.45, y / 40);
+    mctx.fillStyle = `rgb(${Math.min(255, _c.r * 255 * k) | 0},${Math.min(255, _c.g * 255 * k) | 0},${Math.min(255, _c.b * 255 * k) | 0})`;
+    mctx.fillRect((x0 - MB.x0) * S, (z0 - MB.z0) * S, Math.max(1, (x1 - x0) * S), Math.max(1, (z1 - z0) * S));
+  }
+  mctx.font = '600 15px Inter, sans-serif'; mctx.textAlign = 'center';
+  for (const l of LM) {
+    if (l.id === 'river') continue;
+    const x = (l.at[0] - MB.x0) * S, y = (l.at[2] - MB.z0) * S + (l.mapDy || 0);
+    mctx.lineWidth = 4; mctx.strokeStyle = 'rgba(0,0,0,.65)'; mctx.strokeText(l.name, x, y); mctx.fillStyle = '#fff'; mctx.fillText(l.name, x, y);
+  }
+  mctx.fillStyle = 'rgba(0,0,0,.6)'; mctx.font = '600 13px Inter'; mctx.textAlign = 'left';
+  mctx.fillText('N ↑   ·   300 feet', 14, mapc.height - 26); mctx.fillRect(14, mapc.height - 18, 91.44 * S, 4);
+})();
+let mapOpen = false;
+function toggleMap(on = !mapOpen) {
+  mapOpen = on; $('map').style.display = on ? 'flex' : 'none';
+  if (on) { if (document.pointerLockElement) document.exitPointerLock(); const r = mapc.getBoundingClientRect(), wr = $('mapbox').getBoundingClientRect();
+    $('me').style.left = (r.left - wr.left + (player.x - MB.x0) / (MB.x1 - MB.x0) * r.width) + 'px';
+    $('me').style.top = (r.top - wr.top + (player.z - MB.z0) / (MB.z1 - MB.z0) * r.height) + 'px'; }
+}
+mapc.addEventListener('click', e => {
+  const r = mapc.getBoundingClientRect();
+  player.x = MB.x0 + (e.clientX - r.left) / r.width * (MB.x1 - MB.x0); player.z = MB.z0 + (e.clientY - r.top) / r.height * (MB.z1 - MB.z0);
+  player.y = floorAt(player.x, player.z) + (player.fly ? 10 : 0); player.vy = 0; eyeY = player.y;
+  toggleMap(false); lockPointer();
+});
+$('map').addEventListener('click', e => { if (e.target.id === 'map') toggleMap(false); });
+
+// ---------- labels ----------
+const lblEls = LM.map(l => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = l.name; $('labels').appendChild(d); return d; });
+const _v = new THREE.Vector3();
+function updateLabels() {
+  LM.forEach((l, i) => {
+    const el = lblEls[i];
+    if (mode === 'intro' || (mode === 'tour' && !l.water)) { el.style.display = 'none'; return; }
+    _v.set(...l.at); const dist = _v.distanceTo(camera.position);
+    const maxD = mode === 'tour' ? 2600 : (l.water ? 1200 : 260);
+    _v.project(camera);
+    if (_v.z > 1 || dist > maxD || Math.abs(_v.x) > 1.1 || Math.abs(_v.y) > 1.1) { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    el.style.left = ((_v.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - _v.y) / 2 * innerHeight) + 'px';
+    el.style.opacity = String(Math.max(0.25, 1 - dist / maxD));
+  });
+}
+// nearby-info card in walk mode (reuses tour text)
+const INFO = [
+  [BATH.cx, BATH.cz, 22, 9], [featured.hall[0], featured.hall[1], 30, 11], [featured.baths[0], featured.baths[1], 15, 10],
+  [featured.college[0], featured.college[1], 30, 12], [featured.assembly[0], featured.assembly[1], 18, 13], [featured.well[0], featured.well[1], 8, 5],
+  [featured.market[0], featured.market[1], 32, 3], [featured.craft.cx, featured.craft.cz, 9, 7],
+];
+let infoShown = -1;
+function updateInfo() {
+  let hit = -1;
+  if (mode === 'walk') for (const [x, z, r, s] of INFO) if (Math.hypot(player.x - x, player.z - z) < r && Math.abs(player.y - floorAt(x, z)) < 6) { hit = s; break; }
+  if (hit === -1 && mode === 'walk' && player.x > 50 && player.x < 70 && player.z > LT.z0 && player.z < LT.z1 && !player.fly) hit = 2;
+  if (hit !== infoShown) {
+    infoShown = hit; $('info').style.display = hit >= 0 ? 'block' : 'none';
+    if (hit >= 0) { $('infoT').textContent = STOPS[hit].title; $('infoP').textContent = STOPS[hit].text; }
+  }
+}
+
+// ---------- walking physics ----------
+let eyeY = 0; const EYE = 1.62, STEP = 0.55, RAD = 0.28;
+function floorMax(x, z) {
+  return Math.max(floorAt(x, z), floorAt(x + RAD, z), floorAt(x - RAD, z), floorAt(x, z + RAD), floorAt(x, z - RAD));
+}
+function step(dt) {
+  const fwd = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - touchMove.y;
+  const str = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + touchMove.x;
+  const run = keys.has('ShiftLeft') || keys.has('ShiftRight');
+  const up = keys.has('Space') || touchBtn.up, down = keys.has('KeyC') || keys.has('KeyQ') || touchBtn.down;
+  const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
+  let mx = -sy * fwd + cy * str, mz = -cy * fwd - sy * str;
+  const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
+  if (player.fly) {
+    const sp = run ? 80 : 25;
+    player.x += mx * sp * dt; player.z += mz * sp * dt; player.y += ((up ? 1 : 0) - (down ? 1 : 0)) * sp * 0.6 * dt;
+    player.y = Math.max(floorAt(player.x, player.z), Math.min(600, player.y));
+    eyeY = player.y; return;
+  }
+  const inWater = waterAt(player.x, player.z, player.y + 1.0);
+  const sp = (run ? 6.5 : 3.2) * (inWater ? 0.55 : 1);
+  const subs = Math.ceil(dt / 0.01), h = dt / subs;
+  for (let s = 0; s < subs; s++) {
+    const lim = player.y + (player.ground ? STEP : 0.12);
+    const nx = player.x + mx * sp * h; if (floorMax(nx, player.z) <= lim) player.x = nx;
+    const nz = player.z + mz * sp * h; if (floorMax(player.x, nz) <= lim) player.z = nz;
+    const f = floorMax(player.x, player.z);
+    if (player.y <= f + 0.001) {
+      if (f - player.y <= STEP + 0.01) player.y = f;
+      player.vy = 0; player.ground = true;
+      if (up) { player.vy = inWater ? 3 : 5.2; player.ground = false; }
+    } else {
+      player.vy = Math.max(player.vy - (inWater ? 6 : 20) * h, inWater ? -2 : -40);
+      player.y += player.vy * h; player.ground = false;
+      if (player.y < f) { player.y = f; player.vy = 0; player.ground = true; }
+    }
+  }
+  player.x = Math.max(-1500, Math.min(1500, player.x)); player.z = Math.max(-1500, Math.min(1500, player.z));
+  eyeY += (player.y - eyeY) * Math.min(1, dt * 12);
+  if (Math.abs(player.y - eyeY) > 1.5) eyeY = player.y;
+}
+function waterAt(x, z, y) {
+  if (x > POOL.x0 && x < POOL.x1 && z > POOL.z0 && z < POOL.z1 && y < T - 0.55) return true;
+  if (x > 700 && x < 1300 && y < -0.35) return true;
+  return false;
+}
+
+// ---------- tour camera ----------
+const ease = t => t * t * t * (t * (t * 6 - 15) + 10);
+const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+function tourUpdate(dt) {
+  const s = STOPS[tour.i];
+  const P = _a.set(...s.pos), L = _b.set(...s.look);
+  if (tour.phase === 'move') {
+    tour.t += dt / tour.dur;
+    const k = ease(Math.min(1, tour.t));
+    const d = tour.from.p.distanceTo(P);
+    const tt = Math.min(1, tour.t), kh = ease(Math.min(1, Math.max(0, (tt - 0.14) / 0.72)));
+    camera.position.set(tour.from.p.x + (P.x - tour.from.p.x) * kh, tour.from.p.y + (P.y - tour.from.p.y) * k, tour.from.p.z + (P.z - tour.from.p.z) * kh);
+    const plateau = THREE.MathUtils.smoothstep(tt, 0, 0.22) * (1 - THREE.MathUtils.smoothstep(tt, 0.78, 1));
+    camera.position.y += Math.max(tour.clear * plateau, Math.sin(Math.PI * k) * Math.min(90, d * 0.18) * (Math.min(tour.from.p.y, P.y) < 40 ? 1 : 0.3));
+    camLook.lerpVectors(tour.from.l, L, ease(Math.min(1, tour.t * 1.08)));
+    if (tour.t >= 1) { tour.phase = 'hold'; tour.t = 0; if (tour.playing) speakStop(tour.i); }
+    $('prog').style.width = '0%';
+  } else {
+    if (tour.playing) tour.t += dt;
+    // slow drift around the subject
+    const a = tour.t * 0.022 * (tour.i % 2 ? 1 : -1);
+    const ox = P.x - L.x, oz = P.z - L.z;
+    const ground = P.y < 3;
+    if (ground) camera.position.set(P.x + (L.x - P.x) * Math.min(0.08, tour.t * 0.006), P.y, P.z + (L.z - P.z) * Math.min(0.08, tour.t * 0.006));
+    else camera.position.set(L.x + ox * Math.cos(a) - oz * Math.sin(a), P.y, L.z + ox * Math.sin(a) + oz * Math.cos(a));
+    camLook.copy(L);
+    $('prog').style.width = (narr.on ? narr.progress * 100 : Math.min(100, tour.t / tour.hold * 100)) + '%';
+    if (tour.playing && !caseBusy() && (narr.on ? tour.t > 3 && narrDone() : tour.t > tour.hold) && tour.i < STOPS.length - 1) gotoStop(tour.i + 1);
+  }
+  const fl = floorAt(camera.position.x, camera.position.z) + 1.2;
+  if (camera.position.y < fl) camera.position.y = fl;
+  camera.lookAt(camLook);
+}
+
+// ---------- loop ----------
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+let last = performance.now(), fps = 0, fr = 0, ft = 0, time = 0, shadowSize = 0;
+camera.position.set(1400, 420, 900); camLook.set(-60, 0, -40); camera.lookAt(camLook);
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt; timeU.value = time;
+  if (mode === 'intro') {
+    const a = time * 0.03;
+    camera.position.set(-60 + Math.cos(a) * 1100, 360, -40 + Math.sin(a) * 1100); camLook.set(-60, 0, -40); camera.lookAt(camLook);
+  } else if (mode === 'tour') tourUpdate(dt);
+  else {
+    if (!mapOpen) step(dt);
+    camera.position.set(player.x, eyeY + EYE, player.z);
+    camera.rotation.set(player.pitch, player.yaw, 0);
+    const d = new THREE.Vector3(); camera.getWorldDirection(d); camLook.copy(camera.position).addScaledVector(d, 20);
+  }
+  // shadow frustum follows the view
+  const fh = Math.max(0, camera.position.y - floorAt(camera.position.x, camera.position.z));
+  const near = Math.min(4, Math.max(0.1, fh * 0.012));
+  if (Math.abs(near - camera.near) > 0.02) { camera.near = near; camera.updateProjectionMatrix(); }
+  const S = Math.min(700, Math.max(90, 70 + fh * 2.2));
+  const focus = _a.copy(camera.position).lerp(camLook, Math.min(1, 60 / Math.max(1, camera.position.distanceTo(camLook)) ) ); focus.y = 0;
+  if (fh > 60) focus.copy(camLook).setY(0);
+  sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(SUN_DIR, 900);
+  if (Math.abs(S - shadowSize) > shadowSize * 0.08) {
+    shadowSize = S; const c = sun.shadow.camera; c.left = c.bottom = -S; c.right = c.top = S; c.near = 10; c.far = 2000; c.updateProjectionMatrix();
+  }
+  sky.position.copy(camera.position);
+  updatePeople(dt, time);
+  updateLabels(); updateInfo();
+  $('water').style.display = waterAt(camera.position.x, camera.position.z, camera.position.y) ? 'block' : 'none';
+  renderer.render(scene, camera);
+  fr++; ft += dt; if (ft > 0.5) { fps = Math.round(fr / ft); fr = 0; ft = 0; }
+  if (mode === 'walk') {
+    const deg = ((-player.yaw * 180 / Math.PI) % 360 + 360) % 360;
+    const dir = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(deg / 45) % 8];
+    $('hud').innerHTML = `<b>${player.fly ? 'FLYING' : 'WALKING'}</b> · facing ${dir} · ${fps} fps`;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+$('loading').textContent = `${houses.length} houses built.`;
+$('sTour').disabled = $('sWalk').disabled = false;
+const CITY_INFO = { key: 'm', both: 'City 1 of 2', next: 'dholavira.html', nextLabel: 'Visit Dholavira →', nextBoth: 'dholavira.html#both', nextBothLabel: 'Continue to Dholavira →' };
+
+// ---------- narration: the browser's own text-to-speech, using the most natural voice on this device ----------
+const narr = { on: true, ok: 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window, voice: null, done: true, progress: 0, token: 0, deadline: 0, rate: 0.97 };
+function voiceScore(v) {
+  const n = v.name; let s = 0;
+  if (/natural|neural/i.test(n)) s += 60;
+  if (/premium|enhanced|siri/i.test(n)) s += 45;
+  if (/google/i.test(n)) s += 30;
+  if (/online/i.test(n)) s += 15;
+  if (/aria|jenny|guy|ava|andrew|emma|brian|samantha|allison|susan|libby|sonia|ryan|natasha|william|daniel|karen|moira|tessa/i.test(n)) s += 10;
+  if (/en[-_]US/i.test(v.lang)) s += 6; else if (/en[-_](GB|AU|IE|CA|IN)/i.test(v.lang)) s += 3;
+  if (/compact|espeak|zarvox|whisper|bells|bubbles|bad news|boing|cellos|trinoids|albert|jester|organ|superstar|wobble|hysterical|deranged|pipe|good news/i.test(n)) s -= 80;
+  return s;
+}
+function loadVoices() {
+  if (!narr.ok) return;
+  const vs = speechSynthesis.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
+  if (!vs.length) return;
+  narr.voice = vs[0];
+}
+function speechify(t) {
+  return t.replace(/\b1 : 2 : 4\b/g, 'one, two, four').replace(/(\d)\s*×\s*(\d)/g, '$1 by $2')
+    .replace(/(\d) m\b/g, '$1 meters').replace(/(\d) ft\b/g, '$1 feet').replace(/\bc\. (\d)/g, 'around $1')
+    .replace(/(\d{3,4})\s*[–-]\s*(\d{3,4})/g, '$1 to $2').replace(/["“”]/g, '').replace(/\s*\(([^)]*)\)/g, ', $1,')
+    .replace(/[→↓]/g, '').replace(/,\s*,/g, ',').replace(/,\s*\./g, '.');
+}
+const audioEl = new Audio(); audioEl.preload = 'auto';
+let _savedWho = null; try { _savedWho = localStorage.getItem('indusNarrator'); } catch (_) {}
+narr.who = ['michael', 'george', 'device'].includes(_savedWho) ? _savedWho : 'michael';
+const SPEEDS = [[1, 'Speed 1×'], [1.15, 'Speed 1.15×'], [1.3, 'Speed 1.3×']];
+narr.speed = 1; try { const sv = parseFloat(localStorage.getItem('indusNarrSpeed')); if (SPEEDS.some(([v]) => v === sv)) narr.speed = sv; } catch (_) {}
+function applySpeed(el) {   // faster playback, same pitch
+  try { el.preservesPitch = true; el.mozPreservesPitch = true; el.webkitPreservesPitch = true; } catch (_) {}
+  try { el.defaultPlaybackRate = narr.speed; el.playbackRate = narr.speed; } catch (_) {}
+}
+applySpeed(audioEl);
+const clipUrl = (i, who) => `audio/${who}/${CITY_INFO.key}${String(i).padStart(2, '0')}.mp3`;
+function stopSpeech() { narr.token++; narr.done = true; try { audioEl.pause(); } catch (_) {} if (narr.ok) try { speechSynthesis.cancel(); } catch (_) {} }
+// recorded narration (Kokoro neural voices), with the other recorded voice and then the device voice as fallbacks
+function speakStop(i) {
+  stopSpeech();
+  if (!narr.on) return;
+  if (narr.who === 'device') { speakDevice(i); return; }
+  const my = narr.token, order = narr.who === 'george' ? ['george', 'michael'] : ['michael', 'george'];
+  let k = 0;
+  narr.done = false; narr.progress = 0; narr.deadline = performance.now() + 120000;
+  audioEl.onended = () => { if (my === narr.token) { narr.done = true; narr.progress = 1; } };
+  audioEl.ontimeupdate = () => { if (my === narr.token && audioEl.duration) narr.progress = audioEl.currentTime / audioEl.duration; };
+  const tryNext = () => {
+    if (my !== narr.token) return;
+    if (k >= order.length) { speakDevice(i); return; }
+    audioEl.onerror = () => { if (my === narr.token) tryNext(); };
+    audioEl.muted = false; audioEl.src = clipUrl(i, order[k++]); applySpeed(audioEl);
+    const pr = audioEl.play();
+    if (pr && pr.catch) pr.catch(err => {
+      if (my !== narr.token) return;
+      if (err && err.name === 'NotAllowedError') { narr.done = true; tour.playing = false; $('cPlay').textContent = '▶︎'; $('cVoice').textContent = '🔊 Tap for sound'; }
+      else if (!err || err.name !== 'AbortError') tryNext();
+    });
+  };
+  tryNext();
+  if (i + 1 < STOPS.length) { const pre = new Audio(); pre.preload = 'auto'; pre.src = clipUrl(i + 1, order[0]); }
+}
+function unlockAudio() {   // called from the click that starts the tour, so later clips may play (iPad / Safari)
+  try { const ut = narr.token; audioEl.muted = true; audioEl.src = clipUrl(0, narr.who === 'george' ? 'george' : 'michael');
+    const pr = audioEl.play(); if (pr && pr.then) pr.then(() => { if (narr.token === ut) audioEl.pause(); audioEl.muted = false; }).catch(() => { audioEl.muted = false; }); } catch (_) {}
+}
+function speakDevice(i) {
+  if (narr.ok) try { speechSynthesis.cancel(); } catch (_) {}
+  if (!narr.ok || !narr.on) { narr.done = true; return; }
+  const s = STOPS[i];
+  const text = speechify(s.title + '. ' + s.text.replace(/\s*Click Explore from here[^.]*\./, ''));
+  const parts = text.split(/(?<=[.!?])\s+/).filter(p => p.trim());
+  const my = narr.token; let k = 0;
+  narr.done = false; narr.progress = 0; narr.deadline = performance.now() + 5000 + text.length * 110;
+  const next = () => {
+    if (my !== narr.token) return;
+    if (k >= parts.length) { narr.done = true; narr.progress = 1; return; }
+    const u = new SpeechSynthesisUtterance(parts[k]);
+    if (narr.voice) { u.voice = narr.voice; u.lang = narr.voice.lang; }
+    u.rate = narr.rate * narr.speed; u.pitch = 1;
+    u.onend = u.onerror = () => { if (my !== narr.token) return; k++; narr.progress = k / parts.length; next(); };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+const narrDone = () => narr.done || !narr.on || performance.now() > narr.deadline;
+if (narr.ok) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; setTimeout(loadVoices, 600); }
+addEventListener('pagehide', stopSpeech);
+{ const sel = $('vSel'); [['michael', 'Narrator: Michael'], ['george', 'Narrator: George'], ['device', 'Device voice']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); }); sel.value = narr.who; }
+{ const sel = $('sSel'); SPEEDS.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); }); sel.value = String(narr.speed); }
+$('sSel').onchange = e => { narr.speed = parseFloat(e.target.value) || 1; try { localStorage.setItem('indusNarrSpeed', narr.speed); } catch (_) {}
+  applySpeed(audioEl); applySpeed(witnessEl); if (narr.who === 'device' && mode === 'tour' && tour.phase === 'hold' && !narr.done) speakStop(tour.i); };
+$('vSel').onchange = e => { narr.who = e.target.value; try { localStorage.setItem('indusNarrator', narr.who); } catch (_) {} if (mode === 'tour' && tour.phase === 'hold') speakStop(tour.i); };
+$('cVoice').onclick = () => {
+  if ($('cVoice').textContent.includes('Tap')) { $('cVoice').textContent = '🔊'; narr.on = true; tour.playing = true; $('cPlay').textContent = '❚❚'; speakStop(tour.i); return; }
+  narr.on = !narr.on; $('cVoice').textContent = narr.on ? '🔊' : '🔇'; $('cVoice').title = narr.on ? 'Narration on' : 'Narration off';
+  if (!narr.on) stopSpeech(); else if (mode === 'tour' && tour.phase === 'hold') speakStop(tour.i);
+};
+{ const play = $('cPlay').onclick; $('cPlay').onclick = () => { play();
+    if (!tour.playing) { if (narr.who !== 'device') audioEl.pause(); else stopSpeech(); }
+    else if (tour.phase === 'hold' && !narr.done && narr.on) { if (narr.who !== 'device' && audioEl.paused && audioEl.currentTime > 0) audioEl.play().catch(() => speakStop(tour.i)); else speakStop(tour.i); }
+    else if (tour.phase === 'hold' && narr.on && narr.progress === 0) speakStop(tour.i); }; }
+// ---------- city links ----------
+const BOTH = /both/i.test(location.hash);
+if (BOTH) $('cityStep').textContent = CITY_INFO.both;
+$('cNextCity').href = BOTH ? CITY_INFO.nextBoth : CITY_INFO.next;
+$('cNextCity').textContent = BOTH ? CITY_INFO.nextBothLabel : CITY_INFO.nextLabel;
+
+
+// =====================================================================================
+// THE SMUGGLER'S LOST MANIFEST: case engine shared by both cities (matches the game)
+// =====================================================================================
+const CASE_SUS = ['mustard', 'plum', 'scarlet', 'green', 'peacock', 'white'];
+const CASE_LOC = ['citadel', 'bath', 'lower', 'reservoir', 'fort', 'workshop'];
+const CASE_WHAT = ['weights', 'seal', 'harvest', 'drain', 'beads', 'dice'];
+const CARD_NAMES = { mustard: 'Col. Mustard', plum: 'Prof. Plum', scarlet: 'Ms. Scarlet', green: 'Mr. Green', peacock: 'Mrs. Peacock', white: 'Mrs. White',
+  citadel: 'The Raised Citadel', bath: 'The Great Bath', lower: 'Lower City Streets & Homes', reservoir: 'Grand Water Reservoirs', fort: 'Fortified Citadel & Enclosures', workshop: 'Lower Town & Workshops',
+  weights: 'Short-Changing the Scales', seal: 'Forged Cargo Tag', harvest: 'Market Bottleneck', drain: 'Clogged Conduit', beads: 'Off-Book Luxury Stash', dice: 'Rigged Wager Set' };
+// same hash, generator and order of picks as the game, so a code gives the same envelope in both
+const caseHash = str => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (const ch of str) { const k = ch.charCodeAt(0); h1 = Math.imul(h1 ^ k, 2654435761); h2 = Math.imul(h2 ^ k, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); return h1 >>> 0; };
+const caseRng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const casePick = (arr, r) => arr[Math.floor(r() * arr.length)];
+const caseNorm = c => String(c || '').trim().toUpperCase().replace(/\s+/g, '-');
+function caseEnvelope(code) { const r = caseRng(caseHash('env|' + caseNorm(code))); return { who: casePick(CASE_SUS, r), where: casePick(CASE_LOC, r), what: casePick(CASE_WHAT, r) }; }
+const STAMP_WORDS = { m01: 'PAGE', m02: 'GRID', m03: 'BULL', m04: 'CHERT', m05: 'DICE', m06: 'WELL', m07: 'PIPE', m08: 'SEAL', m09: 'GATE', m10: 'BATH', m11: 'STEP', m12: 'HALL', m13: 'SCRIBE', m14: 'ELDER', m15: 'DOUBT',
+  d01: 'TORN', d02: 'LEVEL', d03: 'ROPE', d04: 'SLUICE', d05: 'STONE', d06: 'KILN', d07: 'SHELL', d08: 'BOARD', d09: 'KEEPER', d10: 'SIGN', d11: 'CASTLE', d12: 'STEWARD', d13: 'CIRCLE', d14: 'CASE' };
+const stampFor = (code, key) => STAMP_WORDS[key] + '-' + (1 + caseHash('stamp|' + caseNorm(code || 'PRACTICE') + '|' + key) % 9);
+
+const CASE = { code: '', env: null, group: null, open: false, current: -1, resume: false, narrPaused: false, markers: [] };
+const caseLS = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+function caseOpened() { try { return JSON.parse(caseLS.get('indusStamps|' + (CASE.code || 'PRACTICE')) || '[]'); } catch (_) { return []; } }
+function caseMarkOpened(key) { const a = caseOpened(); if (!a.includes(key)) { a.push(key); caseLS.set('indusStamps|' + (CASE.code || 'PRACTICE'), JSON.stringify(a)); } }
+const isGuilty = id => !!CASE.env && Object.values(CASE.env).includes(id);
+
+// ---------- small 3D helpers for clue props (not part of the static city batches) ----------
+const CMAT = {};
+const cmat = (c, o) => { const k = c + JSON.stringify(o || {}); return CMAT[k] || (CMAT[k] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...(o || {}) })); };
+function cbx(g, x0, y0, z0, x1, y1, z1, c, o) { const m = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)), cmat(c, o)); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.castShadow = m.receiveShadow = true; g.add(m); return m; }
+function ccy(g, x, y, z, r, h, c, tiltZ = 0, tiltX = 0, seg = 14) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), cmat(c)); m.position.set(x, y, z); m.rotation.set(tiltX, 0, tiltZ); m.castShadow = m.receiveShadow = true; g.add(m); return m; }
+function csp(g, x, y, z, r, c, sy = 1, sx = 1) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), cmat(c)); m.position.set(x, y, z); m.scale.set(sx, sy, sx); m.castShadow = true; g.add(m); return m; }
+function ctex(draw, w = 512, h = 384) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); draw(x, w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+function cpaper(x, w, h, col = '#eadcbc') { x.fillStyle = col; x.fillRect(0, 0, w, h); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(90,60,30,${r() * 0.07})`; x.fillRect(r() * w, r() * h, 2 + r() * 7, 2 + r() * 7); } }
+function cwrite(x, lines, px, py, size, col = '#2a1a0e', lh = 1.28) { let y = py; for (const l of lines) { const b = l.startsWith('**'); x.font = `${b ? 'bold ' : ''}${size}px Georgia, serif`; x.fillStyle = col; x.fillText(b ? l.slice(2) : l, px, y); y += size * lh; } }
+function cplane(g, tex, w, h, x, y, z, rotY = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.y = rotY; m.castShadow = true; g.add(m); return m; }
+function cnote(g, x, y, z, rotY, lines, opts = {}) {   // paper note pinned to a post
+  const w = opts.w || 0.9, h = opts.h || 0.6, hy = opts.hy || 1.45;
+  if (!opts.noPost) ccy(g, x, y + hy / 2, z, 0.05, hy + 0.2, '#5a3d24');
+  const t = ctex((c, W, H) => { cpaper(c, W, H, opts.col || '#eadcbc'); if (opts.torn) { c.fillStyle = '#00000000'; c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.moveTo(W, 0); for (let i = 0; i <= 12; i++) c.lineTo(W - 18 - (i % 2) * 22, i * H / 12); c.lineTo(W, H); c.fill(); c.globalCompositeOperation = 'source-over'; } cwrite(c, lines, 24, 52, opts.size || 34); }, 512, Math.round(512 * h / w));
+  const p = cplane(g, t, w, h, x + Math.sin(rotY) * 0.07, y + hy, z + Math.cos(rotY) * 0.07, rotY); p.material.transparent = !!opts.torn; return p;
+}
+function cperson(g, x, y, z, col, opts = {}) {
+  const s = opts.s || 1;
+  ccy(g, x, y + 0.56 * s, z, 0.24 * s, 1.12 * s, col, 0, 0, 10);
+  csp(g, x, y + 1.27 * s, z, 0.13 * s, opts.skin || '#7a4e36');
+  if (opts.hat) ccy(g, x, y + 1.42 * s, z, 0.15 * s, 0.08 * s, opts.hat);
+}
+function cdoubt(g, x, y, z, rotY, title, question) {   // Historian's Doubt sign: one look everywhere
+  ccy(g, x - 0.45, y + 0.8, z, 0.05, 1.6, '#5a3d24'); ccy(g, x + 0.45, y + 0.8, z, 0.05, 1.6, '#5a3d24');
+  const t = ctex((c, W, H) => {
+    cpaper(c, W, H, '#efe1bf');
+    c.strokeStyle = '#7a4a22'; c.lineWidth = 10; c.strokeRect(10, 10, W - 20, H - 20);
+    c.fillStyle = '#8f2a24'; c.beginPath(); c.arc(W - 92, 92, 62, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#f6e9cf'; c.font = 'bold 92px Georgia, serif'; c.textAlign = 'center'; c.fillText('?', W - 92, 124); c.textAlign = 'left';
+    c.fillStyle = '#7a4a22'; c.font = 'bold 26px Georgia, serif'; c.fillText("HISTORIAN'S DOUBT", 34, 64);
+    cwrite(c, ['**' + title].concat(question), 34, 128, 34, '#2a1a0e', 1.25);
+  }, 640, 420);
+  cplane(g, t, 1.25, 0.82, x, y + 1.45, z, rotY);
+}
+function cfootprints(g, x0, z0, x1, z1, y, n = 10) { for (let i = 0; i < n; i++) { const t = i / (n - 1), off = (i % 2 ? 0.14 : -0.14); const m = new THREE.Mesh(new THREE.CircleGeometry(0.1, 10), cmat('#3f4a4d', { transparent: true, opacity: 0.55 })); m.rotation.x = -Math.PI / 2; m.scale.set(0.8, 1.6, 1); m.position.set(x0 + (x1 - x0) * t + off, y + 0.02, z0 + (z1 - z0) * t); g.add(m); } }
+function ctracks(g, pts, y, col = '#4a3826') { for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1]; const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), nx = -dz / L, nz = dx / L; for (const o of [-0.78, 0.78]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.16, L + 0.05), cmat(col, { transparent: true, opacity: 0.7 })); m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2, Math.atan2(dx, dz), 0); m.position.set((ax + bx) / 2 + nx * o, y + 0.03, (az + bz) / 2 + nz * o); g.add(m); } } }
+
+// ---------- clue panel, markers, prompt ----------
+function caseUI() {
+  const css = document.createElement('style');
+  css.textContent = `
+  .cmark{position:fixed;z-index:4;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:19px;cursor:pointer;
+    background:radial-gradient(circle at 35% 30%,#ffe7a8,#d2ad55 60%,#8c6a22);border:2px solid #fff6dc;box-shadow:0 0 0 0 rgba(242,200,90,.7);animation:cpulse 1.8s infinite;user-select:none}
+  .cmark.seen{filter:saturate(.35) brightness(.9);animation:none}
+  @keyframes cpulse{0%{box-shadow:0 0 0 0 rgba(242,200,90,.7)}70%{box-shadow:0 0 0 14px rgba(242,200,90,0)}100%{box-shadow:0 0 0 0 rgba(242,200,90,0)}}
+  #cPrompt{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:6;display:none;padding:10px 16px;font-size:14px;cursor:pointer}
+  #casePanel{position:fixed;right:16px;top:64px;bottom:16px;width:min(430px,94vw);z-index:12;display:none;overflow:auto;padding:0;
+    background:#efe3c7;color:#2a1a0e;border:2px solid #b8933f;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.5);font-family:Inter,system-ui,sans-serif}
+  #casePanel .cp-head{background:linear-gradient(#2a0c0e,#4a1418);color:#f3e9d2;padding:14px 18px 12px;border-bottom:3px double #b8933f;position:sticky;top:0}
+  #casePanel .cp-kind{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d2ad55;font-weight:700}
+  #casePanel h3{margin:4px 0 0;font-family:"Cormorant Garamond",Georgia,serif;font-size:27px;line-height:1.05}
+  #casePanel .cp-x{position:absolute;right:10px;top:10px;background:none;border:1px solid rgba(243,233,210,.4);color:#f3e9d2;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:14px}
+  #casePanel .cp-body{padding:14px 18px 18px;font-size:14.5px;line-height:1.5}
+  #casePanel h4{margin:12px 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#7c1d23}
+  #casePanel ul{margin:0;padding-left:18px} #casePanel li{margin:2px 0}
+  #casePanel .quote{font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;line-height:1.3;background:#f7eedb;border-left:4px solid #b8933f;padding:8px 12px;margin:6px 0}
+  #casePanel .herring{background:#fbe9d0;border:1px dashed #a3262e;padding:8px 10px;border-radius:4px;margin-top:8px}
+  #casePanel .tags span{display:inline-block;background:#1d3f73;color:#fff;border-radius:12px;padding:2px 9px;margin:2px 3px 2px 0;font-size:12px}
+  #casePanel .tags span.who{background:#7c1d23} #casePanel .tags span.what{background:#5b4a2a}
+  #casePanel .stamp{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border:2px solid #7c1d23;border-radius:6px;background:#fff8e8}
+  #casePanel .stamp b{white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:21px;color:#7c1d23;letter-spacing:.06em;border:3px double #7c1d23;padding:2px 10px;transform:rotate(-3deg);display:inline-block}
+  #casePanel .stamp small{font-size:12.5px;color:#5a4630;line-height:1.35}
+  #casePanel .manifest{display:flex;gap:8px;margin:6px 0}#casePanel .manifest div{flex:1;background:#f7eedb;border:1px solid #c9b48a;padding:8px;font-family:Georgia,serif;font-size:13px}
+  #casePanel .cov td{padding:1px 6px;font-size:12.5px}#casePanel .cov .ok{color:#2d6a3e;font-weight:700}
+  #casePanel .cp-btn{margin-top:14px;background:#7c1d23;color:#f8edd2;border:2px solid #d2ad55;border-radius:4px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:14px}
+  #casePanel input{width:100%;padding:9px 10px;border:2px solid #8a7656;border-radius:4px;background:#fffaf0;font-size:16px;margin-top:6px;text-transform:uppercase}
+  .casechip{display:inline-flex;align-items:center;gap:6px}
+  #caseEntry{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(124,29,35,.22)}
+  #caseEntry label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:#e8c37a;margin-bottom:6px}
+  #caseEntry input{width:100%;padding:9px 11px;border-radius:7px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font-size:16px;text-transform:uppercase}
+  #caseEntry small{display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.45}`;
+  document.head.appendChild(css);
+  const panel = document.createElement('div'); panel.id = 'casePanel'; document.body.appendChild(panel);
+  const pr = document.createElement('div'); pr.id = 'cPrompt'; pr.className = 'panel'; document.body.appendChild(pr);
+  pr.onclick = () => { if (CASE.near >= 0) openClue(CASE.near); };
+  // case code box on the start card
+  const row = document.querySelector('#start .row');
+  const box = document.createElement('div'); box.id = 'caseEntry';
+  box.innerHTML = `<label for="caseCode">🗂 Smuggler's Lost Manifest · case code</label><input id="caseCode" placeholder="PERIOD-1" autocomplete="off" spellcheck="false"><small>Type the same case code your teacher gave you for the game. Clues at every stop will match your class's secret envelope. Leave it blank for a practice tour.</small>`;
+  row.parentNode.insertBefore(box, row);
+  $('caseCode').value = caseLS.get('indusCase') || '';
+  for (const id of ['sTour', 'sWalk']) $(id).addEventListener('click', () => setCase($('caseCode').value));
+  // top bar chip and tour-card button
+  const chip = document.createElement('button'); chip.className = 'btn casechip'; chip.id = 'bCase'; $('topbar').insertBefore(chip, $('topbar').firstChild.nextSibling);
+  chip.onclick = () => openCaseSettings();
+  const cb = document.createElement('button'); cb.className = 'btn'; cb.id = 'cClue'; cb.textContent = '🔍 Examine the clue';
+  $('cWalk').parentNode.insertBefore(cb, $('cWalk')); cb.onclick = () => openClue(tour.i);
+  addEventListener('keydown', e => {
+    if (e.code === 'Escape' && CASE.open) { closeClue(); return; }
+    if (e.code === 'KeyE' && mode === 'walk' && !CASE.open && CASE.near >= 0) openClue(CASE.near);
+  });
+}
+function setCase(code) {
+  CASE.code = caseNorm(code); caseLS.set('indusCase', CASE.code);
+  CASE.env = CASE.code ? caseEnvelope(CASE.code) : null;
+  if (CASE.group) { scene.remove(CASE.group); CASE.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); }
+  CASE.group = new THREE.Group(); scene.add(CASE.group);
+  CLUES.forEach((c, i) => { const g = new THREE.Group(); try { c.build(g); } catch (err) { console.error('clue build', i, err); } CASE.group.add(g); });
+  CASE.markers.forEach(m => m.remove()); CASE.markers = CLUES.map((c, i) => {
+    const d = document.createElement('div'); d.className = 'cmark'; d.textContent = { evidence: '🔍', witness: '💬', doubt: '❓', board: '🗂', page: '📜' }[c.kind] || '🔍';
+    d.title = c.title; d.onclick = () => openClue(i); document.body.appendChild(d); return d; });
+  $('bCase').innerHTML = CASE.code ? `🗂 Case ${CASE.code}` : '🗂 Practice tour';
+}
+function openCaseSettings() {
+  pauseForPanel();
+  $('casePanel').innerHTML = `<div class="cp-head"><div class="cp-kind">The Smuggler's Lost Manifest</div><h3>Case code</h3><button class="cp-x" id="cpX">Close ✕</button></div>
+   <div class="cp-body"><p>Type the case code your teacher gave you for the game. Every clue in both cities will switch to match your class's secret envelope.</p>
+   <input id="cpCode" value="${CASE.code}" placeholder="PERIOD-1" spellcheck="false"><button class="cp-btn" id="cpSave">Use this code</button>
+   <p style="margin-top:12px;font-size:13px;color:#5a4630">Evidence stamps you collect are saved on this device for each case code.</p></div>`;
+  $('casePanel').style.display = 'block'; CASE.open = true;
+  $('cpX').onclick = closeClue; $('cpSave').onclick = () => { setCase($('cpCode').value); $('caseCode').value = CASE.code; closeClue(); };
+}
+function pauseForPanel() {
+  if (document.pointerLockElement) document.exitPointerLock();
+  CASE.resume = mode === 'tour' && tour.playing;
+  if (CASE.resume) { tour.playing = false; $('cPlay').textContent = '▶︎'; }
+  CASE.narrPaused = !audioEl.paused; if (CASE.narrPaused) audioEl.pause();
+  if (narr.ok && narr.who === 'device') try { speechSynthesis.pause(); } catch (_) {}
+}
+const witnessEl = new Audio(); witnessEl.preload = 'auto';
+function playWitness(key, text) {
+  if (!narr.on) return;
+  const who = narr.who === 'george' ? 'george' : 'michael', order = [who, who === 'george' ? 'michael' : 'george'];
+  let k = 0;
+  const next = () => {
+    if (k >= order.length || narr.who === 'device') { if (narr.ok) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); if (narr.voice) u.voice = narr.voice; u.rate = narr.rate * narr.speed; speechSynthesis.speak(u); } catch (_) {} } return; }
+    witnessEl.onerror = next; witnessEl.src = `audio/${order[k++]}/w_${key}.mp3`; applySpeed(witnessEl); const p = witnessEl.play(); if (p && p.catch) p.catch(e => { if (e && e.name !== 'AbortError') next(); });
+  };
+  next();
+}
+function openClue(i) {
+  const c = CLUES[i]; if (!c) return;
+  pauseForPanel();
+  CASE.open = true; CASE.current = i; caseMarkOpened(c.key);
+  if (CASE.markers[i]) CASE.markers[i].classList.add('seen');
+  const info = c.info();
+  const kindLabel = { evidence: 'Evidence', witness: 'Witness', doubt: "Historian's Doubt", board: 'Final case board', page: 'Evidence · torn manifest' }[c.kind];
+  const tagHTML = (c.tags || []).map(t => `<span class="${CASE_SUS.includes(t) ? 'who' : CASE_WHAT.includes(t) ? 'what' : ''}">${CARD_NAMES[t] || t}</span>`).join('');
+  let h = `<div class="cp-head"><div class="cp-kind">${kindLabel} · stop ${i + 1}</div><h3>${c.title}</h3><button class="cp-x" id="cpX">Close ✕</button></div><div class="cp-body">`;
+  if (!CASE.code) h += `<p style="font-size:12.5px;background:#fff3d6;border:1px solid #d2ad55;padding:6px 9px;border-radius:4px;margin:0 0 8px">Practice tour: no case code, so every clue shows its normal state. Add your class code with the 🗂 button to see your case.</p>`;
+  if (info.quote) h += `<div class="quote">“${info.quote}”</div>`;
+  if (info.html) h += info.html;
+  if (info.see && info.see.length) h += `<h4>What you see</h4><ul>${info.see.map(s => `<li>${s}</li>`).join('')}</ul>`;
+  if (c.fact) h += `<h4>Fact</h4><p style="margin:0">${c.fact}</p>`;
+  if (info.herring) h += `<div class="herring"><b>⚠ Think like a historian:</b> ${info.herring}</div>`;
+  if (tagHTML) h += `<h4>Game cards this clue can rule in or out</h4><div class="tags">${tagHTML}</div>`;
+  if (c.kind !== 'board') h += `<div class="stamp"><b>${stampFor(CASE.code, c.key)}</b><small>Evidence stamp. Type it into the game's <i>Redeem a stamp</i> box for 1 Investigation Token (each stamp works once).</small></div>`;
+  h += `</div>`;
+  $('casePanel').innerHTML = h; $('casePanel').style.display = 'block'; $('casePanel').scrollTop = 0;
+  $('cpX').onclick = closeClue;
+  if (info.audio) playWitness(info.audio, info.quote);
+}
+function closeClue() {
+  $('casePanel').style.display = 'none'; CASE.open = false; CASE.current = -1;
+  try { witnessEl.pause(); } catch (_) {}
+  if (CASE.narrPaused) audioEl.play().catch(() => {});
+  if (narr.ok && narr.who === 'device') try { speechSynthesis.resume(); } catch (_) {}
+  if (CASE.resume) { tour.playing = true; $('cPlay').textContent = '❚❚'; }
+  CASE.resume = false; CASE.narrPaused = false;
+  if (mode === 'walk' && !isTouch) lockPointer();
+}
+const caseBusy = () => CASE.open;
+const _cv = new THREE.Vector3();
+function caseUpdate() {
+  if (!CASE.group) { requestAnimationFrame(caseUpdate); return; }
+  const inTour = mode === 'tour', hold = inTour && tour.phase === 'hold';
+  let near = -1, nd = 1e9;
+  CLUES.forEach((c, i) => {
+    const el = CASE.markers[i]; if (!el) return;
+    const [x, y, z] = c.at, dist = Math.hypot(camera.position.x - x, camera.position.y - (y + 1.5), camera.position.z - z);
+    let show = false;
+    if (inTour) show = tour.i === i && hold;
+    else if (mode === 'walk') show = dist < 70;
+    if (mode === 'walk' && !player.fly && Math.hypot(player.x - x, player.z - z) < 6.5 && Math.abs(player.y - y) < 4 && dist < nd) { nd = dist; near = i; }
+    if (show) { _cv.set(x, y + (c.markerH || 2.3), z).project(camera); show = _cv.z < 1 && Math.abs(_cv.x) < 1.05 && Math.abs(_cv.y) < 1.05; }
+    el.style.display = show && !CASE.open ? 'flex' : 'none';
+    if (show) { el.style.left = ((_cv.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - _cv.y) / 2 * innerHeight) + 'px'; }
+  });
+  CASE.near = near;
+  const pr = $('cPrompt');
+  if (near >= 0 && !CASE.open && mode === 'walk') { pr.style.display = 'block'; const t = `${isTouch ? '👆 Tap to examine' : '🔍 Press E to examine'}: ${CLUES[near].title}`; if (pr.textContent !== t) pr.textContent = t; } else pr.style.display = 'none';
+  $('cClue').style.display = inTour ? 'inline-flex' : 'none';
+  $('bCase').style.display = mode === 'intro' ? 'none' : '';
+  requestAnimationFrame(caseUpdate);
+}
+const ALL_CLUE_TAGS = [
+  { key: 'm02', tags: ['lower', 'harvest'] }, { key: 'm03', tags: ['green', 'harvest'] }, { key: 'm04', tags: ['weights'] }, { key: 'm05', tags: ['scarlet', 'dice'] },
+  { key: 'm06', tags: ['peacock', 'drain'] }, { key: 'm07', tags: ['peacock', 'drain', 'lower'] }, { key: 'm08', tags: ['plum', 'white', 'seal', 'beads'] }, { key: 'm09', tags: ['mustard', 'citadel'] },
+  { key: 'm10', tags: ['bath'] }, { key: 'm11', tags: ['bath'] }, { key: 'm13', tags: ['white'] }, { key: 'm14', tags: ['mustard', 'citadel'] },
+  { key: 'd02', tags: ['reservoir'] }, { key: 'd03', tags: ['peacock', 'drain', 'reservoir'] }, { key: 'd04', tags: ['drain'] }, { key: 'd05', tags: ['fort'] },
+  { key: 'd06', tags: ['green', 'workshop'] }, { key: 'd07', tags: ['plum', 'beads', 'workshop'] }, { key: 'd08', tags: ['dice'] }, { key: 'd09', tags: ['fort', 'weights', 'seal', 'plum'] },
+  { key: 'd11', tags: ['mustard', 'fort'] }, { key: 'd12', tags: ['scarlet', 'peacock'] }];
+const CLUE_TAGS = Object.fromEntries(ALL_CLUE_TAGS.map(c => [c.key, c.tags]));
+// coverage of the 18 cards by the clues a student has opened (used on the final case board)
+function caseCoverage() {
+  const opened = caseOpened(), seen = new Set();
+  for (const c of ALL_CLUE_TAGS) if (opened.includes(c.key)) c.tags.forEach(t => seen.add(t));
+  return seen;
+}
+
+// ---------- Mohenjo-daro: one clue element at each of the 15 stops ----------
+const fy = (x, z) => floorAt(x, z);
+const WOOD = '#6b4a2c', DARKWOOD = '#4a3320', CHERT = '#cdc3ad', CLOTH_B = '#c9b48a';
+function cartProp(g, x, z, sacks, tagText) {   // two-wheeled cart, pair of yoked bulls facing north
+  const y = fy(x, z);
+  cbx(g, x - 0.7, y + 0.7, z - 1.1, x + 0.7, y + 0.92, z + 1.1, '#7a5a38');
+  cbx(g, x - 0.75, y + 0.92, z - 1.1, x - 0.66, y + 1.25, z + 1.1, DARKWOOD); cbx(g, x + 0.66, y + 0.92, z - 1.1, x + 0.75, y + 1.25, z + 1.1, DARKWOOD);
+  for (const sx of [-1, 1]) { ccy(g, x + sx * 0.86, y + 0.66, z + 0.2, 0.66, 0.12, '#4a3320', Math.PI / 2, 0, 18); ccy(g, x + sx * 0.94, y + 0.66, z + 0.2, 0.12, 0.1, '#2f2014', Math.PI / 2); }
+  cbx(g, x - 0.05, y + 0.8, z - 3.4, x + 0.05, y + 0.9, z - 1.1, DARKWOOD);
+  for (let k = 0; k < sacks; k++) csp(g, x - 0.38 + (k % 2) * 0.76, y + 1.12 + Math.floor(k / 4) * 0.3, z - 0.75 + (Math.floor(k / 2) % 2) * 0.75 + (k >= 4 ? 0.35 : 0), 0.3, '#d9c68f', 0.75);
+  for (const bx of [-0.5, 0.5]) {
+    const zc = z - 4.3, col = '#d8d0c0';
+    cbx(g, x + bx - 0.28, y + 0.75, zc - 0.9, x + bx + 0.28, y + 1.42, zc + 0.9, col);
+    csp(g, x + bx, y + 1.48, zc + 0.55, 0.22, col, 0.9, 1.1);
+    for (const lx of [-0.18, 0.18]) for (const lz of [-0.7, 0.7]) cbx(g, x + bx + lx - 0.06, y, zc + lz - 0.06, x + bx + lx + 0.06, y + 0.78, zc + lz + 0.06, '#8f8676');
+    cbx(g, x + bx - 0.17, y + 1.0, zc - 1.4, x + bx + 0.17, y + 1.38, zc - 0.9, col);
+    cbx(g, x + bx - 0.24, y + 1.36, zc - 1.2, x + bx - 0.19, y + 1.6, zc - 1.14, '#3b3128'); cbx(g, x + bx + 0.19, y + 1.36, zc - 1.2, x + bx + 0.24, y + 1.6, zc - 1.14, '#3b3128');
+  }
+  cbx(g, x - 0.9, y + 1.43, z - 3.35, x + 0.9, y + 1.53, z - 3.22, DARKWOOD);   // yoke
+  cnote(g, x + 0.78, y + 0.25, z + 0.6, Math.PI / 2, ['**TALLY', tagText], { noPost: true, w: 0.5, h: 0.34, hy: 0.75, size: 64 });
+}
+function weightsProp(g, x, z, odd) {
+  const y = fy(x, z);
+  cbx(g, x - 0.8, y, z - 0.45, x + 0.8, y + 0.8, z + 0.45, '#7a5a38');
+  const sizes = [0.16, 0.12, 0.09, 0.07, 0.05, 0.035];
+  let px = x - 0.65;
+  sizes.forEach((s, i) => { const wrong = odd && i === 2; const ss = wrong ? s * 1.3 : s; cbx(g, px, y + 0.8, z - 0.1 - ss / 2, px + ss, y + 0.8 + ss, z - 0.1 + ss / 2, wrong ? '#8a5a44' : CHERT); px += ss + 0.06; });
+  ccy(g, x + 0.45, y + 1.05, z + 0.12, 0.02, 0.5, DARKWOOD); cbx(g, x + 0.15, y + 1.29, z + 0.1, x + 0.75, y + 1.31, z + 0.14, DARKWOOD);
+  for (const ox of [0.17, 0.73]) ccy(g, x + ox, y + 1.12, z + 0.12, 0.09, 0.02, '#a88a52');
+}
+const CLUES = [
+  { key: 'm01', kind: 'page', title: 'A torn manifest page', at: [57.3, 0, 296.5], tags: [],
+    fact: 'Mohenjo-daro stood beside the Indus River and was built of mud brick and baked brick.',
+    build(g) { const y = fy(57.3, 296); ccy(g, 57.3, y + 1.3, 296, 0.07, 2.6, WOOD);
+      cplane(g, ctex((c, W, H) => { cpaper(c, W, H, '#d9c398'); c.fillStyle = '#5a3216'; c.font = 'bold 58px Georgia, serif'; c.fillText('MOHENJO-DARO', 26, 78); c.font = '30px Georgia, serif'; c.fillText('River landing ↓     Market ↑', 30, 128); }, 512, 160), 1.6, 0.5, 57.3, y + 2.45, 296.08, 0);
+      cnote(g, 57.3, y, 296.1, 0, ['**MANIFEST (torn)', 'Cargo for Dholavira:', 'grain · beads · weights', 'sealed bundles ×6', 'Checked at the river…'], { noPost: true, torn: true, w: 0.62, h: 0.62, hy: 1.55, size: 40 }); },
+    info() { return { see: ['A torn page of a cargo manifest is pinned to the arrival sign.', 'It lists the missing cargo: grain, beads, weights and sealed bundles, bound for Dholavira. The rest of the page has been ripped away.'],
+      html: `<div class="manifest"><div><b>MANIFEST</b> (torn)<br>Cargo for Dholavira:<br>grain · beads · weights<br>sealed bundles ×6<br>Checked at the river…</div></div><p style="font-size:13px;margin:4px 0 0">Look for the other half of this page in Dholavira.</p>` }; } },
+  { key: 'm02', kind: 'evidence', title: 'City map board', at: [62.9, 0, -24], tags: ['lower', 'harvest'],
+    fact: 'The lower city, where most people lived and worked, was about three times the size of the citadel.',
+    build(g) { const x = 62.9, z = -24, y = fy(x, z), mark = isGuilty('lower') || isGuilty('harvest');
+      ccy(g, x, y + 0.9, z - 0.9, 0.06, 1.8, WOOD); ccy(g, x, y + 0.9, z + 0.9, 0.06, 1.8, WOOD);
+      cplane(g, ctex((c, W, H) => { cpaper(c, W, H, '#ddc9a0'); c.fillStyle = '#5a3216'; c.font = 'bold 30px Georgia, serif'; c.fillText('THE LOWER CITY', 20, 40);
+        c.fillStyle = '#b07a52'; c.fillRect(30, 60, W - 60, H - 90); c.fillStyle = '#e8d6ae';
+        for (let i = 0; i < 5; i++) c.fillRect(30 + i * (W - 70) / 4, 60, 10, H - 90); for (let j = 0; j < 4; j++) c.fillRect(30, 60 + j * (H - 100) / 3, W - 60, 10);
+        if (mark) { c.strokeStyle = '#ffffff'; c.lineWidth = 9; c.beginPath(); c.moveTo(235, 160); c.lineTo(300, 225); c.moveTo(300, 160); c.lineTo(235, 225); c.stroke(); c.font = 'italic 22px Georgia'; c.fillStyle = '#fff'; c.fillText('cargo seen here', 230, 250); } }, 512, 384),
+        1.7, 1.25, x, y + 1.35, z, -Math.PI / 2); },
+    info() { const mark = isGuilty('lower') || isGuilty('harvest');
+      return { see: ['A map of the lower city: blocks of homes set between nine streets.'].concat(mark ? ['Someone has chalked a big white X on one block, with the words “cargo seen here”.'] : ['The map is clean. No marks on any block.']) }; } },
+  { key: 'm03', kind: 'evidence', title: 'Bull cart with a tally tag', at: [58.6, 0, 242], tags: ['green', 'harvest'],
+    fact: 'Farm goods such as wheat, barley, cotton and sesame reached the market on two-wheeled carts pulled by bulls.',
+    build(g) { const short = isGuilty('harvest'); cartProp(g, 58.6, 242, short ? 2 : 6, '6 sacks barley');
+      if (isGuilty('green')) ctracks(g, [[58.6, 245], [57.6, 250], [55.2, 254], [51.5, 256]], fy(58, 248)); },
+    info() { const s = ['A two-wheeled cart with a pair of yoked bulls, loaded with grain sacks.'];
+      s.push(isGuilty('harvest') ? 'The tally tag says 6 sacks of barley, but only 2 sacks are on the cart.' : 'The tally tag says 6 sacks of barley, and all 6 are on the cart.');
+      if (isGuilty('green')) s.push('Fresh cart tracks swing off First Street toward a side lane, away from the market.');
+      return { see: s, herring: 'A cart is a normal way to bring crops to market. A real artifact can be an ordinary delivery, so a cart by itself proves nothing.' }; } },
+  { key: 'm04', kind: 'evidence', title: "Trader's weights and balance", at: [62.6, 0, 214], tags: ['weights'],
+    fact: 'Traders used uniform, cube-shaped chert weights, so trade stayed fair from city to city.',
+    build(g) { weightsProp(g, 62.6, 214, isGuilty('weights')); },
+    info() { return { see: ['A trader’s set of small cube-shaped chert stone weights, from large to tiny, beside a balance.',
+      isGuilty('weights') ? 'One weight doesn’t belong: it is a different color and the wrong size for its place in the set.' : 'Every weight matches the standard set, in color and in size.'] }; } },
+  { key: 'm05', kind: 'evidence', title: 'Courtyard game board', at: [0, 0, 0], tags: ['scarlet', 'dice'],
+    fact: 'Homes ranged from 1 to 12 rooms. Windows had screens of terra-cotta or alabaster, and board games were a popular pastime.',
+    build(g) { const x = H0.cx + 0.8, z = H0.cz + 0.8, y = fy(x, z); this.at = [x, y, z];
+      cplane(g, ctex((c, W, H) => { c.fillStyle = '#c9b79c'; c.fillRect(0, 0, W, H); c.strokeStyle = '#3a2a1c'; c.lineWidth = 6; for (let i = 0; i <= 6; i++) { c.beginPath(); c.moveTo(i * W / 6, 0); c.lineTo(i * W / 6, H); c.stroke(); c.beginPath(); c.moveTo(0, i * H / 6); c.lineTo(W, i * H / 6); c.stroke(); } }, 256, 256), 0.7, 0.7, x, y + 0.03, z, 0).rotation.x = -Math.PI / 2;
+      for (const [dx, dz] of [[0.5, 0.1], [0.62, -0.12]]) cbx(g, x + dx - 0.05, y, z + dz - 0.05, x + dx + 0.05, y + 0.1, z + dz + 0.05, '#ece4d6');
+      if (isGuilty('dice')) for (let k = 0; k < 4; k++) cbx(g, x - 0.42 + k * 0.05, y + 0.005, z - 0.2 + k * 0.08, x - 0.22 + k * 0.05, y + 0.02, z - 0.08 + k * 0.08, '#e8d9a8');
+      const sx = H0.cx - 1.8, sz = H0.cz; const red = isGuilty('scarlet');
+      cbx(g, sx - 0.05, y, sz - 0.6, sx + 0.05, y + 1.6, sz - 0.55, WOOD); cbx(g, sx - 0.05, y, sz + 0.55, sx + 0.05, y + 1.6, sz + 0.6, WOOD);
+      cplane(g, ctex((c, W, H) => { c.fillStyle = red ? '#b3262f' : '#b8693f'; c.fillRect(0, 0, W, H); c.fillStyle = '#2a1a10'; for (let i = 0; i < 5; i++) for (let j = 0; j < 6; j++) c.fillRect(14 + i * 48, 14 + j * 40, 26, 22); if (red) { c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.moveTo(150, 0); c.lineTo(256, 0); c.lineTo(256, 130); c.lineTo(200, 90); c.lineTo(180, 40); c.fill(); } }, 256, 256), 1.1, 1.1, sx, y + 1.0, sz, Math.PI / 2).material.transparent = true; },
+    info() { const s = ['A game board with dice lies on the courtyard floor of a large, many-roomed house.', 'A carved window screen leans against the wall.'];
+      if (isGuilty('dice')) s.push('A stack of cargo tags is hidden under the game board.');
+      if (isGuilty('scarlet')) s.push('The window screen is painted red, and a corner of it has been torn away.');
+      return { see: s, herring: 'This is one of the biggest houses in town. A big house shows wealth, not guilt. And board games were a normal pastime, so a game board alone proves nothing.' }; } },
+  { key: 'm06', kind: 'evidence', title: 'Neighborhood well', at: [61.6, 0, 120], tags: ['peacock', 'drain'],
+    fact: 'Hundreds of brick wells gave neighborhoods fresh water.',
+    build(g) { const [x, z] = [61.6, 120], y = fy(x + 2, z);
+      ccy(g, x - 1.1, y + 0.9, z, 0.05, 1.8, WOOD); ccy(g, x + 1.1, y + 0.9, z, 0.05, 1.8, WOOD); ccy(g, x, y + 1.78, z, 0.05, 2.3, WOOD, Math.PI / 2);
+      ccy(g, x, y + 1.3, z, 0.012, 1.0, '#c9b48a');
+      csp(g, x + 1.4, y + 0.28, z + 0.9, 0.26, '#a3532f', 1.25);
+      cnote(g, x + 1.9, y, z - 1.2, -Math.PI / 2, ['**Water share', 'House 1 · 2 jars', 'House 2 · 2 jars', 'House 3 · 3 jars'], { w: 0.6, h: 0.5, hy: 1.1, size: 40 });
+      if (isGuilty('drain')) { cbx(g, x - 0.75, y + 0.85, z - 0.75, x + 0.75, y + 1.0, z + 0.75, '#9d5034'); for (let k = 0; k < 3; k++) cperson(g, x + 1.5 + k * 0.9, y, z + 3 + k * 1.1, ['#9b3a2b', '#3d5180', '#c28a2f'][k]); }
+      if (isGuilty('peacock')) cbx(g, x - 1.2, y, z + 0.95, x - 0.75, y + 0.09, z + 1.07, '#1f5fae', { roughness: 0.3 }); },
+    info() { const s = ['A brick well with a rope and a water jar. A water-share list is scratched on a board nearby.'];
+      s.push(isGuilty('drain') ? 'The well has been covered over with bricks, and a line of neighbors is waiting for water.' : 'The well is open and water is flowing normally.');
+      if (isGuilty('peacock')) s.push('A blue-glazed tool lies beside the well.');
+      return { see: s }; } },
+  { key: 'm07', kind: 'evidence', title: 'Lifted drain cover', at: [125, 0, -36.6], tags: ['peacock', 'drain', 'lower'],
+    fact: 'Clay pipes carried wastewater from homes into covered street channels and toward the river.',
+    build(g) { const x = 125, z = -36.6, y = fy(x, z - 1.2);
+      const lid = cbx(g, x - 0.5, y + 0.22, z - 0.45, x + 0.5, y + 0.3, z + 0.45, '#8d8578'); lid.position.z -= 0.75; lid.rotation.x = 0.5;
+      cbx(g, x - 0.45, y + 0.04, z - 0.3, x + 0.45, y + 0.06, z + 0.3, '#3a5560');
+      ccy(g, x, y + 0.14, z + 0.9, 0.11, 1.2, '#b5683f', 0, Math.PI / 2);
+      if (isGuilty('drain')) for (let k = 0; k < 4; k++) csp(g, x - 0.3 + k * 0.2, y + 0.18, z - 0.05 + (k % 2) * 0.1, 0.16, ['#9b3a2b', '#c9b48a', '#3d5180', '#e3d6bd'][k]);
+      if (isGuilty('drain') || isGuilty('lower')) { const w = new THREE.Mesh(new THREE.CircleGeometry(3.2, 24), M.water); w.rotation.x = -Math.PI / 2; w.position.set(x - 2.5, y + 0.06, z - 1.8); w.scale.set(1.3, 0.8, 1); g.add(w); }
+      cnote(g, x + 1.6, y, z - 1.1, 0, ['NOTE:', '“The cargo went', 'into the reservoir.”'], { w: 0.6, h: 0.42, hy: 1.2, size: 44 }); },
+    info() { const s = ['A drain cover has been lifted, showing the clay pipe and the covered street channel underneath.'];
+      if (isGuilty('drain')) s.push('The drain is stuffed with cloth bundles.');
+      s.push(isGuilty('drain') || isGuilty('lower') ? 'Dirty water is pooling in the street.' : 'Water is flowing freely toward the river.');
+      s.push('A note pinned nearby says: “The cargo went into the reservoir.”');
+      return { see: s, herring: 'Check the city! Mohenjo-daro had no great reservoirs: its water came from the river and its wells, and its drains led toward the river. Reservoirs belong to Dholavira, so this note is false.' }; } },
+  { key: 'm08', kind: 'evidence', title: "Seal-maker's workshop table", at: [0, 0, 0], tags: ['plum', 'white', 'seal', 'beads'],
+    fact: 'Over 400 pictograph symbols are known. Seals show animals such as bulls, tigers and elephants, and beads were made for necklaces and bracelets.',
+    build(g) { const h = featured.craft, x = h.cx + 1.2, z = h.cz + 1.3, y = fy(x, z); this.at = [x, y, z];
+      cbx(g, x - 0.9, y, z - 0.45, x + 0.9, y + 0.75, z + 0.45, '#7a5a38');
+      for (let k = 0; k < 3; k++) cbx(g, x - 0.75 + k * 0.2, y + 0.75, z - 0.3, x - 0.62 + k * 0.2, y + 0.82, z - 0.17, '#ece4d6');
+      for (let k = 0; k < 4; k++) { const bad = isGuilty('seal') && k === 2; cbx(g, x - 0.75 + k * 0.17, y + 0.751, z + 0.0, x - 0.63 + k * 0.17, y + 0.765, z + 0.16, bad ? '#8f2a24' : '#c9852f'); }
+      if (isGuilty('white')) csp(g, x - 0.33, y + 0.775, z + 0.08, 0.035, '#f6f3ec', 0.5);
+      cbx(g, x + 0.1, y + 0.75, z - 0.3, x + 0.6, y + 0.79, z + 0.05, '#5a3d24');
+      const beadCount = isGuilty('beads') ? 4 : 18; for (let k = 0; k < beadCount; k++) csp(g, x + 0.15 + (k % 6) * 0.075, y + 0.8, z - 0.25 + Math.floor(k / 6) * 0.1, 0.025, ['#c0392b', '#e67e22', '#d4ac6e', '#1f6f8b'][k % 4]);
+      if (isGuilty('plum')) cbx(g, x + 0.12, y + 0.793, z - 0.12, x + 0.62, y + 0.797, z - 0.1, '#7b3f8f');
+      cnote(g, x + 0.75, y + 0.75, z + 0.2, 0, ['**Bead ledger', 'Shipment: 18 beads'], { noPost: true, w: 0.36, h: 0.24, hy: 0.04, size: 60 }).rotation.x = -Math.PI / 2;
+      cnote(g, x - 0.2, y, z - 1.1, 0, ['“TRANSLATION”', 'This seal says:', '“The thief is…”'], { w: 0.6, h: 0.44, hy: 1.35, size: 44 }); },
+    info() { const s = ['A workshop table with carved seal stamps, wax tags, a tray of beads and a bead ledger.'];
+      s.push(isGuilty('seal') ? 'One wax tag carries an animal that doesn’t match the shipment’s seal.' : 'Every wax tag matches the shipment’s seal.');
+      s.push(isGuilty('beads') ? 'The ledger says 18 beads were shipped, but the tray holds only 4.' : 'The ledger says 18 beads, and the tray holds all 18.');
+      if (isGuilty('plum')) s.push('A purple-dyed thread is caught on the bead tray.');
+      if (isGuilty('white')) s.push('A drip of white wax sits on one of the tags.');
+      s.push('A note pinned to the wall claims to “translate” a seal.');
+      return { see: s, herring: 'Nobody can read the Indus script yet, so any “translation” of a seal is made up. A seal cannot spell out who did it.' }; } },
+  { key: 'm09', kind: 'evidence', title: "Gate guard's visitor log", at: [-243.5, 0, -22], tags: ['mustard', 'citadel'],
+    fact: 'The citadel sat on a raised platform of mud and brick, to the west of the lower city and inside walls.',
+    build(g) { const x = -243.5, z = -22, y = fy(x, z); this.at = [x, y, z];
+      cbx(g, x - 1.2, y, z + 2.2, x + 0.2, y + 2.4, z + 3.6, '#a85e3c'); cbx(g, x - 1.3, y + 2.4, z + 2.1, x + 0.3, y + 2.55, z + 3.7, '#bf9a6b');
+      ccy(g, x, y + 0.5, z + 1.6, 0.05, 1.0, WOOD);
+      cnote(g, x, y + 1.0, z + 1.6, -Math.PI / 2, ['**Visitor log', 'Dusk · bead maker', 'Dusk · scribe', isGuilty('citadel') ? '— page torn out —' : 'Night · gate shut', 'Dawn · water crew'], { noPost: true, w: 0.55, h: 0.55, hy: 0.15, size: 38, torn: isGuilty('citadel') }); },
+    info() { return { see: ['A guard post at the top of the citadel stair, with a visitor log on a stand.', isGuilty('citadel') ? 'The page for that night has been torn out of the log.' : 'Every entry is there. The log says the gate was shut all night.'],
+      herring: 'The citadel stands high above the city. High ground shows importance, not guilt.' }; } },
+  { key: 'm10', kind: 'evidence', title: 'Measuring rod at the Great Bath', at: [BATH.cx + 4.2, 0, BATH.cz], tags: ['bath'],
+    fact: 'The Great Bath is about 39 feet long and 8 feet deep, made of waterproofed brick, with a drain along one side.',
+    build(g) { const x = POOL.x1 + 0.35, y = T; this.at[1] = y;
+      const rod = cbx(g, x - 0.05, y + 0.02, POOL.z0, x + 0.05, y + 0.08, POOL.z1, '#d8c28a');
+      for (let k = 0; k <= 10; k++) cbx(g, x - 0.12, y + 0.02, POOL.z0 + k * 1.2 - 0.03, x + 0.12, y + 0.1, POOL.z0 + k * 1.2 + 0.03, '#3a2614');
+      cnote(g, x + 0.5, y, POOL.z0 + 0.5, -Math.PI / 2, ['**39 FEET', 'end to end'], { w: 0.5, h: 0.3, hy: 0.9, size: 60 });
+      const gx = POOL.x0 - 0.12;
+      cbx(g, gx - 0.08, y - 1.8, BATH.cz - 0.6, gx + 0.08, y + 0.3, BATH.cz - 0.5, DARKWOOD); cbx(g, gx - 0.08, y - 1.8, BATH.cz + 0.5, gx + 0.08, y + 0.3, BATH.cz + 0.6, DARKWOOD);
+      if (isGuilty('bath')) { cbx(g, gx - 0.06, y - 1.8, BATH.cz - 0.5, gx + 0.06, y + 0.2, BATH.cz + 0.5, '#5a3d24'); csp(g, BATH.cx, T - 1.05, POOL.z1 + 0.8, 0.34, CLOTH_B, 0.8, 1.2); } },
+    info() { return { see: ['A measuring rod lies along the pool: 39 feet from end to end.', 'A wooden drain gate stands in the pool wall on one side.',
+      isGuilty('bath') ? 'The drain gate has been shut tight, and a cargo bundle sits on the steps.' : 'The drain gate is open, and the steps are clear.'] }; } },
+  { key: 'm11', kind: 'evidence', title: 'A door left ajar', at: [-327.4, 0, -112.5], tags: ['bath'],
+    fact: 'Small private bathing rooms stood near the Great Bath.',
+    build(g) { const x = -328.4, z = -113.8, y = T; this.at[1] = y;
+      const geo = new THREE.BoxGeometry(2.0, 2.2, 0.08); geo.translate(1.0, 1.1, 0); const d = new THREE.Mesh(geo, cmat('#6b4a2c')); d.castShadow = true; d.position.set(x, y, z); d.rotation.y = -0.9; g.add(d);
+      if (isGuilty('bath')) cfootprints(g, -327.2, -112.6, -326.5, -103, y, 12); },
+    info() { return { see: ['A row of small bathrooms. One wooden door has been left ajar.', isGuilty('bath') ? 'A trail of wet footprints leads from the open room toward the Great Bath drain.' : 'The floor outside is dry.'] }; } },
+  { key: 'm12', kind: 'doubt', title: 'Storehouse, temple, or meeting hall?', at: [-372, 0, -64], tags: [],
+    fact: 'Scholars are still unsure what this building was for.',
+    build(g) { this.at[1] = fy(-372, -64); cdoubt(g, -372, this.at[1], -64, 0, 'What was this building?', ['Storehouse, temple, or', 'meeting hall? Scholars', 'still disagree.']); },
+    info() { return { see: ['A Historian’s Doubt sign stands in front of the Great Hall.'], herring: 'When historians aren’t sure what a building was for, it can’t prove anything about who used it. Watch for status red herrings too: an important building doesn’t make anyone guilty.' }; } },
+  { key: 'm13', kind: 'witness', title: 'The scribe on the steps', at: [-281, 0, -142.8], tags: ['white'],
+    fact: 'This is another building whose use is still debated.',
+    build(g) { this.at[1] = fy(-281, -142.8); cperson(g, -281, this.at[1], -142.8, '#eeeae0', { hat: '#d8d0c0' }); },
+    info() { const g = isGuilty('white');
+      return { quote: g ? 'She sent me home early and finished the tags alone.' : 'She pressed every tag for the shipment and I recorded each one. Remember, nobody can read these symbols, so no seal tells you who did it.',
+        audio: g ? 'm13_g' : 'm13_n', see: ['A scribe sits on the steps of the “College” and talks about Mrs. White, the seal scribe.'] }; } },
+  { key: 'm14', kind: 'witness', title: 'The town elder', at: [-331.5, 0, 99.6], tags: ['mustard', 'citadel'],
+    fact: 'This hall may have been a gathering place, but its purpose is debated.',
+    build(g) { this.at[1] = fy(-331.5, 99.6); cperson(g, -331.5, this.at[1], 99.6, '#8a2f45', { hat: '#e3d6bd' }); },
+    info() { const g = isGuilty('mustard'), s = ['A town elder who was at the meeting in the Pillared Hall that night talks about Col. Mustard, the Citadel Overseer.'];
+      if (isGuilty('citadel')) s.push('The elder adds that someone carried bundles up onto the citadel after dark.');
+      return { quote: g ? 'The Overseer left the meeting early, heading for the storerooms.' : 'The Overseer led the public meeting all night. Being in charge isn’t proof of anything.', audio: g ? 'm14_g' : 'm14_n', see: s }; } },
+  { key: 'm15', kind: 'doubt', title: 'Why did the city decline?', at: [67.6, 0, 296.5], tags: [],
+    fact: 'Ideas that invaders destroyed the city have weak evidence.',
+    build(g) { this.at[1] = fy(67.6, 296.5); cdoubt(g, 67.6, this.at[1], 296.5, 0, 'Why did the city decline?', ['Invaders? Floods? A changing', 'climate? The evidence for', 'invaders is weak.']); },
+    info() { return { see: ['A Historian’s Doubt sign about the decline of the Indus cities around 1900 BCE.'], herring: 'An unproven theory is not evidence. The invader idea has weak evidence, so it can’t be used to solve the case.' }; } },
+];
+
+caseUI();
+setCase(caseLS.get('indusCase') || '');
+requestAnimationFrame(caseUpdate);
+window.__dbg = { CASE, CLUES, openClue, closeClue, setCase, caseEnvelope, stampFor, caseOpened,  tourUpdate, narr, speakStop, audioEl, season: typeof season !== 'undefined' ? season : null,  player, startTour, startWalk, gotoStop, tour, floorAt, featured, camera, setFly, STOPS, toggleMap, step, keys };
+</script>
+</body>
+</html>

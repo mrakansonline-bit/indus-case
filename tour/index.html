@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indus Valley Virtual Field Trip</title>
+<meta name="claude:search" content="A narrated 3D virtual field trip through two ancient Indus Valley cities, Mohenjo-daro and Dholavira. Students take a guided tour with recorded narration and an adjustable narration speed, or walk the streets freely. A classroom history resource for ancient India.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#f5efe5; --muted:rgba(245,239,229,.72); --line:rgba(245,230,205,.16); --mo:#d9944a; --dh:#6fb3c0; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; background:#17120d; color:var(--ink); font-family:Inter, system-ui, sans-serif; }
+  body { background: radial-gradient(1200px 600px at 20% -10%, rgba(217,148,74,.18), transparent 60%), radial-gradient(900px 600px at 100% 110%, rgba(111,179,192,.16), transparent 60%), #17120d; }
+  main { max-width:1040px; margin:0 auto; padding:44px 22px 40px; }
+  .eyebrow { letter-spacing:.18em; text-transform:uppercase; font-size:11px; font-weight:600; color:var(--mo); }
+  h1 { font-family:"Cormorant Garamond", Georgia, serif; font-size:clamp(38px,6vw,60px); line-height:1; margin:8px 0 10px; }
+  .lede { color:var(--muted); font-size:16px; line-height:1.55; max-width:680px; margin:0 0 26px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
+  .card { background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+  .card img { width:100%; aspect-ratio:960/292; object-fit:cover; display:block; border-bottom:1px solid var(--line); }
+  .card .body { padding:18px 20px 20px; display:flex; flex-direction:column; gap:10px; flex:1; }
+  .card h2 { font-family:"Cormorant Garamond", serif; font-size:32px; margin:0; line-height:1; }
+  .card .where { font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; }
+  .card p { margin:0; color:var(--muted); font-size:14px; line-height:1.5; }
+  .card ul { margin:0; padding-left:18px; color:var(--muted); font-size:13.5px; line-height:1.6; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+  a.btn { text-decoration:none; padding:11px 16px; border-radius:9px; font-weight:600; font-size:14px; border:1px solid var(--line); color:var(--ink); background:rgba(255,255,255,.07); }
+  a.btn:hover { background:rgba(255,255,255,.14); }
+  .mo .where { color:var(--mo); } .mo a.primary { background:var(--mo); color:#24150a; border-color:transparent; }
+  .dh .where { color:var(--dh); } .dh a.primary { background:var(--dh); color:#0d1f24; border-color:transparent; }
+  .both { margin-top:18px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:18px 20px; border-radius:14px; border:1px solid var(--line);
+    background:linear-gradient(90deg, rgba(217,148,74,.14), rgba(111,179,192,.14)); }
+  .both h3 { margin:0 0 4px; font-family:"Cormorant Garamond", serif; font-size:26px; }
+  .both p { margin:0; color:var(--muted); font-size:14px; }
+  .both a.btn { background:var(--ink); color:#17120d; border-color:transparent; }
+  .tips { margin-top:22px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+  .tip { border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:13px; color:var(--muted); line-height:1.5; }
+  .tip b { color:var(--ink); display:block; margin-bottom:2px; font-size:13.5px; }
+  .case { margin:0 0 22px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; padding:16px 20px; border-radius:14px; border:1px solid rgba(210,173,85,.45); background:linear-gradient(90deg, rgba(124,29,35,.35), rgba(15,58,44,.35)); }
+  .case h3 { margin:0 0 3px; font-family:"Cormorant Garamond", serif; font-size:24px; }
+  .case p { margin:0; color:var(--muted); font-size:13.5px; line-height:1.5; max-width:560px; }
+  .case input { padding:11px 13px; border-radius:9px; border:1px solid rgba(210,173,85,.6); background:rgba(0,0,0,.3); color:var(--ink); font-size:17px; width:190px; text-transform:uppercase; letter-spacing:.04em; }
+  .case .ok { font-size:13px; color:#d2ad55; min-width:120px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Virtual Field Trip · Indus Valley Civilization · c. 2500 BCE</div>
+  <h1>Cities of the Indus Valley</h1>
+  <p class="lede">Walk through two of the great planned cities of the ancient world. Take a narrated guided tour, then explore the streets on your own. Choose one city, or visit both.</p>
+
+  <div class="case">
+    <div style="flex:1;min-width:260px"><h3>🗂 Playing <i>The Smuggler's Lost Manifest</i>?</h3><p>Type your class's case code (the same one you use in the game). Every tour stop will hold a clue that matches your secret envelope, plus an evidence stamp you can redeem in the game for a token.</p></div>
+    <input id="code" placeholder="PERIOD-1" autocomplete="off" spellcheck="false" aria-label="Case code"><span class="ok" id="codeOk"></span>
+  </div>
+
+  <div class="grid">
+    <section class="card mo">
+      <img src="mohenjo.jpg" alt="Aerial view of the reconstructed Mohenjo-daro">
+      <div class="body">
+        <div class="where">Sindh, Pakistan · on the Indus River</div>
+        <h2>Mohenjo-daro</h2>
+        <p>The largest Indus city: a brick metropolis with a grid of streets, covered drains, hundreds of wells and the Great Bath.</p>
+        <ul><li>15 tour stops, about 12 minutes</li><li>Lower Town, market, homes, Citadel</li></ul>
+        <div class="actions"><a class="btn primary" href="mohenjo.html">Visit Mohenjo-daro</a></div>
+      </div>
+    </section>
+    <section class="card dh">
+      <img src="dholavira.jpg" alt="Aerial view of the reconstructed Dholavira">
+      <div class="body">
+        <div class="where">Kutch, Gujarat, India · between two seasonal streams</div>
+        <h2>Dholavira</h2>
+        <p>The stone "water city": rock-cut reservoirs, dams and canals, a three-part plan and the famous ten-sign signboard.</p>
+        <ul><li>14 tour stops, about 11 minutes</li><li>Reservoirs, ceremonial ground, Castle</li></ul>
+        <div class="actions"><a class="btn primary" href="dholavira.html">Visit Dholavira</a></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="both">
+    <div><h3>Visit both cities</h3><p>Start in Mohenjo-daro. When its tour ends, continue straight on to Dholavira.</p></div>
+    <a class="btn" href="mohenjo.html#both">Start the two-city trip →</a>
+  </div>
+
+  <div class="tips">
+    <div class="tip"><b>🔊 Turn on your sound</b>A narrator reads every tour stop and the tour moves on when he finishes. Switch between Michael and George on the tour card, or tap 🔊 to mute.</div>
+    <div class="tip"><b>📝 Bring your data collector</b>Stop numbers on the worksheet match the stop numbers on the tour cards.</div>
+    <div class="tip"><b>🧭 Explore on foot</b>W A S D and the mouse to walk, F to fly, M for the map. On a tablet, drag to move and look.</div>
+  </div>
+</main>
+<script>
+(() => {
+  const el = document.getElementById('code'), ok = document.getElementById('codeOk');
+  const norm = c => c.trim().toUpperCase().replace(/\s+/g, '-');
+  try { el.value = localStorage.getItem('indusCase') || ''; } catch (_) {}
+  const show = () => { ok.textContent = el.value.trim() ? '✓ Case ' + norm(el.value) : 'No code: practice tour'; };
+  el.addEventListener('input', () => { try { localStorage.setItem('indusCase', norm(el.value)); } catch (_) {} show(); });
+  show();
+})();
+</script>
+</body>
+</html>

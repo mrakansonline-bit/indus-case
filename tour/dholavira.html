@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Dholavira — The Water City of the Indus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#f4efe6; --muted:rgba(244,239,230,.72); --panel:rgba(22,24,26,.78); --line:rgba(230,226,214,.18); --accent:#6fb3c0; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#cfc8b8; color:var(--ink); font-family:Inter, system-ui, sans-serif; }
+  canvas#c { display:block; width:100vw; height:100vh; touch-action:none; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+  .serif { font-family:"Cormorant Garamond", Georgia, serif; }
+  button { font-family:inherit; }
+  a.btn { text-decoration:none; display:inline-flex; align-items:center; }
+  .vsel { max-width:150px; padding:6px 6px; }
+  .vsel option { color:#111; }
+  #caption .ctl { flex-wrap:wrap; }
+  #caption #dots { flex:1 1 100%; order:-1; margin-bottom:4px; }
+  #seasonPill { position:fixed; right:12px; top:60px; padding:7px 14px; font-size:13px; z-index:6; cursor:pointer; display:none; white-space:nowrap; }
+  .btn { background:rgba(255,255,255,.08); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer; font-size:13px; }
+  .btn:hover { background:rgba(255,255,255,.16); }
+  .btn.primary { background:var(--accent); color:#0d1f24; border-color:transparent; font-weight:600; }
+  .btn.primary:hover { filter:brightness(1.06); }
+  #start { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse at center, rgba(12,18,20,.3), rgba(8,12,14,.8)); }
+  #start .card { width:min(560px,92vw); padding:30px 32px 26px; }
+  #start .eyebrow { letter-spacing:.18em; text-transform:uppercase; font-size:11px; color:var(--accent); font-weight:600; }
+  #start h1 { margin:6px 0 4px; font-size:46px; line-height:1; font-weight:700; }
+  #start p { color:var(--muted); font-size:14px; line-height:1.55; margin:10px 0 0; }
+  #start .row { display:flex; gap:10px; margin-top:22px; flex-wrap:wrap; }
+  #start .row .btn { padding:12px 18px; font-size:15px; flex:1; min-width:180px; }
+  #start .keys { margin-top:18px; font-size:12px; color:var(--muted); line-height:1.8; }
+  kbd { font:11px ui-monospace, Menlo, monospace; background:rgba(255,255,255,.1); border:1px solid var(--line); border-bottom-width:2px; padding:1px 5px; border-radius:4px; color:var(--ink); }
+  #loading { font-size:12px; color:var(--muted); margin-top:14px; }
+  #caption { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); width:min(720px,94vw); padding:18px 22px 14px; z-index:5; display:none; }
+  #caption .step { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+  #caption h2 { margin:4px 0 6px; font-size:30px; line-height:1.05; font-weight:700; }
+  #caption p { margin:0; font-size:14.5px; line-height:1.55; color:var(--muted); min-height:44px; }
+  #caption .ctl { display:flex; align-items:center; gap:8px; margin-top:12px; }
+  #dots { display:flex; gap:5px; flex:1; flex-wrap:wrap; }
+  #dots i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.22); cursor:pointer; }
+  #dots i.on { background:var(--accent); }
+  #prog { position:absolute; left:0; bottom:0; height:2px; background:var(--accent); border-radius:0 0 0 12px; width:0; }
+  #hud { position:fixed; left:12px; top:12px; padding:8px 12px; font:12px/1.5 ui-monospace, Menlo, monospace; z-index:4; display:none; pointer-events:none; }
+  #hud b { color:var(--accent); }
+  #topbar { position:fixed; right:12px; top:12px; display:none; gap:8px; z-index:6; }
+  #cross { position:fixed; left:50%; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; pointer-events:none; display:none; z-index:3; }
+  #cross:before,#cross:after { content:""; position:absolute; background:rgba(255,255,255,.85); }
+  #cross:before { left:6px; top:0; width:2px; height:14px; } #cross:after { top:6px; left:0; height:2px; width:14px; }
+  #labels { position:fixed; inset:0; pointer-events:none; z-index:2; }
+  .lbl { position:absolute; transform:translate(-50%,-100%); white-space:nowrap; font-family:"Cormorant Garamond", serif; font-weight:700; font-size:17px;
+    color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.8), 0 0 12px rgba(0,0,0,.5); padding-bottom:6px; }
+  .lbl:after { content:""; position:absolute; left:50%; bottom:0; width:1px; height:6px; background:rgba(255,255,255,.8); }
+  #info { position:fixed; left:12px; bottom:12px; width:min(380px,92vw); padding:14px 16px; z-index:5; display:none; }
+  #info h3 { margin:0 0 4px; font-size:22px; } #info p { margin:0; font-size:13px; line-height:1.5; color:var(--muted); }
+  #map { position:fixed; inset:0; z-index:15; display:none; align-items:center; justify-content:center; background:rgba(8,10,12,.7); }
+  #mapbox { position:relative; padding:12px; }
+  #mapc { display:block; width:min(82vh,92vw); height:min(82vh,92vw); border-radius:8px; cursor:crosshair; }
+  #me { position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:#ff5a3c; border:2px solid #fff; pointer-events:none; }
+  #mapbox .cap { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:8px; }
+  #water { position:fixed; inset:0; background:rgba(40,95,105,.5); pointer-events:none; display:none; z-index:1; }
+  #stick { position:fixed; width:120px; height:120px; border-radius:50%; border:1px solid rgba(255,255,255,.4); background:rgba(0,0,0,.2); z-index:6; display:none; pointer-events:none; }
+  #stick i { position:absolute; left:40px; top:40px; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.5); }
+  .tbtn { position:fixed; width:58px; height:58px; border-radius:50%; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.35); color:#fff; font-size:12px; font-weight:600; display:none; align-items:center; justify-content:center; z-index:6; user-select:none; -webkit-user-select:none; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="water"></div>
+<div id="labels"></div>
+<div id="cross"></div>
+<div id="hud" class="panel"></div>
+<div id="seasonPill" class="panel" title="Click to change the season"></div>
+<div id="topbar"><a class="btn" href="index.html">All cities</a><button class="btn" id="bSeason"></button><button class="btn" id="bTour">Guided tour</button><button class="btn" id="bMap">Map</button><button class="btn" id="bFly">Fly</button></div>
+<div id="info" class="panel"><h3 class="serif" id="infoT"></h3><p id="infoP"></p></div>
+<div id="caption" class="panel">
+  <div class="step" id="cStep"></div>
+  <h2 class="serif" id="cTitle"></h2>
+  <p id="cText"></p>
+  <div class="ctl">
+    <div id="dots"></div>
+    <button class="btn" id="cPrev" title="Previous (←)">◀</button>
+    <button class="btn" id="cPlay" title="Pause / play (P)">❚❚</button>
+    <button class="btn" id="cNext" title="Next (→)">▶</button>
+    <button class="btn" id="cVoice" title="Narration on">🔊</button>
+    <select class="btn vsel" id="vSel" title="Narrator voice"></select>
+    <select class="btn vsel" id="sSel" title="Narration speed"></select>
+    <button class="btn primary" id="cWalk">Explore from here</button>
+    <a class="btn primary" id="cNextCity" href="#" style="display:none"></a>
+  </div>
+  <div id="prog"></div>
+</div>
+<div id="map"><div id="mapbox" class="panel"><canvas id="mapc" width="1024" height="1024"></canvas><div id="me"></div>
+  <div class="cap"><span>Click to walk there</span><span><kbd>M</kbd> / <kbd>Esc</kbd> to close</span></div></div></div>
+<div id="stick"><i></i></div>
+<div class="tbtn" id="tJump" style="right:22px;bottom:96px">Jump</div>
+<div class="tbtn" id="tDown" style="right:22px;bottom:24px">Down</div>
+<div id="start"><div class="card panel">
+  <div class="eyebrow">Indus Civilization · Rann of Kutch · c. 2500 BCE</div>
+  <h1 class="serif">Dholavira</h1>
+  <p>A reconstruction of the Indus city built of stone in one of the driest corners of the Harappan world. Its three walled districts were ringed by rock-cut reservoirs and fed by dammed seasonal streams.</p>
+  <div class="eyebrow" id="cityStep" style="margin-top:8px"></div>
+  <div class="row">
+    <button class="btn primary" id="sTour" disabled>Start guided tour</button>
+    <button class="btn" id="sWalk" disabled>Explore on foot</button>
+  </div>
+  <div class="keys" id="keyhelp">
+    Walking: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + mouse · <kbd>Space</kbd> jump · <kbd>Shift</kbd> run · <kbd>F</kbd> fly · <kbd>M</kbd> map · <kbd>T</kbd> tour<br>
+    Tour: <kbd>←</kbd> <kbd>→</kbd> step · <kbd>P</kbd> pause
+  </div>
+  <div style="margin-top:12px;font-size:13px"><a href="index.html" style="color:var(--accent)">← Choose a different city</a> · Turn your sound on to hear the narrator.</div>
+  <div id="loading">Building the city…</div>
+</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+const $ = id => document.getElementById(id);
+const isTouch = matchMedia('(pointer: coarse)').matches;
+if (isTouch) $('keyhelp').innerHTML = 'Walking: drag the left side to move, the right side to look. Map and tour buttons are at the top.';
+
+let seed = 77123;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const rr = (a, b) => a + (b - a) * rnd();
+const pick = a => a[(rnd() * a.length) | 0];
+
+// ---------- renderer ----------
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+const HAZE = new THREE.Color('#cfcbbd');
+scene.fog = new THREE.Fog(HAZE, 300, 2200);
+scene.background = HAZE;
+const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 7000);
+camera.rotation.order = 'YXZ';
+const sky = new THREE.Mesh(new THREE.SphereGeometry(5000, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { top: { value: new THREE.Color('#5e93cf') }, hor: { value: HAZE }, sunDir: { value: new THREE.Vector3() } },
+  vertexShader: 'varying vec3 v; void main(){ v=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform vec3 top,hor,sunDir; varying vec3 v; void main(){ float t=pow(max(v.y,0.),.5);
+    vec3 c=mix(hor,top,t); float s=max(dot(normalize(v),sunDir),0.); c+=vec3(1.,.88,.65)*(pow(s,600.)*2.+pow(s,8.)*.15); gl_FragColor=vec4(c,1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`
+}));
+scene.add(sky);
+scene.add(new THREE.HemisphereLight('#cfe0f2', '#8a7356', 1.1));
+const sun = new THREE.DirectionalLight('#fff1d9', 2.3);
+const SUN_DIR = new THREE.Vector3(0.5, 0.6, 0.45).normalize();
+sky.material.uniforms.sunDir.value.copy(SUN_DIR);
+sun.castShadow = true;
+sun.shadow.mapSize.set(isTouch ? 2048 : 4096, isTouch ? 2048 : 4096);
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+scene.add(sun, sun.target);
+
+// ---------- procedural materials ----------
+const timeU = { value: 0 };
+function patMat(pattern, opts = {}) {
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.93, metalness: 0, ...opts });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uTime = timeU;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos; varying vec3 vWNrm;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 wp4 = vec4(transformed,1.0); vec3 nn = objectNormal;
+        #ifdef USE_INSTANCING
+          wp4 = instanceMatrix * wp4; nn = mat3(instanceMatrix) * nn;
+        #endif
+        wp4 = modelMatrix * wp4; vWPos = wp4.xyz; vWNrm = normalize(mat3(modelMatrix) * nn);`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vWPos; varying vec3 vWNrm; uniform float uTime;
+        float h12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
+        float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+          return mix(mix(h12(i),h12(i+vec2(1,0)),f.x), mix(h12(i+vec2(0,1)),h12(i+vec2(1,1)),f.x), f.y); }
+        float fbm(vec2 p){ return .5*vn(p)+.25*vn(p*2.03)+.125*vn(p*4.1)+.0625*vn(p*8.3); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        {
+        vec3 an=abs(vWNrm); vec2 uv;
+        if(an.y>0.5) uv=vWPos.xz; else if(an.x>an.z) uv=vec2(vWPos.z,vWPos.y); else uv=vec2(vWPos.x,vWPos.y);
+        float fw=fwidth(uv.x)+fwidth(uv.y);
+        float detail=1.-smoothstep(0.015,0.07,fw);
+        vec3 base=diffuseColor.rgb;
+        #if PATTERN == 7
+          // dressed stone courses of irregular length (ashlar)
+          float rh = an.y>0.5 ? 0.55 : 0.34;
+          float row=floor(uv.y/rh);
+          float len=0.5+0.55*h12(vec2(row,7.1));
+          float u=uv.x/len + h12(vec2(row,3.3));
+          vec2 cell=vec2(floor(u),row);
+          float dx=min(fract(u),1.-fract(u))*len, dy=min(fract(uv.y/rh),1.-fract(uv.y/rh))*rh;
+          float mortar=1.-smoothstep(0.008,0.008+fw*.8,min(dx,dy));
+          float v=0.84+0.28*h12(cell+floor(vWPos.xz*0.02)*13.);
+          vec3 bc=base*v*(0.9+0.2*vn(uv*2.5));
+          bc=mix(bc, base*0.6, mortar*0.85);
+          diffuseColor.rgb=mix(base*(0.88+0.24*fbm(uv*0.35)), bc, detail);
+        #elif PATTERN == 2
+          float n=fbm(uv*1.4)*0.6+fbm(uv*8.)*0.4;
+          diffuseColor.rgb=base*(0.84+0.3*n);
+        #elif PATTERN == 3
+          float g=vn(vec2(uv.x*1.5, uv.y*28.))*0.6+vn(vec2(uv.x*0.5,uv.y*6.))*0.4;
+          diffuseColor.rgb=base*(0.75+0.45*g);
+        #elif PATTERN == 4
+          // arid Kutch ground, scrub, dry stream beds, and the white salt of the Rann beyond
+          float big=fbm(vWPos.xz*0.010), mid=fbm(vWPos.xz*0.08), fine=h12(floor(vWPos.xz*12.));
+          vec3 dust=vec3(0.62,0.53,0.40), earth=vec3(0.52,0.43,0.32), scrub=vec3(0.40,0.40,0.25), salt=vec3(0.86,0.85,0.81), bed=vec3(0.58,0.55,0.50);
+          vec3 c=mix(dust,earth,smoothstep(.35,.7,mid));
+          c=mix(c,scrub,smoothstep(.55,.75,big+mid*.35)*0.8);
+          float st=min(abs(vWPos.z+440.+sin(vWPos.x*0.004)*25.), abs(vWPos.z-440.+sin(vWPos.x*0.005+1.)*25.));
+          c=mix(c,bed*0.85,1.-smoothstep(12.,30.,st));
+          float r=length(vWPos.xz*vec2(1.,1.15));
+          c=mix(c,salt,smoothstep(1350.,1700.,r+big*500.));
+          c*=0.92+0.16*mix(0.5,fine,detail);
+          diffuseColor.rgb=c*base;
+        #elif PATTERN == 5
+          float w=fbm(vWPos.xz*0.15+vec2(uTime*0.05,uTime*0.03))*0.6+fbm(vWPos.xz*0.6-vec2(uTime*0.12,0.))*0.4;
+          diffuseColor.rgb=base*(0.8+0.4*w);
+        #elif PATTERN == 6
+          diffuseColor.rgb=base*(0.9+0.2*fbm(uv*3.));
+        #endif
+        }`);
+  };
+  m.defines = { PATTERN: pattern };
+  m.customProgramCacheKey = () => 'pat' + pattern + (opts.flatShading ? 'f' : '') + (opts.transparent ? 't' : '');
+  return m;
+}
+const M = {
+  stone: patMat(7), plaster: patMat(2), wood: patMat(3), ground: patMat(4, { color: '#ffffff' }),
+  water: patMat(5, { color: '#3f7c80', roughness: 0.22, transparent: true, opacity: 0.88 }),
+  cloth: patMat(6, { side: THREE.DoubleSide }), leaf: patMat(6, { flatShading: true }), plain: patMat(0),
+  polish: new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0.05 }),
+};
+
+// ---------- collision height map ----------
+const X0 = -560, Z0 = -480, CS = 0.5, GW = 2240, GD = 1920;
+const HM = new Float32Array(GW * GD);
+function hmRect(x0, z0, x1, z1, h, mode = 'max') {
+  const a = Math.max(0, Math.floor((x0 - X0) / CS + 0.01)), b = Math.min(GW - 1, Math.ceil((x1 - X0) / CS - 0.01) - 1);
+  const c = Math.max(0, Math.floor((z0 - Z0) / CS + 0.01)), d = Math.min(GD - 1, Math.ceil((z1 - Z0) / CS - 0.01) - 1);
+  for (let z = c; z <= d; z++) for (let x = a; x <= b; x++) { const i = z * GW + x; HM[i] = mode === 'set' ? h : Math.max(HM[i], h); }
+}
+function floorAt(x, z) {
+  const gx = Math.floor((x - X0) / CS), gz = Math.floor((z - Z0) / CS);
+  if (gx >= 0 && gz >= 0 && gx < GW && gz < GD) return HM[gz * GW + gx];
+  return 0;
+}
+
+// ---------- instanced batches ----------
+const GEO = {
+  box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 20), cyl6: new THREE.CylinderGeometry(0.5, 0.5, 1, 7),
+  ico: new THREE.IcosahedronGeometry(1, 1), sph: new THREE.SphereGeometry(1, 12, 8), dome: new THREE.SphereGeometry(1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+};
+const batches = new Map();
+function batch(geo, mat, shadow = true) { const k = geo + '|' + mat; if (!batches.has(k)) batches.set(k, { geo, mat, shadow, items: [] }); return batches.get(k); }
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
+const mapRects = [];
+let BASE = 0;   // vertical offset for whatever is being built (district floor level)
+function box(mat, x0, y0, z0, x1, y1, z1, color, solid = true, mapCol) {
+  y0 += BASE; y1 += BASE;
+  batch('box', mat).items.push([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, color, 0]);
+  if (solid) hmRect(x0, z0, x1, z1, y1);
+  if (mapCol !== false) mapRects.push([x0, z0, x1, z1, y1, mapCol || color]);
+}
+function prim(geo, mat, cx, cy, cz, sx, sy, sz, color, rotY = 0, shadow = true) { batch(geo, mat, shadow).items.push([cx, cy + BASE, cz, sx, sy, sz, color, rotY]); }
+function buildBatches() {
+  for (const b of batches.values()) {
+    const im = new THREE.InstancedMesh(GEO[b.geo], M[b.mat], b.items.length);
+    b.items.forEach((it, i) => {
+      _q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, it[7]);
+      _m.compose(_p.set(it[0], it[1], it[2]), _q, _s.set(it[3], it[4], it[5]));
+      im.setMatrixAt(i, _m); im.setColorAt(i, _c.set(it[6]));
+    });
+    im.castShadow = b.shadow; im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im);
+  }
+}
+const STONE = ['#c3ad86', '#b9a27a', '#cbb690', '#b19a72', '#bfa883', '#a99a86', '#c7a27a'];
+const STONE_DARK = ['#9c8a6c', '#a39071', '#8f7e62'];
+const MUD = ['#c2a983', '#b89f78', '#d6cbb3', '#b2976f', '#c08c5e', '#d9d0bd', '#a98a64'];
+const CLOTH = ['#9b3a2b', '#3d5180', '#c28a2f', '#7d5a3a', '#e3d6bd', '#5e6e3a', '#8a2f45'];
+const stone = () => pick(STONE), mud = () => pick(MUD);
+
+// ======================= LAYOUT (metres; x east, z south) =======================
+const GL = 7;                                          // city surface above the plain
+const CITY = { x0: -385, x1: 386, z0: -308, z1: 309 }; // 771 x 617 m
+const WT = 9;                                          // outer wall thickness
+const CASTLE = { x0: -110, x1: 41, z0: 150, z1: 268 }; // outer 151 x 118
+const CIN = { x0: -91.5, x1: 22.5, z0: 163, z1: 255 }; // inner 114 x 92
+const CH = 12;                                         // castle platform height above GL
+const BAILEY = { x0: -232, x1: -112, z0: 148, z1: 268 };
+const BH = 6;
+const CERE = { x0: -175, x1: 108, z0: 96, z1: 143.5 }; // 283 x 47.5
+const MID = { x0: -250, x1: 90.5, z0: -205, z1: 85.45 }; // 340.5 x 290.45
+const LOW = { x0: 112, x1: 372, z0: -270, z1: 138 };
+const ANNEXE = { x0: 52, x1: 150, z0: 160, z1: 266 };
+// rock-cut reservoirs: [x0, z0, x1, z1, water level]
+const RES = [
+  [-370, 274, -250, 300, 2.2], [-240, 274, -130, 300, 3.0], [-120, 274, -10, 300, 1.6], [0, 274, 110, 300, 2.6], [190, 274, 300, 300, 1.9], [310, 274, 372, 300, 3.1],
+  [196.35, 160, 225.65, 233.4, 2.4],                      // the great eastern reservoir, 29.3 x 73.4 m
+  [-374, -280, -352, -150, 2.4], [-374, -140, -352, -10, 1.5], [-374, 0, -352, 130, 2.8],
+  [-330, -298, -100, -282, 2.0], [-60, -298, 60, -282, 2.6],
+];
+const N_RES = RES.length;
+RES.push([-37, -308, -33, -298, 0.6], [23, 300, 27, 309, 0.6], [-257, 300, -253, 309, 0.6]);   // inlet channels through the wall
+const EAST_RES = RES[6];
+const SEASONAL = { res: [], streams: [], pools: [], canals: [] };   // water that changes with the seasons
+const zMansar = x => -440 - Math.sin(x * 0.004) * 25, zManhar = x => 440 - Math.sin(x * 0.005 + 1) * 25;
+const featured = {};
+
+// ---------- ground ----------
+{
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), M.ground);
+  g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g);
+}
+// ---------- the city base: built-up surface at GL with reservoirs cut into it ----------
+{
+  const xs = [CITY.x0, CITY.x1], zs = [CITY.z0, CITY.z1];
+  for (const r of RES) { xs.push(r[0], r[2]); zs.push(r[1], r[3]); }
+  const ux = [...new Set(xs)].sort((a, b) => a - b), uz = [...new Set(zs)].sort((a, b) => a - b);
+  const inRes = (x, z) => RES.some(r => x > r[0] && x < r[2] && z > r[1] && z < r[3]);
+  for (let j = 0; j < uz.length - 1; j++) {
+    let runStart = null;
+    for (let i = 0; i <= ux.length - 1; i++) {
+      const filled = i < ux.length - 1 && !inRes((ux[i] + ux[i + 1]) / 2, (uz[j] + uz[j + 1]) / 2);
+      if (filled && runStart === null) runStart = ux[i];
+      if (!filled && runStart !== null) {
+        box('stone', runStart, 0, uz[j], ux[i], GL - 0.05, uz[j + 1], '#a89574', true, false);
+        box('plaster', runStart, GL - 0.05, uz[j], ux[i], GL, uz[j + 1], '#9a8262', true, '#c9b28e');
+        runStart = null;
+      }
+    }
+  }
+  // reservoir floors, water, steps
+  RES.forEach((r, k) => {
+    if (k >= N_RES) { box('stone', r[0], 0, r[1], r[2], 0.15, r[3], '#8d7d63', true, '#4f8f97'); const w = new THREE.Mesh(new THREE.PlaneGeometry(r[2] - r[0], r[3] - r[1]), M.water); w.rotation.x = -Math.PI / 2; w.position.set((r[0] + r[2]) / 2, r[4], (r[1] + r[3]) / 2); scene.add(w); SEASONAL.res.push({ mesh: w, k, wet: 1.3, dry: 0 }); return; }
+    const [x0, z0, x1, z1, wl] = r;
+    box('stone', x0, 0, z0, x1, 0.15, z1, '#8d7d63', true, '#4f8f97');
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), M.water);
+    w.rotation.x = -Math.PI / 2; w.position.set((x0 + x1) / 2, wl, (z0 + z1) / 2); w.receiveShadow = true; scene.add(w);
+    SEASONAL.res.push({ mesh: w, k, wet: GL - 0.6 - (k % 3) * 0.25, dry: 0.3 + (k % 3) * 0.12 });
+    // a flight of steps down one end of every reservoir
+    const n = Math.round(GL / 0.3), run = 0.45, sw = k === 6 ? 4.5 : 2.6;
+    const alongZ = (z1 - z0) > (x1 - x0);
+    for (let i = 0; i < n; i++) {
+      const hgt = GL - i * 0.3;
+      if (alongZ) box('stone', x0, 0, z0 + i * run, x0 + sw, hgt, z0 + (i + 1) * run, pick(STONE_DARK), true, false);
+      else box('stone', x0 + i * run, 0, z1 - sw, x0 + (i + 1) * run, hgt, z1, pick(STONE_DARK), true, false);
+    }
+  });
+  // the great eastern reservoir also has a long stair down its west side and a deep trough in the floor
+  {
+    const [x0, z0, x1, z1] = EAST_RES;
+    box('stone', x0 + 8, 0, z0 + 25, x1 - 8, 0.15, z0 + 45, '#6f624c', false, false);
+  }
+}
+// ---------- outer fortification with gates ----------
+const GATES = { n: [-84, -76], e: [-64, -56], s: [-9, -1], w: [-149, -141] };
+{
+  const H = GL + 9.5, col = '#b8a27c';
+  const seg = (x0, z0, x1, z1) => { box('stone', x0, 0, z0, x1, H, z1, col); box('plaster', x0 - 0.1, H, z0 - 0.1, x1 + 0.1, H + 0.3, z1 + 0.1, '#bfa984', true, false); };
+  const gapFloor = (x0, z0, x1, z1) => { box('stone', x0, 0, z0, x1, GL, z1, '#a89574'); box('plaster', x0, GL - 0.05, z0, x1, GL, z1, '#a8916e', true, false); };
+  // north
+  seg(CITY.x0 - WT, CITY.z0 - WT, GATES.n[0], CITY.z0); seg(GATES.n[1], CITY.z0 - WT, -37, CITY.z0); seg(-33, CITY.z0 - WT, CITY.x1 + WT, CITY.z0);
+  box('stone', -37, 2.6, CITY.z0 - WT, -33, H, CITY.z0, col); box('plaster', -37.1, H, CITY.z0 - WT - 0.1, -32.9, H + 0.3, CITY.z0 + 0.1, '#bfa984', true, false);
+  gapFloor(GATES.n[0], CITY.z0 - WT, GATES.n[1], CITY.z0);
+  // south
+  seg(CITY.x0 - WT, CITY.z1, -257, CITY.z1 + WT); seg(-253, CITY.z1, GATES.s[0], CITY.z1 + WT); seg(GATES.s[1], CITY.z1, 23, CITY.z1 + WT); seg(27, CITY.z1, CITY.x1 + WT, CITY.z1 + WT);
+  for (const cx of [-257, 23]) { box('stone', cx, 2.6, CITY.z1, cx + 4, H, CITY.z1 + WT, col); box('plaster', cx - 0.1, H, CITY.z1 - 0.1, cx + 4.1, H + 0.3, CITY.z1 + WT + 0.1, '#bfa984', true, false); }
+  gapFloor(GATES.s[0], CITY.z1, GATES.s[1], CITY.z1 + WT);
+  // east
+  seg(CITY.x1, CITY.z0, CITY.x1 + WT, GATES.e[0]); seg(CITY.x1, GATES.e[1], CITY.x1 + WT, CITY.z1);
+  gapFloor(CITY.x1, GATES.e[0], CITY.x1 + WT, GATES.e[1]);
+  // west
+  seg(CITY.x0 - WT, CITY.z0, CITY.x0, GATES.w[0]); seg(CITY.x0 - WT, GATES.w[1], CITY.x0, CITY.z1);
+  gapFloor(CITY.x0 - WT, GATES.w[0], CITY.x0, GATES.w[1]);
+  // gate towers
+  const tower = (x, z) => { box('stone', x - 7, 0, z - 7, x + 7, H + 3, z + 7, '#b29b75'); box('plaster', x - 7.1, H + 3, z - 7.1, x + 7.1, H + 3.3, z + 7.1, '#bfa984', true, false); };
+  tower(GATES.n[0] - 7, CITY.z0 - WT / 2); tower(GATES.n[1] + 7, CITY.z0 - WT / 2);
+  tower(GATES.s[0] - 7, CITY.z1 + WT / 2); tower(GATES.s[1] + 7, CITY.z1 + WT / 2);
+  tower(CITY.x1 + WT / 2, GATES.e[0] - 7); tower(CITY.x1 + WT / 2, GATES.e[1] + 7);
+  tower(CITY.x0 - WT / 2, GATES.w[0] - 7); tower(CITY.x0 - WT / 2, GATES.w[1] + 7);
+  // corner and intermediate bastions
+  for (const [x, z] of [[CITY.x0 - 4, CITY.z0 - 4], [CITY.x1 + 4, CITY.z0 - 4], [CITY.x0 - 4, CITY.z1 + 4], [CITY.x1 + 4, CITY.z1 + 4]]) tower(x, z);
+  for (const x of [-290, -190, 40, 150, 260]) { tower(x, CITY.z0 - WT / 2); tower(x, CITY.z1 + WT / 2); }
+  for (const z of [-210, 60, 190]) { tower(CITY.x0 - WT / 2, z); tower(CITY.x1 + WT / 2, z); }
+  // stairs up to the gates from the plain
+  const n = Math.round(GL / 0.3), run = 0.8;
+  for (let i = 0; i < n; i++) {
+    const h = (i + 1) * 0.3;
+    box('stone', GATES.n[0], 0, CITY.z0 - WT - (n - i) * run, GATES.n[1], h, CITY.z0 - WT - (n - i - 1) * run, pick(STONE_DARK));
+    box('stone', GATES.s[0], 0, CITY.z1 + WT + (n - i - 1) * run, GATES.s[1], h, CITY.z1 + WT + (n - i) * run, pick(STONE_DARK));
+    box('stone', CITY.x1 + WT + (n - i - 1) * run, 0, GATES.e[0], CITY.x1 + WT + (n - i) * run, h, GATES.e[1], pick(STONE_DARK));
+    box('stone', CITY.x0 - WT - (n - i) * run, 0, GATES.w[0], CITY.x0 - WT - (n - i - 1) * run, h, GATES.w[1], pick(STONE_DARK));
+  }
+}
+
+// ---------- houses ----------
+const houses = [];
+function roomBox(x0, z0, x1, z1, h, col, mat) {
+  box('stone', x0, 0, z0, x1, 0.9, z1, pick(STONE_DARK), true, false);          // stone footing
+  box(mat, x0, 0.9, z0, x1, h, z1, col, true, col);
+  box('plaster', x0 - 0.08, h, z0 - 0.08, x1 + 0.08, h + 0.2, z1 + 0.08, mud(), true, false);
+}
+function courtyardHouse(x0, z0, x1, z1, doorSide, opts = {}) {
+  const w = x1 - x0, d = z1 - z0;
+  const r = Math.min(opts.r || rr(3.4, 4.6), Math.min(w, d) / 3.2);
+  const two = opts.two ?? rnd() < 0.3;
+  const mat = rnd() < 0.5 ? 'stone' : 'plaster';
+  const col = mat === 'stone' ? stone() : mud();
+  const hgt = () => (two && rnd() < 0.7 ? 6.8 : 3.6) + rr(-0.15, 0.15);
+  const strips = [['n', x0, z0, x1, z0 + r, 'x'], ['s', x0, z1 - r, x1, z1, 'x'], ['w', x0, z0 + r, x0 + r, z1 - r, 'z'], ['e', x1 - r, z0 + r, x1, z1 - r, 'z']];
+  for (const [side, a0, b0, a1, b1, ax] of strips) {
+    const L = ax === 'x' ? a1 - a0 : b1 - b0; if (L < 1) continue;
+    let gap = null;
+    if (side === doorSide) { const c = (ax === 'x' ? a0 : b0) + L * rr(0.3, 0.7); gap = [c - 0.75, c + 0.75]; }
+    let s = ax === 'x' ? a0 : b0; const e = ax === 'x' ? a1 : b1;
+    const segs = [];
+    while (s < e - 0.01) { let n = Math.min(e, s + rr(3, 6)); if (e - n < 2) n = e; segs.push([s, n]); s = n; }
+    for (const [p, q] of segs) {
+      const pieces = [];
+      if (gap && gap[0] < q && gap[1] > p) { if (gap[0] > p) pieces.push([p, gap[0]]); if (gap[1] < q) pieces.push([gap[1], q]); } else pieces.push([p, q]);
+      const h = hgt();
+      for (const [u, v] of pieces) { if (v - u < 0.3) continue; if (ax === 'x') roomBox(u, b0, v, b1, h, col, mat); else roomBox(a0, u, a1, v, h, col, mat); }
+      if (gap && gap[0] < q && gap[1] > p) {
+        const u = Math.max(p, gap[0]), v = Math.min(q, gap[1]);
+        if (ax === 'x') { box(mat, u, 2.3, b0, v, h, b1, col, false, false); box('wood', u, 2.15, b0 - 0.05, v, 2.3, b1 + 0.05, '#5b3f26', false, false); }
+        else { box(mat, a0, 2.3, u, a1, h, v, col, false, false); box('wood', a0 - 0.05, 2.15, u, a1 + 0.05, 2.3, v, '#5b3f26', false, false); }
+      }
+    }
+  }
+  const cx0 = x0 + r, cz0 = z0 + r, cx1 = x1 - r, cz1 = z1 - r;
+  box('stone', cx0, 0, cz0, cx1, 0.06, cz1, pick(STONE), true, false);
+  const house = { x0, z0, x1, z1, cx: (cx0 + cx1) / 2, cz: (cz0 + cz1) / 2 };
+  if (cx1 - cx0 > 3 && cz1 - cz0 > 3) {
+    if (rnd() < 0.25) well(cx0 + 1.1, cz1 - 1.1, 0.5);
+    for (let k = 0, nk = (rnd() * 4) | 0; k < nk; k++) prim('sph', 'plaster', rr(cx0 + 0.5, cx1 - 0.5), 0.3, rr(cz0 + 0.5, cz1 - 0.5), 0.32, 0.36, 0.32, pick(['#9a5532', '#8a4a2c', '#b5683f']));
+  }
+  houses.push(house);
+  return house;
+}
+function well(x, z, r = 0.6, h = 0.75) {
+  prim('cyl', 'stone', x, h / 2, z, r * 2 + 0.6, h, r * 2 + 0.6, stone());
+  prim('cyl', 'plain', x, h - 0.02, z, r * 2, 0.06, r * 2, '#1d2b2c', 0, false);
+  hmRect(x - r - 0.3, z - r - 0.3, x + r + 0.3, z + r + 0.3, h + BASE);
+}
+function subBlock(x0, z0, x1, z1, density = 1) {
+  const w = x1 - x0, d = z1 - z0;
+  if (w < 9 || d < 9) return;
+  const alongX = w >= d, rows = (alongX ? d : w) > 22 ? 2 : 1;
+  for (let r = 0; r < rows; r++) {
+    let a = alongX ? x0 : z0; const e = alongX ? x1 : z1;
+    const c0 = alongX ? z0 + (d / rows) * r : x0 + (w / rows) * r, c1 = c0 + (alongX ? d : w) / rows;
+    while (a < e - 6) {
+      let n = Math.min(e, a + rr(11, 19)); if (e - n < 9) n = e;
+      const doorSide = alongX ? (r === 0 ? 'n' : 's') : (r === 0 ? 'w' : 'e');
+      const hx0 = alongX ? a : c0, hx1 = alongX ? n : c1, hz0 = alongX ? c0 : a, hz1 = alongX ? c1 : n;
+      if (rnd() > density) { if (rnd() < 0.4) tree((hx0 + hx1) / 2, (hz0 + hz1) / 2, 0.7); }
+      else courtyardHouse(hx0 + 0.05, hz0 + 0.05, hx1 - 0.05, hz1 - 0.05, rows === 1 && rnd() < 0.5 ? ({ n: 's', s: 'n', w: 'e', e: 'w' })[doorSide] : doorSide);
+      a = n;
+    }
+  }
+}
+function fillArea(x0, z0, x1, z1, streetsX, streetsZ, density = 1) {
+  // streetsX: [[a,b]] north-south streets; streetsZ: east-west streets
+  const byA = (p, q) => p[0] - q[0];
+  const xs = [[x0, x0]].concat(streetsX.slice().sort(byA)).concat([[x1, x1]]), zs = [[z0, z0]].concat(streetsZ.slice().sort(byA)).concat([[z1, z1]]);
+  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < zs.length - 1; j++) {
+    const bx0 = xs[i][1], bx1 = xs[i + 1][0], bz0 = zs[j][1], bz1 = zs[j + 1][0];
+    const nx = Math.max(1, Math.round((bx1 - bx0) / 42)), nz = Math.max(1, Math.round((bz1 - bz0) / 36));
+    for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) {
+      const sx0 = bx0 + (bx1 - bx0) * a / nx + (a ? 1.5 : 0.8), sx1 = bx0 + (bx1 - bx0) * (a + 1) / nx - (a < nx - 1 ? 1.5 : 0.8);
+      const sz0 = bz0 + (bz1 - bz0) * b / nz + (b ? 1.5 : 0.8), sz1 = bz0 + (bz1 - bz0) * (b + 1) / nz - (b < nz - 1 ? 1.5 : 0.8);
+      subBlock(sx0, sz0, sx1, sz1, density);
+    }
+  }
+}
+function tree(x, z, s = 1) {
+  const h = rr(1.6, 2.8) * s;
+  prim('cyl6', 'wood', x, h / 2, z, 0.35 * s, h, 0.35 * s, '#5d4a36');
+  const cr = rr(1.8, 3) * s;
+  prim('ico', 'leaf', x, h + cr * 0.35, z, cr * 1.3, cr * 0.5, cr * 1.3, pick(['#66703a', '#5a6634', '#737a40', '#56602f']), rnd() * 6);
+}
+// enclosing wall ring (with gate gaps) on the current BASE
+function ring(R, t, h, gaps, col, mat = 'stone') {
+  const sides = [['n', R.x0, R.z0, R.x1, R.z0 + t, 'x'], ['s', R.x0, R.z1 - t, R.x1, R.z1, 'x'], ['w', R.x0, R.z0 + t, R.x0 + t, R.z1 - t, 'z'], ['e', R.x1 - t, R.z0 + t, R.x1, R.z1 - t, 'z']];
+  for (const [side, a0, b0, a1, b1, ax] of sides) {
+    const gs = (gaps[side] || []).slice().sort((p, q) => p[0] - q[0]);
+    let s = ax === 'x' ? a0 : b0; const e = ax === 'x' ? a1 : b1;
+    for (const [g0, g1] of gs.concat([[e, e]])) {
+      if (g0 > s) { if (ax === 'x') { box(mat, s, 0, b0, g0, h, b1, col); box('plaster', s - 0.1, h, b0 - 0.1, g0 + 0.1, h + 0.25, b1 + 0.1, '#bfa984', true, false); }
+        else { box(mat, a0, 0, s, a1, h, g0, col); box('plaster', a0 - 0.1, h, s - 0.1, a1 + 0.1, h + 0.25, g0 + 0.1, '#bfa984', true, false); } }
+      s = Math.max(s, g1);
+    }
+  }
+}
+
+// ---------- Middle Town ----------
+BASE = GL;
+const MID_ST_X = [[-84, -76]], MID_ST_Z = [[-64, -56]];
+ring(MID, 4, 5.5, { n: [[-84, -76]], s: [[-84, -76]], e: [[-64, -56]], w: [[-64, -56]] }, '#b9a27b');
+// extra lanes
+fillArea(MID.x0 + 4, MID.z0 + 4, MID.x1 - 4, MID.z1 - 4, MID_ST_X.concat([[-170, -165], [5, 10]]), MID_ST_Z.concat([[-140, -135], [15, 20]]), 0.93);
+// public wells on the main crossing
+for (const [x, z] of [[-73, -53], [-87, -67]]) well(x, z, 0.75, 0.85);
+featured.midWell = [-73, -53];
+
+// ---------- Lower Town (unwalled, sparser) ----------
+fillArea(LOW.x0, LOW.z0, LOW.x1, LOW.z1, [[200, 206], [290, 295]], [[-64, -56], [40, 45], [-170, -165]], 0.72);
+well(203, -50, 0.75, 0.85);
+
+// ---------- Annexe (workshops) ----------
+ring(ANNEXE, 3, 4, { n: [[96, 104]], w: [[205, 213]] }, '#b39c76');
+for (let x = ANNEXE.x0 + 6; x < ANNEXE.x1 - 12; x += rr(12, 16)) for (let z = ANNEXE.z0 + 8; z < ANNEXE.z1 - 12; z += rr(14, 18)) {
+  if (rnd() < 0.25) continue;
+  const w = rr(7, 10), d = rr(6, 9);
+  box('stone', x, 0, z, x + w, 3.2, z + 0.6, stone()); box('stone', x, 0, z, x + 0.6, 3.2, z + d, stone()); box('stone', x + w - 0.6, 0, z, x + w, 3.2, z + d, stone());
+  box('cloth', x - 0.3, 3.2, z - 0.3, x + w + 0.3, 3.35, z + d + 0.3, pick(['#8f7b5e', '#a38d6b']), false, false);
+  prim('dome', 'plaster', x + w / 2, 0, z + d / 2, 1.2, 1.1, 1.2, '#7b5a40');   // kilns / furnaces
+}
+
+// ---------- Ceremonial ground with tiered seating ----------
+{
+  box('plaster', CERE.x0, 0, CERE.z0, CERE.x1, 0.04, CERE.z1, '#b79f78', false, '#d6c39f');
+  for (let t = 0; t < 4; t++) {
+    const h = 0.45 * (4 - t), o = t * 1.3;
+    box('stone', CERE.x0, 0, CERE.z0 - 5.2 + o, CERE.x1, h, CERE.z0 - 3.9 + o, pick(STONE), true, false);     // north side, rising away
+    box('stone', CERE.x0 - 5.2 + o, 0, CERE.z0, CERE.x0 - 3.9 + o, h, CERE.z1, pick(STONE), true, false);
+    box('stone', CERE.x1 + 3.9 - o, 0, CERE.z0, CERE.x1 + 5.2 - o, h, CERE.z1, pick(STONE), true, false);
+  }
+  featured.cere = [(CERE.x0 + CERE.x1) / 2, (CERE.z0 + CERE.z1) / 2];
+}
+
+// ---------- The Bailey ----------
+{
+  BASE = GL;
+  box('stone', BAILEY.x0, 0, BAILEY.z0, BAILEY.x1, BH, BAILEY.z1, '#ad9772', true, '#bda57f');
+  // stair from the ceremonial ground up to the bailey
+  const n = Math.round(BH / 0.3);
+  for (let i = 0; i < n; i++) box('stone', -180, 0, BAILEY.z0 - (n - i) * 0.6, -170, (i + 1) * 0.3, BAILEY.z0 - (n - i - 1) * 0.6, pick(STONE_DARK));
+  BASE = GL + BH;
+  box('plaster', BAILEY.x0, 0, BAILEY.z0, BAILEY.x1, 0.03, BAILEY.z1, '#ac956f', false, false);
+  ring(BAILEY, 5, 4.5, { n: [[-180, -170]] }, '#b8a17a');
+  for (const [a, b] of [[-224, 158], [-200, 158], [-170, 182], [-224, 206], [-196, 212], [-150, 160], [-150, 214], [-226, 236], [-180, 236]]) {
+    const w = rr(15, 20), d = rr(14, 18);
+    if (a + w > BAILEY.x1 - 6 || b + d > BAILEY.z1 - 6) continue;
+    courtyardHouse(a, b, a + w, b + d, pick(['n', 's', 'e', 'w']), { two: rnd() < 0.5 });
+  }
+  BASE = 0;
+}
+
+// ---------- The Castle ----------
+{
+  BASE = GL;
+  box('stone', CASTLE.x0, 0, CASTLE.z0, CASTLE.x1, CH, CASTLE.z1, '#b29b75', true, '#c2aa83');
+  BASE = GL + CH;
+  box('plaster', CIN.x0, 0, CIN.z0, CIN.x1, 0.03, CIN.z1, '#b29a74', false, '#cdb894');
+  // massive ramparts between the outer and inner lines, gates on north and east
+  const NG = [-38.5, -32.5], EG = [206, 212];
+  const RH = 6;
+  const ramp = (x0, z0, x1, z1) => { box('stone', x0, 0, z0, x1, RH, z1, '#b7a07a'); box('plaster', x0 - 0.1, RH, z0 - 0.1, x1 + 0.1, RH + 0.3, z1 + 0.1, '#c3ad88', true, false); };
+  ramp(CASTLE.x0, CASTLE.z0, NG[0], CIN.z0); ramp(NG[1], CASTLE.z0, CASTLE.x1, CIN.z0);        // north
+  ramp(CASTLE.x0, CIN.z1, CASTLE.x1, CASTLE.z1);                                                // south
+  ramp(CASTLE.x0, CIN.z0, CIN.x0, CIN.z1);                                                      // west
+  ramp(CIN.x1, CIN.z0, CASTLE.x1, EG[0]); ramp(CIN.x1, EG[1], CASTLE.x1, CIN.z1);               // east
+  // bridge over the north gate passage, with the lintel and the signboard on its outer face
+  box('stone', NG[0], 4.6, CASTLE.z0, NG[1], RH, CIN.z0, '#b7a07a', false, false);
+  box('wood', NG[0] - 0.4, 4.3, CASTLE.z0 - 0.25, NG[1] + 0.4, 4.6, CASTLE.z0 + 0.5, '#4f3722', false, false);
+  box('stone', CIN.x1, 4.6, EG[0], CASTLE.x1, RH, EG[1], '#b7a07a', false, false);
+  // corner bastions rise above the ramparts
+  for (const [x, z] of [[CASTLE.x0 + 8, CASTLE.z0 + 7], [CASTLE.x1 - 8, CASTLE.z0 + 7], [CASTLE.x0 + 8, CASTLE.z1 - 7], [CASTLE.x1 - 8, CASTLE.z1 - 7]]) {
+    box('stone', x - 9, 0, z - 8, x + 9, RH + 3, z + 8, '#b29b75'); box('plaster', x - 9.1, RH + 3, z - 8.1, x + 9.1, RH + 3.3, z + 8.1, '#c3ad88', true, false);
+  }
+  // gate chambers flanking the north passage (raised platforms inside the gate)
+  box('stone', NG[0] - 9, 0, CIN.z0, NG[0] - 1, 1.6, CIN.z0 + 7, '#b9a27c'); box('stone', NG[1] + 1, 0, CIN.z0, NG[1] + 9, 1.6, CIN.z0 + 7, '#b9a27c');
+  // polished stone column bases at the east gate
+  for (const z of [EG[0] - 1.4, EG[1] + 1.4]) { prim('cyl', 'polish', CIN.x1 - 1.5, 0.45, z, 1.1, 0.9, 1.1, '#4d4a45'); hmRect(CIN.x1 - 2.1, z - 0.6, CIN.x1 - 0.9, z + 0.6, BASE + 0.9); }
+  featured.ng = NG; featured.eg = EG;
+  // interior: palace-like halls, a great rock-cut well, a bath, storm-water drains
+  const C0 = { x: CIN.x0, z: CIN.z0 };
+  courtyardHouse(C0.x + 8, C0.z + 14, C0.x + 40, C0.z + 40, 's', { two: true, r: 5 });
+  courtyardHouse(C0.x + 70, C0.z + 10, C0.x + 104, C0.z + 34, 'w', { two: true, r: 5 });
+  courtyardHouse(C0.x + 72, C0.z + 54, C0.x + 106, C0.z + 84, 'n', { two: false, r: 5 });
+  courtyardHouse(C0.x + 8, C0.z + 56, C0.x + 34, C0.z + 84, 'e', { two: false, r: 4.5 });
+  // great well with a stone-cut shaft and trough
+  const wx = C0.x + 52, wz = C0.z + 58;
+  prim('cyl', 'stone', wx, 0.5, wz, 5.4, 1.0, 5.4, '#a69071'); prim('cyl', 'plain', wx, 0.98, wz, 4.2, 0.06, 4.2, '#18262a', 0, false);
+  hmRect(wx - 2.7, wz - 2.7, wx + 2.7, wz + 2.7, BASE + 1);
+  box('stone', wx + 3.2, 0, wz - 0.7, wx + 9, 0.6, wz + 0.7, '#9c876a', true, false);
+  featured.well = [wx, wz];
+  // bath tank
+  const bx = C0.x + 46, bz = C0.z + 22;
+  box('stone', bx - 1, 0, bz - 1, bx + 13, 0.5, bz + 0.2, '#a5906f'); box('stone', bx - 1, 0, bz + 6.8, bx + 13, 0.5, bz + 8, '#a5906f');
+  box('stone', bx - 1, 0, bz + 0.2, bx + 0.2, 0.5, bz + 6.8, '#a5906f'); box('stone', bx + 11.8, 0, bz + 0.2, bx + 13, 0.5, bz + 6.8, '#a5906f');
+  { const w = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 6.6), M.water); w.rotation.x = -Math.PI / 2; w.position.set(bx + 6, BASE + 0.25, bz + 3.5); scene.add(w); }
+  featured.bath = [bx + 6, bz + 3.5];
+  // storm-water drains: stone-lined channels across the castle
+  for (const [a, b, c, d] of [[C0.x + 44, C0.z + 34, C0.x + 46, C0.z + 92], [C0.x + 2, C0.z + 48, C0.x + 112, C0.z + 50]])
+    box('stone', a, 0, b, c, 0.12, d, '#7f6f57', false, '#7f6f57');
+  // grand stair from the ceremonial ground up to the north gate
+  BASE = GL;
+  const n = Math.round(CH / 0.3);
+  for (let i = 0; i < n; i++) box('stone', NG[0] - 2, 0, CASTLE.z0 - (n - i) * 0.55, NG[1] + 2, (i + 1) * 0.3, CASTLE.z0 - (n - i - 1) * 0.55, i % 2 ? '#b19a74' : '#a99270');
+  for (const x of [NG[0] - 3, NG[1] + 2]) for (let i = 0; i < n; i += 2) box('stone', x, 0, CASTLE.z0 - (n - i) * 0.55, x + 1, (i + 2) * 0.3 + 0.9, CASTLE.z0 - (n - i - 2) * 0.55, '#a28d6c', true, false);
+  // stair from the castle's east gate down into the annexe
+  for (let i = 0; i < n; i++) box('stone', CASTLE.x1 + i * 0.55, 0, EG[0] - 1, CASTLE.x1 + (i + 1) * 0.55, CH - i * 0.3, EG[1] + 1, pick(STONE_DARK));
+  BASE = 0;
+}
+
+// ---------- the signboard (ten Indus signs in white gypsum on a wooden board) ----------
+{
+  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 220;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#3b2a1b'; g.fillRect(0, 0, cv.width, cv.height);
+  for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(0,0,0,${0.05 + Math.random() * 0.08})`; g.fillRect(0, Math.random() * 220, 1600, 2 + Math.random() * 3); }
+  g.strokeStyle = '#efe8d8'; g.lineWidth = 13; g.lineCap = 'round'; g.setLineDash([22, 12]);
+  const S = 160, Y = 110;
+  const wheel = x => { g.beginPath(); g.arc(x, Y, 60, 0, Math.PI * 2); g.stroke(); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4; g.beginPath(); g.moveTo(x + Math.cos(a) * 46, Y + Math.sin(a) * 46); g.lineTo(x - Math.cos(a) * 46, Y - Math.sin(a) * 46); g.stroke(); } };
+  const glyphs = [
+    wheel,
+    x => { g.beginPath(); g.moveTo(x - 55, Y - 55); g.lineTo(x + 55, Y - 55); g.moveTo(x, Y - 55); g.lineTo(x, Y + 65); g.stroke(); },
+    x => { g.beginPath(); g.moveTo(x, Y - 65); g.lineTo(x - 50, Y + 55); g.lineTo(x + 50, Y + 55); g.closePath(); g.moveTo(x - 25, Y - 5); g.lineTo(x + 25, Y + 25); g.moveTo(x + 25, Y - 5); g.lineTo(x - 25, Y + 25); g.moveTo(x, Y + 55); g.lineTo(x, Y + 75); g.stroke(); },
+    wheel,
+    x => { g.beginPath(); g.moveTo(x, Y - 60); g.lineTo(x + 45, Y); g.lineTo(x, Y + 60); g.lineTo(x - 45, Y); g.closePath(); g.stroke(); },
+    x => { g.beginPath(); g.moveTo(x - 50, Y + 55); g.lineTo(x, Y - 55); g.lineTo(x + 50, Y + 55); g.moveTo(x - 10, Y + 20); g.lineTo(x + 20, Y + 20); g.stroke(); },
+    wheel, wheel,
+    x => { g.beginPath(); g.arc(x - 70, Y, 58, -Math.PI / 2.2, Math.PI / 2.2); g.stroke(); },
+    x => { g.beginPath(); g.arc(x - 115, Y, 58, -Math.PI / 2.2, Math.PI / 2.2); g.stroke(); },
+  ];
+  glyphs.forEach((f, i) => f(80 + i * S));
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const NG = featured.ng;
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.5), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));
+  board.position.set((NG[0] + NG[1]) / 2, GL + CH + 4.95, CASTLE.z0 - 0.06); board.rotation.y = Math.PI;
+  scene.add(board);
+  featured.sign = [board.position.x, board.position.y, board.position.z];
+}
+
+// ---------- streams, check dams and feeder canals ----------
+{
+  const dams = [[-300, zMansar], [-20, zMansar], [220, zMansar], [-240, zManhar], [40, zManhar], [300, zManhar]];
+  for (const [zf, wdt] of [[zMansar, 11], [zManhar, 13]]) {   // the seasonal streams, shown flowing in the monsoon
+    const pts = [], idx = []; let n = 0;
+    for (let x = -4200; x <= 4200; x += 16) { const z = zf(x), ww = wdt * (0.8 + 0.4 * Math.sin(x * 0.013)); pts.push(x, 0.12, z - ww / 2, x, 0.12, z + ww / 2); if (n) idx.push(2 * n - 2, 2 * n - 1, 2 * n, 2 * n - 1, 2 * n + 1, 2 * n); n++; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, M.water); m.receiveShadow = true; scene.add(m); SEASONAL.streams.push(m);
+  }
+  for (const [x, zf] of dams) {
+    const z = zf(x);
+    box('stone', x - 2.5, 0, z - 20, x + 2.5, 2.4, z + 20, '#a8936f');
+    // water held behind the dam (upstream = west)
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(rr(40, 80), 22), M.water);
+    w.rotation.x = -Math.PI / 2; w.position.set(x - 25, 0.35, z); scene.add(w); SEASONAL.pools.push(w);
+  }
+  featured.dam = [40, zManhar(40)];
+  // feeder canals: stone-lined channels from the dams to the city's reservoirs
+  const canal = (x, z0, z1) => { box('stone', x - 2.2, 0, Math.min(z0, z1), x - 1.4, 0.9, Math.max(z0, z1), '#a08b69', true, '#7a8f8a'); box('stone', x + 1.4, 0, Math.min(z0, z1), x + 2.2, 0.9, Math.max(z0, z1), '#a08b69', true, false);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(2.8, Math.abs(z1 - z0)), M.water); w.rotation.x = -Math.PI / 2; w.position.set(x, 0.3, (z0 + z1) / 2); scene.add(w); SEASONAL.canals.push(w); };
+  canal(-35, zMansar(-35) + 8, CITY.z0 - WT);
+  canal(25, zManhar(25) - 8, CITY.z1 + WT);
+  canal(-255, zManhar(-255) - 8, CITY.z1 + WT);
+}
+
+// ---------- memorial circles outside the city (ten radial walls like a spoked wheel) ----------
+function memorial(cx, cz, R) {
+  const segs = 30;
+  for (let i = 0; i < segs; i++) {
+    const a = (i / segs) * Math.PI * 2, x = cx + Math.cos(a) * R, z = cz + Math.sin(a) * R;
+    prim('box', 'plaster', x, 0.9, z, 1.4, 1.8, (2 * Math.PI * R) / segs + 0.3, '#b49a74', -a);
+  }
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * Math.PI * 2;
+    prim('box', 'plaster', cx + Math.cos(a) * R / 2, 0.8, cz + Math.sin(a) * R / 2, R - 2, 1.6, 1.0, '#a98f6a', -a);
+  }
+  prim('cyl', 'plaster', cx, 0.9, cz, 4, 1.8, 4, '#a58b66');
+  hmRect(cx - R - 1, cz - R - 1, cx + R + 1, cz + R + 1, 0.01);
+  mapRects.push([cx - R, cz - R, cx + R, cz + R, 1, '#b49a74']);
+}
+memorial(-480, 120, 11); memorial(-505, 170, 7); memorial(-462, 205, 6);
+featured.memorial = [-480, 120];
+
+// ---------- scrub outside the walls ----------
+for (let i = 0; i < 700; i++) {
+  const x = rr(-1300, 1300), z = rr(-1200, 1200);
+  if (x > CITY.x0 - 30 && x < CITY.x1 + 30 && z > CITY.z0 - 40 && z < CITY.z1 + 40) continue;
+  if (Math.hypot(x, z * 1.15) > 1300) continue;
+  tree(x, z, rr(0.7, 1.3));
+}
+for (let i = 0; i < 30; i++) tree(rr(-100, 100), rr(60, 92), 0.7);   // shade trees beside the ceremonial ground
+
+buildBatches();
+
+// ---------- people ----------
+const PEOPLE = 220;
+const bodyMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.17, 0.27, 1.12, 8), M.cloth, PEOPLE);
+const headMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 10, 8), M.plain, PEOPLE);
+bodyMesh.castShadow = headMesh.castShadow = true;
+const ROUTES = [
+  [[-80, -300], [-80, 90]], [[-245, -60], [85, -60]], [[-80, -300], [-80, -190]], [[120, -60], [370, -60]],
+  [[CERE.x0 + 5, 110], [CERE.x1 - 5, 110]], [[CERE.x0 + 5, 128], [CERE.x1 - 5, 128]], [[-35.5, 95], [-35.5, 143]],
+  [[CIN.x0 + 4, 205], [CIN.x1 - 4, 205]], [[-30, CIN.z0 + 6], [-30, CIN.z1 - 6]], [[203, -260], [203, 130]], [[-5, 140], [-5, 305]],
+];
+const people = [];
+for (let i = 0; i < PEOPLE; i++) {
+  const r = pick(ROUTES);
+  const p = { ax: r[0][0], az: r[0][1], bx: r[1][0], bz: r[1][1], off: rr(-2.5, 2.5), t: rnd(), sp: rr(0.9, 1.5) / Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]), fw: rnd() < 0.5 ? 1 : -1, idle: rnd() < 0.15 };
+  if (i < 8) { const wl = i < 4 ? featured.midWell : featured.well; p.idle = true; p.ax = p.bx = wl[0] + Math.cos(i * 1.6) * 3.4; p.az = p.bz = wl[1] + Math.sin(i * 1.6) * 3.4; }
+  people.push(p);
+  bodyMesh.setColorAt(i, _c.set(pick(CLOTH))); headMesh.setColorAt(i, _c.set(pick(['#6b4330', '#7a4e36', '#5e3a29', '#83573d'])));
+}
+scene.add(bodyMesh, headMesh);
+function updatePeople(dt, time) {
+  for (let i = 0; i < PEOPLE; i++) {
+    const p = people[i];
+    if (!p.idle) { p.t += p.sp * dt * p.fw; if (p.t > 1) { p.t = 1; p.fw = -1; } if (p.t < 0) { p.t = 0; p.fw = 1; } }
+    const dx = p.bx - p.ax, dz = p.bz - p.az, L = Math.hypot(dx, dz) || 1;
+    const x = p.ax + dx * p.t - dz / L * p.off * p.fw, z = p.az + dz * p.t + dx / L * p.off * p.fw;
+    const bob = p.idle ? 0 : Math.abs(Math.sin(time * 6 + i)) * 0.05, y = floorAt(x, z);
+    _m.compose(_p.set(x, y + 0.56 + bob, z), _q.identity(), _s.set(1, 1, 1)); bodyMesh.setMatrixAt(i, _m);
+    _m.compose(_p.set(x, y + 1.27 + bob, z), _q, _s); headMesh.setMatrixAt(i, _m);
+  }
+  bodyMesh.instanceMatrix.needsUpdate = headMesh.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- landmarks & tour ----------
+const CT = GL + CH;
+const NGx = (featured.ng[0] + featured.ng[1]) / 2;
+const ER = { cx: (EAST_RES[0] + EAST_RES[2]) / 2, cz: (EAST_RES[1] + EAST_RES[3]) / 2 };
+const LM = [
+  { id: 'castle', name: 'The Castle', at: [-35, CT + 14, 209] },
+  { id: 'bailey', name: 'The Bailey', at: [-172, GL + BH + 10, 208] },
+  { id: 'ng', name: 'North Gate & Signboard', at: [NGx, CT + 9, CASTLE.z0], mapDy: -14 },
+  { id: 'cere', name: 'Ceremonial Ground', at: [featured.cere[0], GL + 5, featured.cere[1]] },
+  { id: 'mid', name: 'Middle Town', at: [-80, GL + 12, -120] },
+  { id: 'low', name: 'Lower Town', at: [240, GL + 10, -100] },
+  { id: 'annexe', name: 'Annexe', at: [100, GL + 8, 212] },
+  { id: 'eres', name: 'Eastern Reservoir', at: [ER.cx, GL + 6, ER.cz], water: true },
+  { id: 'sres', name: 'Southern Reservoirs', at: [-120, GL + 6, 287], water: true },
+  { id: 'wres', name: 'Western Reservoirs', at: [-363, GL + 6, -60], mapDx: 60 },
+  { id: 'mem', name: 'Memorial Circles', at: [featured.memorial[0], 5, featured.memorial[1]] },
+  { id: 'dam', name: 'Check Dam (Manhar)', at: [featured.dam[0], 6, featured.dam[1]], water: true },
+  { id: 'mansar', name: 'Mansar stream → north', at: [-560, 8, zMansar(-560)], water: true },
+  { id: 'manhar', name: 'Manhar stream → south', at: [-560, 8, zManhar(-560)], water: true },
+  { id: 'canal', name: 'Feeder canal', at: [25, 6, 370], water: true },
+  { id: 'canaln', name: 'Feeder canal', at: [-35, 6, -360], water: true },
+];
+const STOPS = [
+  { title: 'Dholavira, c. 2500 BCE', season: 'wet', pos: [1050, 330, 760], look: [-20, 0, 10],
+    text: 'On Khadir island in the Rann of Kutch, where rain may not fall for years, Harappan builders laid out a stone city about 2,530 × 2,020 feet, nearly half a mile long. It grew for centuries in one of the harshest settings of the Indus world.' },
+  { title: 'A City Ringed by Water', season: 'wet', pos: [520, 160, 560], look: [40, 0, 230],
+    text: 'More than any other Indus city, Dholavira was built around water. Look for the two streams north and south of the city. A series of reservoirs, cut down into the rock and lined with stone, ran inside the walls almost all the way around the city. Monsoon rains could bring too much water or too little, so the people stored it for years of drought.' },
+  { title: 'The Eastern Reservoir', season: 'drain', pos: [ER.cx + 26, GL + 16, EAST_RES[3] + 24], look: [ER.cx, 2, ER.cz],
+    text: 'The grandest reservoir measures about 241 feet long by 96 feet wide and is more than 23 feet deep. Watch the water fall from the end of the monsoon to the end of the dry season. Steps lead down to the water, so people could still reach it as the level dropped.' },
+  { title: 'Dams and Canals', season: 'wet', pos: [175, 85, 560], look: [10, 0, 350],
+    text: 'The city sat between two seasonal streams, the Mansar to the north and the Manhar to the south. Stone check-dams held back the monsoon floods, and stone-lined canals led the water through openings in the city wall straight into the reservoirs.' },
+  { title: 'The Fortifications', pos: [GATES.n[1] + 55, 18, CITY.z0 - 70], look: [(GATES.n[0] + GATES.n[1]) / 2, 8, CITY.z0 - 5],
+    text: 'A massive wall faced with dressed stone enclosed the whole city, with bastions and staircased gateways. Mohenjo-daro and Harappa were built of brick, but Dholavira was built mostly of stone, which was very stable but took far more labor to cut and move.' },
+  { title: 'The Middle Town', pos: [-30, GL + 45, -170], look: [-90, GL, -60],
+    text: 'Dholavira had three walled parts, not the usual two. The Middle Town had its own walls, gates and street grid, and was probably home to officials and well-off families.' },
+  { title: 'The Lower Town', pos: [330, GL + 40, -230], look: [230, GL, -90],
+    text: 'East of the Middle Town lay the Lower Town. It had no wall of its own but sat inside the great outer fortification, with craftsmen’s houses and workshops.' },
+  { title: 'The Ceremonial Ground', pos: [CERE.x1 + 40, GL + 32, 40], look: [-50, GL, 122],
+    text: 'Between the Citadel and the Middle Town is a vast open ground, about 928 × 156 feet (about three football fields long), with traces of tiered seating along its edges. It may have held festivals, assemblies or markets.' },
+  { title: 'The North Gate', pos: [NGx + 6, GL + 4, CASTLE.z0 - 52], look: [NGx, CT + 1, CASTLE.z0],
+    text: 'A grand staircase climbs from the ceremonial ground to the North Gate of the Castle. A narrow passage runs through the massive rampart, with raised chambers on either side.' },
+  { title: 'The Signboard', pos: [NGx + 1.2, CT + 3.4, CASTLE.z0 - 7.5], look: [NGx, CT + 4.7, CASTLE.z0],
+    text: 'Ten large Indus signs, cut from white gypsum and set on a wooden board about 10 feet long, were found in a chamber of the North Gate. One sign appears four times. It may be the world’s oldest signboard. It uses the same script that appears on the small stone seals found at Mohenjo-daro, and no one can read it yet. (Signs shown here are approximate.)' },
+  { title: 'The Castle', pos: [CASTLE.x1 + 30, CT + 38, CASTLE.z1 + 40], look: [-35, CT, 209],
+    text: 'The Castle stood on the city’s highest point, protected by double ramparts. Inside were large buildings, a great stone-cut well, a bathing tank, and a network of storm-water drains that fed the reservoirs.' },
+  { title: 'The Bailey', pos: [-150, GL + BH + 26, 120], look: [-172, GL + BH, 210],
+    text: 'Joined to the Castle on the west, the walled Bailey held the houses of high-ranking residents. Together, the Castle and the Bailey form Dholavira’s Citadel.' },
+  { title: 'Memorial Circles', pos: [featured.memorial[0] + 30, 26, featured.memorial[1] + 32], look: [featured.memorial[0], 0, featured.memorial[1]],
+    text: 'Outside the city stand large circular structures. One has ten radial walls arranged like the spokes of a wheel. They look like graves or memorials, but no human remains were found inside.' },
+  { title: 'Abandoned and Rediscovered', pos: [-900, 300, -700], look: [0, 0, 0],
+    text: 'Like Mohenjo-daro, Dholavira declined slowly, after about 2100 BCE, and was eventually abandoned, possibly as the climate changed. Excavated by the Archaeological Survey of India from 1990, it became a UNESCO World Heritage Site in 2021. Click Explore from here to walk it yourself.' },
+];
+const dots = $('dots');
+STOPS.forEach((s, i) => { const d = document.createElement('i'); d.title = s.title; d.onclick = () => gotoStop(i); dots.appendChild(d); });
+const INFO = [
+  [ER.cx, ER.cz, 40, 2], [featured.cere[0], featured.cere[1], 140, 7], [NGx, CASTLE.z0 - 12, 14, 9], [featured.well[0], featured.well[1], 30, 10],
+  [-172, 208, 55, 11], [featured.memorial[0], featured.memorial[1], 25, 12], [-80, -60, 120, 5], [240, -100, 120, 6], [featured.dam[0], featured.dam[1], 40, 3],
+];
+
+// ---------- state & controls ----------
+const player = { x: -35.5, z: 112, y: GL, vy: 0, yaw: Math.PI, pitch: 0.12, fly: false, ground: true };
+let mode = 'intro';
+const tour = { i: 0, phase: 'move', t: 0, dur: 5, hold: 15, from: null, playing: true };
+const camLook = new THREE.Vector3();
+const keys = new Set();
+const touchMove = { x: 0, y: 0 }, touchBtn = { up: false, down: false };
+function showCaption(i) {
+  const s = STOPS[i];
+  $('cStep').textContent = `Stop ${i + 1} of ${STOPS.length}`; $('cTitle').textContent = s.title; $('cText').textContent = s.text;
+  [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+}
+function gotoStop(i) {
+  tour.i = Math.max(0, Math.min(STOPS.length - 1, i));
+  tour.from = { p: camera.position.clone(), l: camLook.clone() };
+  const s = STOPS[tour.i];
+  tour.dur = Math.max(3, Math.min(9, camera.position.distanceTo(new THREE.Vector3(...s.pos)) / 70 + 2.5));
+  { const a = tour.from.p, b = new THREE.Vector3(...s.pos); let mx = 0;
+    for (let q = 0; q <= 80; q++) { const x = a.x + (b.x - a.x) * q / 80, z = a.z + (b.z - a.z) * q / 80; mx = Math.max(mx, floorAt(x, z)); }
+    tour.clear = Math.max(0, mx + 10 - Math.min(a.y, b.y)); }
+  tour.phase = 'move'; tour.t = 0; showCaption(tour.i); stopSpeech();
+  if (s.season === 'wet' || s.season === 'drain') setSeason(1, 0.6);
+  $('cNextCity').style.display = tour.i === STOPS.length - 1 ? 'inline-flex' : 'none';
+}
+function startTour(from = 0) {
+  unlockAudio();
+  mode = 'tour'; $('start').style.display = 'none'; $('caption').style.display = 'block';
+  $('hud').style.display = 'none'; $('cross').style.display = 'none'; $('info').style.display = 'none'; $('topbar').style.display = 'none'; setTouchUI(false);
+  if (document.pointerLockElement) document.exitPointerLock();
+  tour.playing = true; $('cPlay').textContent = '❚❚'; gotoStop(from);
+}
+function startWalk(atCamera) {
+  stopSpeech();
+  mode = 'walk'; $('start').style.display = 'none'; $('caption').style.display = 'none';
+  $('hud').style.display = 'block'; $('cross').style.display = isTouch ? 'none' : 'block'; $('topbar').style.display = 'flex'; setTouchUI(true);
+  if (atCamera) {
+    const p = camera.position; player.x = p.x; player.z = p.z;
+    const f = floorAt(p.x, p.z), dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+    player.yaw = Math.atan2(-dir.x, -dir.z); player.pitch = Math.max(-0.6, Math.asin(dir.y));
+    if (p.y - f > 25) { setFly(true); player.y = p.y - 1.6; } else { setFly(false); player.y = f; }
+  } else { player.x = -35.5; player.z = 112; player.y = floorAt(-35.5, 112); player.yaw = Math.PI; player.pitch = 0.12; setFly(false); }
+  eyeY = player.y; lockPointer();
+}
+function setFly(on) {
+  player.fly = on; player.vy = 0; $('bFly').textContent = on ? 'Walk' : 'Fly';
+  $('tJump').textContent = on ? 'Up' : 'Jump'; $('tDown').style.display = (on && isTouch && mode === 'walk') ? 'flex' : 'none';
+  if (!on) { const f = floorAt(player.x, player.z); if (player.y < f) player.y = f; }
+}
+function setTouchUI(on) { if (!isTouch) return; $('tJump').style.display = on ? 'flex' : 'none'; $('tDown').style.display = on && player.fly ? 'flex' : 'none'; }
+$('sTour').onclick = () => startTour(0); $('sWalk').onclick = () => startWalk(false);
+$('cNext').onclick = () => gotoStop(tour.i + 1); $('cPrev').onclick = () => gotoStop(tour.i - 1);
+$('cPlay').onclick = () => { tour.playing = !tour.playing; $('cPlay').textContent = tour.playing ? '❚❚' : '▶︎'; };
+$('cWalk').onclick = () => startWalk(true); $('bTour').onclick = () => startTour(0);
+$('bFly').onclick = () => setFly(!player.fly);
+$('bSeason').onclick = $('seasonPill').onclick = () => setSeason(season.target > 0.5 ? 0 : 1, 0.35); $('bMap').onclick = () => toggleMap();
+addEventListener('keydown', e => {
+  keys.add(e.code);
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+  if (mode === 'tour') {
+    if (e.code === 'ArrowRight') gotoStop(tour.i + 1);
+    if (e.code === 'ArrowLeft') gotoStop(tour.i - 1);
+    if (e.code === 'KeyP') $('cPlay').onclick();
+    if (e.code === 'Escape' || e.code === 'KeyW') startWalk(true);
+  } else if (mode === 'walk') {
+    if (e.code === 'KeyF') setFly(!player.fly);
+    if (e.code === 'KeyT') startTour(0);
+    if (e.code === 'KeyM') toggleMap();
+    if (e.code === 'Escape' && mapOpen) toggleMap(false);
+  }
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+function lockPointer() { if (isTouch) return; try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
+let dragging = false;
+canvas.addEventListener('mousedown', () => { if (mode !== 'walk') return; dragging = true; if (!document.pointerLockElement) lockPointer(); });
+addEventListener('mouseup', () => dragging = false);
+addEventListener('mousemove', e => { if (mode === 'walk' && (document.pointerLockElement === canvas || dragging)) look(e.movementX, e.movementY, 0.0022); });
+function look(dx, dy, s) { player.yaw -= dx * s; player.pitch = Math.max(-1.5, Math.min(1.5, player.pitch - dy * s)); }
+if (isTouch) {
+  let moveId = null, lookId = null, mx0 = 0, my0 = 0, lx = 0, ly = 0;
+  canvas.addEventListener('touchstart', e => {
+    if (mode !== 'walk') return;
+    for (const t of e.changedTouches) {
+      if (t.clientX < innerWidth / 2 && moveId === null) { moveId = t.identifier; mx0 = t.clientX; my0 = t.clientY; const s = $('stick'); s.style.display = 'block'; s.style.left = (mx0 - 60) + 'px'; s.style.top = (my0 - 60) + 'px'; }
+      else if (lookId === null) { lookId = t.identifier; lx = t.clientX; ly = t.clientY; }
+    }
+    e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('touchmove', e => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === moveId) { let dx = t.clientX - mx0, dy = t.clientY - my0; const l = Math.hypot(dx, dy), m = 50; if (l > m) { dx *= m / l; dy *= m / l; }
+        touchMove.x = dx / m; touchMove.y = dy / m; $('stick').firstChild.style.transform = `translate(${dx}px,${dy}px)`; }
+      else if (t.identifier === lookId) { look(t.clientX - lx, t.clientY - ly, 0.005); lx = t.clientX; ly = t.clientY; }
+    }
+    e.preventDefault();
+  }, { passive: false });
+  const end = e => { for (const t of e.changedTouches) {
+    if (t.identifier === moveId) { moveId = null; touchMove.x = touchMove.y = 0; $('stick').style.display = 'none'; $('stick').firstChild.style.transform = ''; }
+    if (t.identifier === lookId) lookId = null; } };
+  canvas.addEventListener('touchend', end); canvas.addEventListener('touchcancel', end);
+  for (const [id, k] of [['tJump', 'up'], ['tDown', 'down']]) {
+    $(id).addEventListener('touchstart', e => { touchBtn[k] = true; e.preventDefault(); }, { passive: false });
+    $(id).addEventListener('touchend', () => touchBtn[k] = false);
+  }
+}
+
+// ---------- map ----------
+const MB = { x0: -540, x1: 460, z0: -480, z1: 520 };
+const mapc = $('mapc'), mctx = mapc.getContext('2d');
+(function drawMap() {
+  const S = mapc.width / (MB.x1 - MB.x0);
+  mctx.fillStyle = '#cbbd9f'; mctx.fillRect(0, 0, mapc.width, mapc.height);
+  mctx.fillStyle = '#b5ab98';
+  for (const zc of [-440, 440]) for (let x = MB.x0; x < MB.x1; x += 4) { const z = zc < 0 ? -440 - Math.sin(x * 0.004) * 25 : 440 - Math.sin(x * 0.005 + 1) * 25; mctx.fillRect((x - MB.x0) * S, (z - 14 - MB.z0) * S, 4 * S + 1, 28 * S); }
+  const sorted = mapRects.slice().sort((a, b) => a[4] - b[4]);
+  for (const [x0, z0, x1, z1, y, col] of sorted) {
+    _c.set(col); const k = 0.78 + Math.min(0.4, y / 60);
+    mctx.fillStyle = `rgb(${Math.min(255, _c.r * 255 * k) | 0},${Math.min(255, _c.g * 255 * k) | 0},${Math.min(255, _c.b * 255 * k) | 0})`;
+    mctx.fillRect((x0 - MB.x0) * S, (z0 - MB.z0) * S, Math.max(1, (x1 - x0) * S), Math.max(1, (z1 - z0) * S));
+  }
+  mctx.font = '600 14px Inter, sans-serif'; mctx.textAlign = 'center';
+  for (const l of LM) {
+    const x = (l.at[0] - MB.x0) * S + (l.mapDx || 0), y = (l.at[2] - MB.z0) * S + (l.mapDy || 0);
+    mctx.lineWidth = 4; mctx.strokeStyle = 'rgba(0,0,0,.65)'; mctx.strokeText(l.name, x, y); mctx.fillStyle = '#fff'; mctx.fillText(l.name, x, y);
+  }
+  mctx.fillStyle = 'rgba(0,0,0,.6)'; mctx.font = '600 13px Inter'; mctx.textAlign = 'left';
+  mctx.fillText('N ↑   ·   300 feet', 14, mapc.height - 26); mctx.fillRect(14, mapc.height - 18, 91.44 * S, 4);
+})();
+let mapOpen = false;
+function toggleMap(on = !mapOpen) {
+  mapOpen = on; $('map').style.display = on ? 'flex' : 'none';
+  if (on) { if (document.pointerLockElement) document.exitPointerLock(); const r = mapc.getBoundingClientRect(), wr = $('mapbox').getBoundingClientRect();
+    $('me').style.left = (r.left - wr.left + (player.x - MB.x0) / (MB.x1 - MB.x0) * r.width) + 'px';
+    $('me').style.top = (r.top - wr.top + (player.z - MB.z0) / (MB.z1 - MB.z0) * r.height) + 'px'; }
+}
+mapc.addEventListener('click', e => {
+  const r = mapc.getBoundingClientRect();
+  player.x = MB.x0 + (e.clientX - r.left) / r.width * (MB.x1 - MB.x0); player.z = MB.z0 + (e.clientY - r.top) / r.height * (MB.z1 - MB.z0);
+  player.y = floorAt(player.x, player.z) + (player.fly ? 10 : 0); player.vy = 0; eyeY = player.y;
+  toggleMap(false); lockPointer();
+});
+$('map').addEventListener('click', e => { if (e.target.id === 'map') toggleMap(false); });
+
+// ---------- labels & info ----------
+const lblEls = LM.map(l => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = l.name; $('labels').appendChild(d); return d; });
+const _v = new THREE.Vector3();
+function updateLabels() {
+  LM.forEach((l, i) => {
+    const el = lblEls[i];
+    if (mode === 'intro' || (mode === 'tour' && !l.water)) { el.style.display = 'none'; return; }
+    _v.set(...l.at); const dist = _v.distanceTo(camera.position), maxD = mode === 'tour' ? 2600 : 300;
+    _v.project(camera);
+    if (_v.z > 1 || dist > maxD || Math.abs(_v.x) > 1.1 || Math.abs(_v.y) > 1.1) { el.style.display = 'none'; return; }
+    el.style.display = 'block'; el.style.left = ((_v.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - _v.y) / 2 * innerHeight) + 'px';
+    el.style.opacity = String(Math.max(0.25, 1 - dist / maxD));
+  });
+}
+let infoShown = -1;
+function updateInfo() {
+  let hit = -1;
+  if (mode === 'walk' && !player.fly) for (const [x, z, r, s] of INFO) if (Math.hypot(player.x - x, player.z - z) < r) { hit = s; break; }
+  if (hit !== infoShown) {
+    infoShown = hit; $('info').style.display = hit >= 0 ? 'block' : 'none';
+    if (hit >= 0) { $('infoT').textContent = STOPS[hit].title; $('infoP').textContent = STOPS[hit].text; }
+  }
+}
+
+// ---------- walking ----------
+let eyeY = GL; const EYE = 1.62, STEP = 0.55, RAD = 0.28;
+const floorMax = (x, z) => Math.max(floorAt(x, z), floorAt(x + RAD, z), floorAt(x - RAD, z), floorAt(x, z + RAD), floorAt(x, z - RAD));
+function waterAt(x, z, y) {
+  for (const e of SEASONAL.res) { const r = RES[e.k]; if (e.mesh.visible && x > r[0] && x < r[2] && z > r[1] && z < r[3] && y < e.mesh.position.y) return true; }
+  return false;
+}
+// ---------- seasons: 1 = just after the monsoon rains, 0 = end of the dry season ----------
+const season = { v: 1, target: 1, speed: 0.5 };
+function setSeason(t, speed = 0.5) { season.target = t; season.speed = speed; }
+function updateSeason(dt) {
+  const d = season.target - season.v;
+  if (Math.abs(d) > 1e-4) season.v += Math.sign(d) * Math.min(Math.abs(d), season.speed * dt);
+  const v = season.v;
+  for (const e of SEASONAL.res) { const y = e.dry + (e.wet - e.dry) * v; e.mesh.position.y = y; e.mesh.visible = y > 0.2; }
+  for (const m of SEASONAL.streams) m.visible = v > 0.25;
+  for (const m of SEASONAL.pools) { m.visible = v > 0.08; m.scale.set(0.25 + 0.75 * v, 0.35 + 0.65 * v, 1); }
+  for (const m of SEASONAL.canals) m.visible = v > 0.3;
+  const label = v > 0.85 ? '🌧 After the monsoon rains: reservoirs full' : v < 0.15 ? '☀️ End of the dry season: water low' : (season.target < v ? '☀️ Dry season: the water level is falling…' : '🌧 Monsoon: the reservoirs are filling…');
+  if ($('seasonPill').textContent !== label) $('seasonPill').textContent = label;
+  const bl = season.target > 0.5 ? '☀️ Show dry season' : '🌧 Show after rains';
+  if ($('bSeason').textContent !== bl) $('bSeason').textContent = bl;
+}
+function step(dt) {
+  const fwd = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - touchMove.y;
+  const str = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + touchMove.x;
+  const run = keys.has('ShiftLeft') || keys.has('ShiftRight');
+  const up = keys.has('Space') || touchBtn.up, down = keys.has('KeyC') || keys.has('KeyQ') || touchBtn.down;
+  const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
+  let mx = -sy * fwd + cy * str, mz = -cy * fwd - sy * str;
+  const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
+  if (player.fly) {
+    const sp = run ? 80 : 25;
+    player.x += mx * sp * dt; player.z += mz * sp * dt; player.y += ((up ? 1 : 0) - (down ? 1 : 0)) * sp * 0.6 * dt;
+    player.y = Math.max(floorAt(player.x, player.z), Math.min(700, player.y)); eyeY = player.y; return;
+  }
+  const inWater = waterAt(player.x, player.z, player.y + 1.0);
+  const sp = (run ? 6.5 : 3.2) * (inWater ? 0.55 : 1);
+  const subs = Math.ceil(dt / 0.01), h = dt / subs;
+  for (let s = 0; s < subs; s++) {
+    const lim = player.y + (player.ground || inWater ? STEP : 0.12);
+    const nx = player.x + mx * sp * h; if (floorMax(nx, player.z) <= lim) player.x = nx;
+    const nz = player.z + mz * sp * h; if (floorMax(player.x, nz) <= lim) player.z = nz;
+    const f = floorMax(player.x, player.z);
+    if (player.y <= f + 0.001) {
+      if (f - player.y <= STEP + 0.01) player.y = f;
+      player.vy = 0; player.ground = true;
+      if (up) { player.vy = inWater ? 3 : 5.2; player.ground = false; }
+    } else {
+      if (inWater && up) player.vy = 2.2;
+      player.vy = Math.max(player.vy - (inWater ? 5 : 20) * h, inWater ? -2 : -40);
+      player.y += player.vy * h; player.ground = false;
+      if (player.y < f) { player.y = f; player.vy = 0; player.ground = true; }
+    }
+  }
+  player.x = Math.max(-1500, Math.min(1500, player.x)); player.z = Math.max(-1500, Math.min(1500, player.z));
+  eyeY += (player.y - eyeY) * Math.min(1, dt * 12); if (Math.abs(player.y - eyeY) > 1.5) eyeY = player.y;
+}
+
+// ---------- tour camera ----------
+const ease = t => t * t * t * (t * (t * 6 - 15) + 10);
+const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+function tourUpdate(dt) {
+  const s = STOPS[tour.i];
+  const P = _a.set(...s.pos), L = _b.set(...s.look);
+  if (tour.phase === 'move') {
+    tour.t += dt / tour.dur;
+    const k = ease(Math.min(1, tour.t)), d = tour.from.p.distanceTo(P);
+    const tt = Math.min(1, tour.t), kh = ease(Math.min(1, Math.max(0, (tt - 0.14) / 0.72)));
+    camera.position.set(tour.from.p.x + (P.x - tour.from.p.x) * kh, tour.from.p.y + (P.y - tour.from.p.y) * k, tour.from.p.z + (P.z - tour.from.p.z) * kh);
+    const plateau = THREE.MathUtils.smoothstep(tt, 0, 0.22) * (1 - THREE.MathUtils.smoothstep(tt, 0.78, 1));
+    camera.position.y += Math.max(tour.clear * plateau, Math.sin(Math.PI * k) * Math.min(90, d * 0.18) * (Math.min(tour.from.p.y, P.y) < 40 ? 1 : 0.3));
+    camLook.lerpVectors(tour.from.l, L, ease(Math.min(1, tour.t * 1.08)));
+    if (tour.t >= 1) { tour.phase = 'hold'; tour.t = 0; if (tour.playing) speakStop(tour.i); if (s.season === 'drain') { season.v = 1; setSeason(0, 1 / 15); } }
+    $('prog').style.width = '0%';
+  } else {
+    if (tour.playing) tour.t += dt;
+    const close = P.distanceTo(L) < 12;
+    const a = tour.t * (close ? 0.006 : 0.022) * (tour.i % 2 ? 1 : -1), ox = P.x - L.x, oz = P.z - L.z;
+    camera.position.set(L.x + ox * Math.cos(a) - oz * Math.sin(a), P.y, L.z + ox * Math.sin(a) + oz * Math.cos(a));
+    camLook.copy(L);
+    $('prog').style.width = (narr.on ? narr.progress * 100 : Math.min(100, tour.t / tour.hold * 100)) + '%';
+    if (tour.playing && !caseBusy() && (narr.on ? tour.t > 3 && narrDone() : tour.t > tour.hold) && tour.i < STOPS.length - 1) gotoStop(tour.i + 1);
+  }
+  const fl = floorAt(camera.position.x, camera.position.z) + 1.2;
+  if (camera.position.y < fl) camera.position.y = fl;
+  camera.lookAt(camLook);
+}
+
+// ---------- loop ----------
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+let last = performance.now(), fps = 0, fr = 0, ft = 0, time = 0, shadowSize = 0;
+camera.position.set(1400, 460, 1000); camLook.set(0, 0, 0); camera.lookAt(camLook);
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt; timeU.value = time;
+  if (mode === 'intro') { const a = time * 0.03; camera.position.set(Math.cos(a) * 1200, 380, Math.sin(a) * 1200); camLook.set(0, 0, 0); camera.lookAt(camLook); }
+  else if (mode === 'tour') tourUpdate(dt);
+  else {
+    if (!mapOpen) step(dt);
+    camera.position.set(player.x, eyeY + EYE, player.z); camera.rotation.set(player.pitch, player.yaw, 0);
+    const d = new THREE.Vector3(); camera.getWorldDirection(d); camLook.copy(camera.position).addScaledVector(d, 20);
+  }
+  const fh = Math.max(0, camera.position.y - floorAt(camera.position.x, camera.position.z));
+  const near = Math.min(4, Math.max(0.08, fh * 0.012));
+  if (Math.abs(near - camera.near) > 0.02) { camera.near = near; camera.updateProjectionMatrix(); }
+  const S = Math.min(800, Math.max(90, 70 + fh * 2.2));
+  const focus = _a.copy(camera.position).lerp(camLook, Math.min(1, 60 / Math.max(1, camera.position.distanceTo(camLook)))); focus.y = 0;
+  if (fh > 60) focus.copy(camLook).setY(0);
+  sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(SUN_DIR, 1000);
+  if (Math.abs(S - shadowSize) > shadowSize * 0.08) { shadowSize = S; const c = sun.shadow.camera; c.left = c.bottom = -S; c.right = c.top = S; c.near = 10; c.far = 2200; c.updateProjectionMatrix(); }
+  sky.position.copy(camera.position);
+  updateSeason(dt); $('seasonPill').style.display = mode === 'intro' ? 'none' : 'block';
+  updatePeople(dt, time); updateLabels(); updateInfo();
+  $('water').style.display = waterAt(camera.position.x, camera.position.z, camera.position.y) ? 'block' : 'none';
+  renderer.render(scene, camera);
+  fr++; ft += dt; if (ft > 0.5) { fps = Math.round(fr / ft); fr = 0; ft = 0; }
+  if (mode === 'walk') {
+    const deg = ((-player.yaw * 180 / Math.PI) % 360 + 360) % 360;
+    const dir = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(deg / 45) % 8];
+    $('hud').innerHTML = `<b>${player.fly ? 'FLYING' : 'WALKING'}</b> · facing ${dir} · ${fps} fps`;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+$('loading').textContent = `${houses.length} houses, ${N_RES} reservoirs built.`;
+$('sTour').disabled = $('sWalk').disabled = false;
+const CITY_INFO = { key: 'd', both: 'City 2 of 2', next: 'mohenjo.html', nextLabel: 'Visit Mohenjo-daro →', nextBoth: 'index.html', nextBothLabel: 'Finish: back to all cities' };
+
+// ---------- narration: the browser's own text-to-speech, using the most natural voice on this device ----------
+const narr = { on: true, ok: 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window, voice: null, done: true, progress: 0, token: 0, deadline: 0, rate: 0.97 };
+function voiceScore(v) {
+  const n = v.name; let s = 0;
+  if (/natural|neural/i.test(n)) s += 60;
+  if (/premium|enhanced|siri/i.test(n)) s += 45;
+  if (/google/i.test(n)) s += 30;
+  if (/online/i.test(n)) s += 15;
+  if (/aria|jenny|guy|ava|andrew|emma|brian|samantha|allison|susan|libby|sonia|ryan|natasha|william|daniel|karen|moira|tessa/i.test(n)) s += 10;
+  if (/en[-_]US/i.test(v.lang)) s += 6; else if (/en[-_](GB|AU|IE|CA|IN)/i.test(v.lang)) s += 3;
+  if (/compact|espeak|zarvox|whisper|bells|bubbles|bad news|boing|cellos|trinoids|albert|jester|organ|superstar|wobble|hysterical|deranged|pipe|good news/i.test(n)) s -= 80;
+  return s;
+}
+function loadVoices() {
+  if (!narr.ok) return;
+  const vs = speechSynthesis.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
+  if (!vs.length) return;
+  narr.voice = vs[0];
+}
+function speechify(t) {
+  return t.replace(/\b1 : 2 : 4\b/g, 'one, two, four').replace(/(\d)\s*×\s*(\d)/g, '$1 by $2')
+    .replace(/(\d) m\b/g, '$1 meters').replace(/(\d) ft\b/g, '$1 feet').replace(/\bc\. (\d)/g, 'around $1')
+    .replace(/(\d{3,4})\s*[–-]\s*(\d{3,4})/g, '$1 to $2').replace(/["“”]/g, '').replace(/\s*\(([^)]*)\)/g, ', $1,')
+    .replace(/[→↓]/g, '').replace(/,\s*,/g, ',').replace(/,\s*\./g, '.');
+}
+const audioEl = new Audio(); audioEl.preload = 'auto';
+let _savedWho = null; try { _savedWho = localStorage.getItem('indusNarrator'); } catch (_) {}
+narr.who = ['michael', 'george', 'device'].includes(_savedWho) ? _savedWho : 'michael';
+const SPEEDS = [[1, 'Speed 1×'], [1.15, 'Speed 1.15×'], [1.3, 'Speed 1.3×']];
+narr.speed = 1; try { const sv = parseFloat(localStorage.getItem('indusNarrSpeed')); if (SPEEDS.some(([v]) => v === sv)) narr.speed = sv; } catch (_) {}
+function applySpeed(el) {   // faster playback, same pitch
+  try { el.preservesPitch = true; el.mozPreservesPitch = true; el.webkitPreservesPitch = true; } catch (_) {}
+  try { el.defaultPlaybackRate = narr.speed; el.playbackRate = narr.speed; } catch (_) {}
+}
+applySpeed(audioEl);
+const clipUrl = (i, who) => `audio/${who}/${CITY_INFO.key}${String(i).padStart(2, '0')}.mp3`;
+function stopSpeech() { narr.token++; narr.done = true; try { audioEl.pause(); } catch (_) {} if (narr.ok) try { speechSynthesis.cancel(); } catch (_) {} }
+// recorded narration (Kokoro neural voices), with the other recorded voice and then the device voice as fallbacks
+function speakStop(i) {
+  stopSpeech();
+  if (!narr.on) return;
+  if (narr.who === 'device') { speakDevice(i); return; }
+  const my = narr.token, order = narr.who === 'george' ? ['george', 'michael'] : ['michael', 'george'];
+  let k = 0;
+  narr.done = false; narr.progress = 0; narr.deadline = performance.now() + 120000;
+  audioEl.onended = () => { if (my === narr.token) { narr.done = true; narr.progress = 1; } };
+  audioEl.ontimeupdate = () => { if (my === narr.token && audioEl.duration) narr.progress = audioEl.currentTime / audioEl.duration; };
+  const tryNext = () => {
+    if (my !== narr.token) return;
+    if (k >= order.length) { speakDevice(i); return; }
+    audioEl.onerror = () => { if (my === narr.token) tryNext(); };
+    audioEl.muted = false; audioEl.src = clipUrl(i, order[k++]); applySpeed(audioEl);
+    const pr = audioEl.play();
+    if (pr && pr.catch) pr.catch(err => {
+      if (my !== narr.token) return;
+      if (err && err.name === 'NotAllowedError') { narr.done = true; tour.playing = false; $('cPlay').textContent = '▶︎'; $('cVoice').textContent = '🔊 Tap for sound'; }
+      else if (!err || err.name !== 'AbortError') tryNext();
+    });
+  };
+  tryNext();
+  if (i + 1 < STOPS.length) { const pre = new Audio(); pre.preload = 'auto'; pre.src = clipUrl(i + 1, order[0]); }
+}
+function unlockAudio() {   // called from the click that starts the tour, so later clips may play (iPad / Safari)
+  try { const ut = narr.token; audioEl.muted = true; audioEl.src = clipUrl(0, narr.who === 'george' ? 'george' : 'michael');
+    const pr = audioEl.play(); if (pr && pr.then) pr.then(() => { if (narr.token === ut) audioEl.pause(); audioEl.muted = false; }).catch(() => { audioEl.muted = false; }); } catch (_) {}
+}
+function speakDevice(i) {
+  if (narr.ok) try { speechSynthesis.cancel(); } catch (_) {}
+  if (!narr.ok || !narr.on) { narr.done = true; return; }
+  const s = STOPS[i];
+  const text = speechify(s.title + '. ' + s.text.replace(/\s*Click Explore from here[^.]*\./, ''));
+  const parts = text.split(/(?<=[.!?])\s+/).filter(p => p.trim());
+  const my = narr.token; let k = 0;
+  narr.done = false; narr.progress = 0; narr.deadline = performance.now() + 5000 + text.length * 110;
+  const next = () => {
+    if (my !== narr.token) return;
+    if (k >= parts.length) { narr.done = true; narr.progress = 1; return; }
+    const u = new SpeechSynthesisUtterance(parts[k]);
+    if (narr.voice) { u.voice = narr.voice; u.lang = narr.voice.lang; }
+    u.rate = narr.rate * narr.speed; u.pitch = 1;
+    u.onend = u.onerror = () => { if (my !== narr.token) return; k++; narr.progress = k / parts.length; next(); };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+const narrDone = () => narr.done || !narr.on || performance.now() > narr.deadline;
+if (narr.ok) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; setTimeout(loadVoices, 600); }
+addEventListener('pagehide', stopSpeech);
+{ const sel = $('vSel'); [['michael', 'Narrator: Michael'], ['george', 'Narrator: George'], ['device', 'Device voice']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); }); sel.value = narr.who; }
+{ const sel = $('sSel'); SPEEDS.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); }); sel.value = String(narr.speed); }
+$('sSel').onchange = e => { narr.speed = parseFloat(e.target.value) || 1; try { localStorage.setItem('indusNarrSpeed', narr.speed); } catch (_) {}
+  applySpeed(audioEl); applySpeed(witnessEl); if (narr.who === 'device' && mode === 'tour' && tour.phase === 'hold' && !narr.done) speakStop(tour.i); };
+$('vSel').onchange = e => { narr.who = e.target.value; try { localStorage.setItem('indusNarrator', narr.who); } catch (_) {} if (mode === 'tour' && tour.phase === 'hold') speakStop(tour.i); };
+$('cVoice').onclick = () => {
+  if ($('cVoice').textContent.includes('Tap')) { $('cVoice').textContent = '🔊'; narr.on = true; tour.playing = true; $('cPlay').textContent = '❚❚'; speakStop(tour.i); return; }
+  narr.on = !narr.on; $('cVoice').textContent = narr.on ? '🔊' : '🔇'; $('cVoice').title = narr.on ? 'Narration on' : 'Narration off';
+  if (!narr.on) stopSpeech(); else if (mode === 'tour' && tour.phase === 'hold') speakStop(tour.i);
+};
+{ const play = $('cPlay').onclick; $('cPlay').onclick = () => { play();
+    if (!tour.playing) { if (narr.who !== 'device') audioEl.pause(); else stopSpeech(); }
+    else if (tour.phase === 'hold' && !narr.done && narr.on) { if (narr.who !== 'device' && audioEl.paused && audioEl.currentTime > 0) audioEl.play().catch(() => speakStop(tour.i)); else speakStop(tour.i); }
+    else if (tour.phase === 'hold' && narr.on && narr.progress === 0) speakStop(tour.i); }; }
+// ---------- city links ----------
+const BOTH = /both/i.test(location.hash);
+if (BOTH) $('cityStep').textContent = CITY_INFO.both;
+$('cNextCity').href = BOTH ? CITY_INFO.nextBoth : CITY_INFO.next;
+$('cNextCity').textContent = BOTH ? CITY_INFO.nextBothLabel : CITY_INFO.nextLabel;
+
+
+// =====================================================================================
+// THE SMUGGLER'S LOST MANIFEST: case engine shared by both cities (matches the game)
+// =====================================================================================
+const CASE_SUS = ['mustard', 'plum', 'scarlet', 'green', 'peacock', 'white'];
+const CASE_LOC = ['citadel', 'bath', 'lower', 'reservoir', 'fort', 'workshop'];
+const CASE_WHAT = ['weights', 'seal', 'harvest', 'drain', 'beads', 'dice'];
+const CARD_NAMES = { mustard: 'Col. Mustard', plum: 'Prof. Plum', scarlet: 'Ms. Scarlet', green: 'Mr. Green', peacock: 'Mrs. Peacock', white: 'Mrs. White',
+  citadel: 'The Raised Citadel', bath: 'The Great Bath', lower: 'Lower City Streets & Homes', reservoir: 'Grand Water Reservoirs', fort: 'Fortified Citadel & Enclosures', workshop: 'Lower Town & Workshops',
+  weights: 'Short-Changing the Scales', seal: 'Forged Cargo Tag', harvest: 'Market Bottleneck', drain: 'Clogged Conduit', beads: 'Off-Book Luxury Stash', dice: 'Rigged Wager Set' };
+// same hash, generator and order of picks as the game, so a code gives the same envelope in both
+const caseHash = str => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (const ch of str) { const k = ch.charCodeAt(0); h1 = Math.imul(h1 ^ k, 2654435761); h2 = Math.imul(h2 ^ k, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); return h1 >>> 0; };
+const caseRng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const casePick = (arr, r) => arr[Math.floor(r() * arr.length)];
+const caseNorm = c => String(c || '').trim().toUpperCase().replace(/\s+/g, '-');
+function caseEnvelope(code) { const r = caseRng(caseHash('env|' + caseNorm(code))); return { who: casePick(CASE_SUS, r), where: casePick(CASE_LOC, r), what: casePick(CASE_WHAT, r) }; }
+const STAMP_WORDS = { m01: 'PAGE', m02: 'GRID', m03: 'BULL', m04: 'CHERT', m05: 'DICE', m06: 'WELL', m07: 'PIPE', m08: 'SEAL', m09: 'GATE', m10: 'BATH', m11: 'STEP', m12: 'HALL', m13: 'SCRIBE', m14: 'ELDER', m15: 'DOUBT',
+  d01: 'TORN', d02: 'LEVEL', d03: 'ROPE', d04: 'SLUICE', d05: 'STONE', d06: 'KILN', d07: 'SHELL', d08: 'BOARD', d09: 'KEEPER', d10: 'SIGN', d11: 'CASTLE', d12: 'STEWARD', d13: 'CIRCLE', d14: 'CASE' };
+const stampFor = (code, key) => STAMP_WORDS[key] + '-' + (1 + caseHash('stamp|' + caseNorm(code || 'PRACTICE') + '|' + key) % 9);
+
+const CASE = { code: '', env: null, group: null, open: false, current: -1, resume: false, narrPaused: false, markers: [] };
+const caseLS = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+function caseOpened() { try { return JSON.parse(caseLS.get('indusStamps|' + (CASE.code || 'PRACTICE')) || '[]'); } catch (_) { return []; } }
+function caseMarkOpened(key) { const a = caseOpened(); if (!a.includes(key)) { a.push(key); caseLS.set('indusStamps|' + (CASE.code || 'PRACTICE'), JSON.stringify(a)); } }
+const isGuilty = id => !!CASE.env && Object.values(CASE.env).includes(id);
+
+// ---------- small 3D helpers for clue props (not part of the static city batches) ----------
+const CMAT = {};
+const cmat = (c, o) => { const k = c + JSON.stringify(o || {}); return CMAT[k] || (CMAT[k] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...(o || {}) })); };
+function cbx(g, x0, y0, z0, x1, y1, z1, c, o) { const m = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)), cmat(c, o)); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.castShadow = m.receiveShadow = true; g.add(m); return m; }
+function ccy(g, x, y, z, r, h, c, tiltZ = 0, tiltX = 0, seg = 14) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), cmat(c)); m.position.set(x, y, z); m.rotation.set(tiltX, 0, tiltZ); m.castShadow = m.receiveShadow = true; g.add(m); return m; }
+function csp(g, x, y, z, r, c, sy = 1, sx = 1) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), cmat(c)); m.position.set(x, y, z); m.scale.set(sx, sy, sx); m.castShadow = true; g.add(m); return m; }
+function ctex(draw, w = 512, h = 384) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); draw(x, w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+function cpaper(x, w, h, col = '#eadcbc') { x.fillStyle = col; x.fillRect(0, 0, w, h); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(90,60,30,${r() * 0.07})`; x.fillRect(r() * w, r() * h, 2 + r() * 7, 2 + r() * 7); } }
+function cwrite(x, lines, px, py, size, col = '#2a1a0e', lh = 1.28) { let y = py; for (const l of lines) { const b = l.startsWith('**'); x.font = `${b ? 'bold ' : ''}${size}px Georgia, serif`; x.fillStyle = col; x.fillText(b ? l.slice(2) : l, px, y); y += size * lh; } }
+function cplane(g, tex, w, h, x, y, z, rotY = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.y = rotY; m.castShadow = true; g.add(m); return m; }
+function cnote(g, x, y, z, rotY, lines, opts = {}) {   // paper note pinned to a post
+  const w = opts.w || 0.9, h = opts.h || 0.6, hy = opts.hy || 1.45;
+  if (!opts.noPost) ccy(g, x, y + hy / 2, z, 0.05, hy + 0.2, '#5a3d24');
+  const t = ctex((c, W, H) => { cpaper(c, W, H, opts.col || '#eadcbc'); if (opts.torn) { c.fillStyle = '#00000000'; c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.moveTo(W, 0); for (let i = 0; i <= 12; i++) c.lineTo(W - 18 - (i % 2) * 22, i * H / 12); c.lineTo(W, H); c.fill(); c.globalCompositeOperation = 'source-over'; } cwrite(c, lines, 24, 52, opts.size || 34); }, 512, Math.round(512 * h / w));
+  const p = cplane(g, t, w, h, x + Math.sin(rotY) * 0.07, y + hy, z + Math.cos(rotY) * 0.07, rotY); p.material.transparent = !!opts.torn; return p;
+}
+function cperson(g, x, y, z, col, opts = {}) {
+  const s = opts.s || 1;
+  ccy(g, x, y + 0.56 * s, z, 0.24 * s, 1.12 * s, col, 0, 0, 10);
+  csp(g, x, y + 1.27 * s, z, 0.13 * s, opts.skin || '#7a4e36');
+  if (opts.hat) ccy(g, x, y + 1.42 * s, z, 0.15 * s, 0.08 * s, opts.hat);
+}
+function cdoubt(g, x, y, z, rotY, title, question) {   // Historian's Doubt sign: one look everywhere
+  ccy(g, x - 0.45, y + 0.8, z, 0.05, 1.6, '#5a3d24'); ccy(g, x + 0.45, y + 0.8, z, 0.05, 1.6, '#5a3d24');
+  const t = ctex((c, W, H) => {
+    cpaper(c, W, H, '#efe1bf');
+    c.strokeStyle = '#7a4a22'; c.lineWidth = 10; c.strokeRect(10, 10, W - 20, H - 20);
+    c.fillStyle = '#8f2a24'; c.beginPath(); c.arc(W - 92, 92, 62, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#f6e9cf'; c.font = 'bold 92px Georgia, serif'; c.textAlign = 'center'; c.fillText('?', W - 92, 124); c.textAlign = 'left';
+    c.fillStyle = '#7a4a22'; c.font = 'bold 26px Georgia, serif'; c.fillText("HISTORIAN'S DOUBT", 34, 64);
+    cwrite(c, ['**' + title].concat(question), 34, 128, 34, '#2a1a0e', 1.25);
+  }, 640, 420);
+  cplane(g, t, 1.25, 0.82, x, y + 1.45, z, rotY);
+}
+function cfootprints(g, x0, z0, x1, z1, y, n = 10) { for (let i = 0; i < n; i++) { const t = i / (n - 1), off = (i % 2 ? 0.14 : -0.14); const m = new THREE.Mesh(new THREE.CircleGeometry(0.1, 10), cmat('#3f4a4d', { transparent: true, opacity: 0.55 })); m.rotation.x = -Math.PI / 2; m.scale.set(0.8, 1.6, 1); m.position.set(x0 + (x1 - x0) * t + off, y + 0.02, z0 + (z1 - z0) * t); g.add(m); } }
+function ctracks(g, pts, y, col = '#4a3826') { for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1]; const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), nx = -dz / L, nz = dx / L; for (const o of [-0.78, 0.78]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.16, L + 0.05), cmat(col, { transparent: true, opacity: 0.7 })); m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2, Math.atan2(dx, dz), 0); m.position.set((ax + bx) / 2 + nx * o, y + 0.03, (az + bz) / 2 + nz * o); g.add(m); } } }
+
+// ---------- clue panel, markers, prompt ----------
+function caseUI() {
+  const css = document.createElement('style');
+  css.textContent = `
+  .cmark{position:fixed;z-index:4;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:19px;cursor:pointer;
+    background:radial-gradient(circle at 35% 30%,#ffe7a8,#d2ad55 60%,#8c6a22);border:2px solid #fff6dc;box-shadow:0 0 0 0 rgba(242,200,90,.7);animation:cpulse 1.8s infinite;user-select:none}
+  .cmark.seen{filter:saturate(.35) brightness(.9);animation:none}
+  @keyframes cpulse{0%{box-shadow:0 0 0 0 rgba(242,200,90,.7)}70%{box-shadow:0 0 0 14px rgba(242,200,90,0)}100%{box-shadow:0 0 0 0 rgba(242,200,90,0)}}
+  #cPrompt{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:6;display:none;padding:10px 16px;font-size:14px;cursor:pointer}
+  #casePanel{position:fixed;right:16px;top:64px;bottom:16px;width:min(430px,94vw);z-index:12;display:none;overflow:auto;padding:0;
+    background:#efe3c7;color:#2a1a0e;border:2px solid #b8933f;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.5);font-family:Inter,system-ui,sans-serif}
+  #casePanel .cp-head{background:linear-gradient(#2a0c0e,#4a1418);color:#f3e9d2;padding:14px 18px 12px;border-bottom:3px double #b8933f;position:sticky;top:0}
+  #casePanel .cp-kind{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d2ad55;font-weight:700}
+  #casePanel h3{margin:4px 0 0;font-family:"Cormorant Garamond",Georgia,serif;font-size:27px;line-height:1.05}
+  #casePanel .cp-x{position:absolute;right:10px;top:10px;background:none;border:1px solid rgba(243,233,210,.4);color:#f3e9d2;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:14px}
+  #casePanel .cp-body{padding:14px 18px 18px;font-size:14.5px;line-height:1.5}
+  #casePanel h4{margin:12px 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#7c1d23}
+  #casePanel ul{margin:0;padding-left:18px} #casePanel li{margin:2px 0}
+  #casePanel .quote{font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;line-height:1.3;background:#f7eedb;border-left:4px solid #b8933f;padding:8px 12px;margin:6px 0}
+  #casePanel .herring{background:#fbe9d0;border:1px dashed #a3262e;padding:8px 10px;border-radius:4px;margin-top:8px}
+  #casePanel .tags span{display:inline-block;background:#1d3f73;color:#fff;border-radius:12px;padding:2px 9px;margin:2px 3px 2px 0;font-size:12px}
+  #casePanel .tags span.who{background:#7c1d23} #casePanel .tags span.what{background:#5b4a2a}
+  #casePanel .stamp{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border:2px solid #7c1d23;border-radius:6px;background:#fff8e8}
+  #casePanel .stamp b{white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:21px;color:#7c1d23;letter-spacing:.06em;border:3px double #7c1d23;padding:2px 10px;transform:rotate(-3deg);display:inline-block}
+  #casePanel .stamp small{font-size:12.5px;color:#5a4630;line-height:1.35}
+  #casePanel .manifest{display:flex;gap:8px;margin:6px 0}#casePanel .manifest div{flex:1;background:#f7eedb;border:1px solid #c9b48a;padding:8px;font-family:Georgia,serif;font-size:13px}
+  #casePanel .cov td{padding:1px 6px;font-size:12.5px}#casePanel .cov .ok{color:#2d6a3e;font-weight:700}
+  #casePanel .cp-btn{margin-top:14px;background:#7c1d23;color:#f8edd2;border:2px solid #d2ad55;border-radius:4px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:14px}
+  #casePanel input{width:100%;padding:9px 10px;border:2px solid #8a7656;border-radius:4px;background:#fffaf0;font-size:16px;margin-top:6px;text-transform:uppercase}
+  .casechip{display:inline-flex;align-items:center;gap:6px}
+  #caseEntry{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(124,29,35,.22)}
+  #caseEntry label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:#e8c37a;margin-bottom:6px}
+  #caseEntry input{width:100%;padding:9px 11px;border-radius:7px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font-size:16px;text-transform:uppercase}
+  #caseEntry small{display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.45}`;
+  document.head.appendChild(css);
+  const panel = document.createElement('div'); panel.id = 'casePanel'; document.body.appendChild(panel);
+  const pr = document.createElement('div'); pr.id = 'cPrompt'; pr.className = 'panel'; document.body.appendChild(pr);
+  pr.onclick = () => { if (CASE.near >= 0) openClue(CASE.near); };
+  // case code box on the start card
+  const row = document.querySelector('#start .row');
+  const box = document.createElement('div'); box.id = 'caseEntry';
+  box.innerHTML = `<label for="caseCode">🗂 Smuggler's Lost Manifest · case code</label><input id="caseCode" placeholder="PERIOD-1" autocomplete="off" spellcheck="false"><small>Type the same case code your teacher gave you for the game. Clues at every stop will match your class's secret envelope. Leave it blank for a practice tour.</small>`;
+  row.parentNode.insertBefore(box, row);
+  $('caseCode').value = caseLS.get('indusCase') || '';
+  for (const id of ['sTour', 'sWalk']) $(id).addEventListener('click', () => setCase($('caseCode').value));
+  // top bar chip and tour-card button
+  const chip = document.createElement('button'); chip.className = 'btn casechip'; chip.id = 'bCase'; $('topbar').insertBefore(chip, $('topbar').firstChild.nextSibling);
+  chip.onclick = () => openCaseSettings();
+  const cb = document.createElement('button'); cb.className = 'btn'; cb.id = 'cClue'; cb.textContent = '🔍 Examine the clue';
+  $('cWalk').parentNode.insertBefore(cb, $('cWalk')); cb.onclick = () => openClue(tour.i);
+  addEventListener('keydown', e => {
+    if (e.code === 'Escape' && CASE.open) { closeClue(); return; }
+    if (e.code === 'KeyE' && mode === 'walk' && !CASE.open && CASE.near >= 0) openClue(CASE.near);
+  });
+}
+function setCase(code) {
+  CASE.code = caseNorm(code); caseLS.set('indusCase', CASE.code);
+  CASE.env = CASE.code ? caseEnvelope(CASE.code) : null;
+  if (CASE.group) { scene.remove(CASE.group); CASE.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); }
+  CASE.group = new THREE.Group(); scene.add(CASE.group);
+  CLUES.forEach((c, i) => { const g = new THREE.Group(); try { c.build(g); } catch (err) { console.error('clue build', i, err); } CASE.group.add(g); });
+  CASE.markers.forEach(m => m.remove()); CASE.markers = CLUES.map((c, i) => {
+    const d = document.createElement('div'); d.className = 'cmark'; d.textContent = { evidence: '🔍', witness: '💬', doubt: '❓', board: '🗂', page: '📜' }[c.kind] || '🔍';
+    d.title = c.title; d.onclick = () => openClue(i); document.body.appendChild(d); return d; });
+  $('bCase').innerHTML = CASE.code ? `🗂 Case ${CASE.code}` : '🗂 Practice tour';
+}
+function openCaseSettings() {
+  pauseForPanel();
+  $('casePanel').innerHTML = `<div class="cp-head"><div class="cp-kind">The Smuggler's Lost Manifest</div><h3>Case code</h3><button class="cp-x" id="cpX">Close ✕</button></div>
+   <div class="cp-body"><p>Type the case code your teacher gave you for the game. Every clue in both cities will switch to match your class's secret envelope.</p>
+   <input id="cpCode" value="${CASE.code}" placeholder="PERIOD-1" spellcheck="false"><button class="cp-btn" id="cpSave">Use this code</button>
+   <p style="margin-top:12px;font-size:13px;color:#5a4630">Evidence stamps you collect are saved on this device for each case code.</p></div>`;
+  $('casePanel').style.display = 'block'; CASE.open = true;
+  $('cpX').onclick = closeClue; $('cpSave').onclick = () => { setCase($('cpCode').value); $('caseCode').value = CASE.code; closeClue(); };
+}
+function pauseForPanel() {
+  if (document.pointerLockElement) document.exitPointerLock();
+  CASE.resume = mode === 'tour' && tour.playing;
+  if (CASE.resume) { tour.playing = false; $('cPlay').textContent = '▶︎'; }
+  CASE.narrPaused = !audioEl.paused; if (CASE.narrPaused) audioEl.pause();
+  if (narr.ok && narr.who === 'device') try { speechSynthesis.pause(); } catch (_) {}
+}
+const witnessEl = new Audio(); witnessEl.preload = 'auto';
+function playWitness(key, text) {
+  if (!narr.on) return;
+  const who = narr.who === 'george' ? 'george' : 'michael', order = [who, who === 'george' ? 'michael' : 'george'];
+  let k = 0;
+  const next = () => {
+    if (k >= order.length || narr.who === 'device') { if (narr.ok) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); if (narr.voice) u.voice = narr.voice; u.rate = narr.rate * narr.speed; speechSynthesis.speak(u); } catch (_) {} } return; }
+    witnessEl.onerror = next; witnessEl.src = `audio/${order[k++]}/w_${key}.mp3`; applySpeed(witnessEl); const p = witnessEl.play(); if (p && p.catch) p.catch(e => { if (e && e.name !== 'AbortError') next(); });
+  };
+  next();
+}
+function openClue(i) {
+  const c = CLUES[i]; if (!c) return;
+  pauseForPanel();
+  CASE.open = true; CASE.current = i; caseMarkOpened(c.key);
+  if (CASE.markers[i]) CASE.markers[i].classList.add('seen');
+  const info = c.info();
+  const kindLabel = { evidence: 'Evidence', witness: 'Witness', doubt: "Historian's Doubt", board: 'Final case board', page: 'Evidence · torn manifest' }[c.kind];
+  const tagHTML = (c.tags || []).map(t => `<span class="${CASE_SUS.includes(t) ? 'who' : CASE_WHAT.includes(t) ? 'what' : ''}">${CARD_NAMES[t] || t}</span>`).join('');
+  let h = `<div class="cp-head"><div class="cp-kind">${kindLabel} · stop ${i + 1}</div><h3>${c.title}</h3><button class="cp-x" id="cpX">Close ✕</button></div><div class="cp-body">`;
+  if (!CASE.code) h += `<p style="font-size:12.5px;background:#fff3d6;border:1px solid #d2ad55;padding:6px 9px;border-radius:4px;margin:0 0 8px">Practice tour: no case code, so every clue shows its normal state. Add your class code with the 🗂 button to see your case.</p>`;
+  if (info.quote) h += `<div class="quote">“${info.quote}”</div>`;
+  if (info.html) h += info.html;
+  if (info.see && info.see.length) h += `<h4>What you see</h4><ul>${info.see.map(s => `<li>${s}</li>`).join('')}</ul>`;
+  if (c.fact) h += `<h4>Fact</h4><p style="margin:0">${c.fact}</p>`;
+  if (info.herring) h += `<div class="herring"><b>⚠ Think like a historian:</b> ${info.herring}</div>`;
+  if (tagHTML) h += `<h4>Game cards this clue can rule in or out</h4><div class="tags">${tagHTML}</div>`;
+  if (c.kind !== 'board') h += `<div class="stamp"><b>${stampFor(CASE.code, c.key)}</b><small>Evidence stamp. Type it into the game's <i>Redeem a stamp</i> box for 1 Investigation Token (each stamp works once).</small></div>`;
+  h += `</div>`;
+  $('casePanel').innerHTML = h; $('casePanel').style.display = 'block'; $('casePanel').scrollTop = 0;
+  $('cpX').onclick = closeClue;
+  if (info.audio) playWitness(info.audio, info.quote);
+}
+function closeClue() {
+  $('casePanel').style.display = 'none'; CASE.open = false; CASE.current = -1;
+  try { witnessEl.pause(); } catch (_) {}
+  if (CASE.narrPaused) audioEl.play().catch(() => {});
+  if (narr.ok && narr.who === 'device') try { speechSynthesis.resume(); } catch (_) {}
+  if (CASE.resume) { tour.playing = true; $('cPlay').textContent = '❚❚'; }
+  CASE.resume = false; CASE.narrPaused = false;
+  if (mode === 'walk' && !isTouch) lockPointer();
+}
+const caseBusy = () => CASE.open;
+const _cv = new THREE.Vector3();
+function caseUpdate() {
+  if (!CASE.group) { requestAnimationFrame(caseUpdate); return; }
+  const inTour = mode === 'tour', hold = inTour && tour.phase === 'hold';
+  let near = -1, nd = 1e9;
+  CLUES.forEach((c, i) => {
+    const el = CASE.markers[i]; if (!el) return;
+    const [x, y, z] = c.at, dist = Math.hypot(camera.position.x - x, camera.position.y - (y + 1.5), camera.position.z - z);
+    let show = false;
+    if (inTour) show = tour.i === i && hold;
+    else if (mode === 'walk') show = dist < 70;
+    if (mode === 'walk' && !player.fly && Math.hypot(player.x - x, player.z - z) < 6.5 && Math.abs(player.y - y) < 4 && dist < nd) { nd = dist; near = i; }
+    if (show) { _cv.set(x, y + (c.markerH || 2.3), z).project(camera); show = _cv.z < 1 && Math.abs(_cv.x) < 1.05 && Math.abs(_cv.y) < 1.05; }
+    el.style.display = show && !CASE.open ? 'flex' : 'none';
+    if (show) { el.style.left = ((_cv.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - _cv.y) / 2 * innerHeight) + 'px'; }
+  });
+  CASE.near = near;
+  const pr = $('cPrompt');
+  if (near >= 0 && !CASE.open && mode === 'walk') { pr.style.display = 'block'; const t = `${isTouch ? '👆 Tap to examine' : '🔍 Press E to examine'}: ${CLUES[near].title}`; if (pr.textContent !== t) pr.textContent = t; } else pr.style.display = 'none';
+  $('cClue').style.display = inTour ? 'inline-flex' : 'none';
+  $('bCase').style.display = mode === 'intro' ? 'none' : '';
+  requestAnimationFrame(caseUpdate);
+}
+const ALL_CLUE_TAGS = [
+  { key: 'm02', tags: ['lower', 'harvest'] }, { key: 'm03', tags: ['green', 'harvest'] }, { key: 'm04', tags: ['weights'] }, { key: 'm05', tags: ['scarlet', 'dice'] },
+  { key: 'm06', tags: ['peacock', 'drain'] }, { key: 'm07', tags: ['peacock', 'drain', 'lower'] }, { key: 'm08', tags: ['plum', 'white', 'seal', 'beads'] }, { key: 'm09', tags: ['mustard', 'citadel'] },
+  { key: 'm10', tags: ['bath'] }, { key: 'm11', tags: ['bath'] }, { key: 'm13', tags: ['white'] }, { key: 'm14', tags: ['mustard', 'citadel'] },
+  { key: 'd02', tags: ['reservoir'] }, { key: 'd03', tags: ['peacock', 'drain', 'reservoir'] }, { key: 'd04', tags: ['drain'] }, { key: 'd05', tags: ['fort'] },
+  { key: 'd06', tags: ['green', 'workshop'] }, { key: 'd07', tags: ['plum', 'beads', 'workshop'] }, { key: 'd08', tags: ['dice'] }, { key: 'd09', tags: ['fort', 'weights', 'seal', 'plum'] },
+  { key: 'd11', tags: ['mustard', 'fort'] }, { key: 'd12', tags: ['scarlet', 'peacock'] }];
+const CLUE_TAGS = Object.fromEntries(ALL_CLUE_TAGS.map(c => [c.key, c.tags]));
+// coverage of the 18 cards by the clues a student has opened (used on the final case board)
+function caseCoverage() {
+  const opened = caseOpened(), seen = new Set();
+  for (const c of ALL_CLUE_TAGS) if (opened.includes(c.key)) c.tags.forEach(t => seen.add(t));
+  return seen;
+}
+
+// ---------- Dholavira: one clue element at each of the 14 stops ----------
+const fy = (x, z) => floorAt(x, z);
+const WOOD = '#6b4a2c', DARKWOOD = '#4a3320', STONEC = '#b9a27a', CLOTH_B = '#c9b48a';
+const SER = EAST_RES;
+const CLUES = [
+  { key: 'd01', kind: 'page', title: 'The second torn manifest page', at: [-73, GL, -300], tags: [],
+    fact: 'Dholavira stood in the dry Rann of Kutch and was built mostly of stone.',
+    build(g) { const x = -73, z = -300, y = fy(x, z); ccy(g, x, y + 1.3, z, 0.07, 2.6, WOOD);
+      cplane(g, ctex((c, W, H) => { cpaper(c, W, H, '#d9c398'); c.fillStyle = '#5a3216'; c.font = 'bold 62px Georgia, serif'; c.fillText('DHOLAVIRA', 40, 80); c.font = '30px Georgia, serif'; c.fillText('North Gate ↑     Castle ↓', 40, 128); }, 512, 160), 1.6, 0.5, x, y + 2.45, z + 0.08, 0);
+      cnote(g, x, y, z + 0.1, 0, ['**…MANIFEST (cont.)', 'Route: caravan to', 'Dholavira, North Gate.', 'Every bundle sealed.', 'Received by: ……'], { noPost: true, torn: true, w: 0.62, h: 0.62, hy: 1.55, size: 40 }); },
+    info() { return { see: ['The other half of the torn manifest is pinned to the arrival sign.', 'It says the cargo was coming by caravan to Dholavira through the North Gate, with every bundle sealed. The name of whoever received it has been torn away.'],
+      html: `<div class="manifest"><div><b>…MANIFEST</b> (continued)<br>Route: by caravan to Dholavira, through the North Gate.<br>Every bundle sealed.<br>Received by: ……</div></div><p style="font-size:13px;margin:4px 0 0">Match it to the first page you found at Mohenjo-daro's arrival sign.</p>` }; } },
+  { key: 'd02', kind: 'evidence', title: "Water keeper's level marker", at: [-65, GL, 272.5], tags: ['reservoir'],
+    fact: 'Dholavira captured and stored its water instead of taking it from a big river.',
+    build(g) { const x = -65, z = 274.5;
+      cbx(g, x - 0.12, 0, z - 0.12, x + 0.12, GL + 1.3, z + 0.12, '#d9cba8');
+      for (let k = 1; k < 8; k++) cbx(g, x - 0.18, k - 0.02, z - 0.18, x + 0.18, k + 0.02, z + 0.18, '#3a2a1c');
+      cbx(g, x - 0.2, 6.15, z - 0.2, x + 0.2, 6.3, z + 0.2, '#ffffff');
+      if (isGuilty('reservoir')) cbx(g, x - 0.2, 1.2, z - 0.2, x + 0.2, 1.35, z + 0.2, '#c0392b');
+      cnote(g, -59, GL, 271.2, 0, ['NOTE:', '“The cargo was dumped', 'in the street sewer.”'], { w: 0.62, h: 0.42, hy: 1.2, size: 42 }); },
+    info() { return { see: ['A marker post stands in the reservoir. A white chalk line shows last season’s water level.',
+      isGuilty('reservoir') ? 'A fresh red mark shows the water is now far below last season’s chalk line, much lower than it should be.' : 'Water keepers’ notes show the level is where it should be for the season.',
+      'A note on a stake nearby says the cargo was “dumped in the street sewer.”'],
+      herring: 'Check the city! Dholavira stored its water in reservoirs. River-fed street sewers belong to Mohenjo-daro, so this note is false.' }; } },
+  { key: 'd03', kind: 'evidence', title: 'Measuring rope at the Eastern Reservoir', at: [SER[0] + 6, GL, SER[1] - 1.5], tags: ['peacock', 'drain', 'reservoir'],
+    fact: 'Huge engineered basins held seasonal water through the long dry months.',
+    build(g) { const x = SER[0] + 6.5, z = SER[1] + 0.4;
+      ccy(g, x, GL + 0.5, z - 1.6, 0.06, 1.0, WOOD);
+      const r = ccy(g, x, GL / 2 + 0.3, z + 2.2, 0.025, 7.6, '#c9b48a', 0, -0.62);
+      if (isGuilty('drain') || isGuilty('reservoir')) { cbx(g, SER[2], GL - 0.04, 200, SER[2] + 26, GL + 0.02, 201.6, '#3a3026'); const w = new THREE.Mesh(new THREE.PlaneGeometry(26, 1.2), M.water); w.rotation.x = -Math.PI / 2; w.position.set(SER[2] + 13, GL + 0.04, 200.8); g.add(w); }
+      if (isGuilty('peacock')) cbx(g, x + 1.2, GL, z - 2.3, x + 1.65, GL + 0.09, z - 2.18, '#1f5fae', { roughness: 0.3 }); },
+    info() { const s = ['Rock-cut steps lead down into the great reservoir. A measuring rope hangs from a post into the water.'];
+      s.push(isGuilty('drain') || isGuilty('reservoir') ? 'A fresh channel has been cut from the reservoir’s east side, carrying water away toward one compound.' : 'The reservoir walls are whole. No water is being taken away.');
+      if (isGuilty('peacock')) s.push('A blue-glazed tool lies beside the measuring post.');
+      return { see: s }; } },
+  { key: 'd04', kind: 'evidence', title: 'Sluice gate on the dam', at: [44.5, 0, zManhar(40)], tags: ['drain'],
+    fact: 'Dams and canals guided stream water into storage.',
+    build(g) { const x = 40, z = zManhar(40);
+      cbx(g, x - 2.6, 2.4, z - 1.7, x - 2.4, 4.2, z - 1.5, DARKWOOD); cbx(g, x - 2.6, 2.4, z + 1.5, x - 2.4, 4.2, z + 1.7, DARKWOOD); cbx(g, x - 2.6, 4.1, z - 1.7, x - 2.4, 4.3, z + 1.7, DARKWOOD);
+      cbx(g, x - 2.55, 1.2, z - 1.5, x - 2.45, 2.6, z + 1.5, '#6b4a2c');
+      if (isGuilty('drain')) for (let k = 0; k < 9; k++) csp(g, x - 3.4 - (k % 3) * 0.4, 0.3 + Math.floor(k / 3) * 0.35, z - 1.1 + (k % 3) * 0.9, 0.35, '#8f8676'); },
+    info() { return { see: ['A stone check-dam across the Manhar stream, with a wooden sluice gate that lets water into the canal.',
+      isGuilty('drain') ? 'The sluice has been blocked with stones, so the water bypasses the reservoir.' : 'The sluice is open, and water is flowing into the canal toward the city.'] }; } },
+  { key: 'd05', kind: 'evidence', title: "Mason's mark on the wall", at: [-120, 0, CITY.z0 - WT - 2], tags: ['fort'],
+    fact: 'Dholavira’s walls were heavy stone, unlike Mohenjo-daro’s brick.',
+    build(g) { const x = -120, z = CITY.z0 - WT - 0.04;
+      cplane(g, ctex((c, W, H) => { c.clearRect(0, 0, W, H); c.strokeStyle = '#3a2a1c'; c.lineWidth = 14; c.beginPath(); c.arc(128, 128, 70, 0, Math.PI * 2); c.moveTo(58, 128); c.lineTo(198, 128); c.moveTo(128, 58); c.lineTo(128, 198); c.stroke(); }, 256, 256), 0.8, 0.8, x, 2.3, z, Math.PI).material.transparent = true;
+      if (isGuilty('fort')) { cbx(g, x + 1, 0.9, z - 0.03, x + 2.4, 2.0, z + 0.01, '#2a2118'); for (let k = 0; k < 4; k++) cbx(g, x + 0.8 + k * 0.5, 0, z - 1.5 - (k % 2) * 0.6, x + 1.25 + k * 0.5, 0.35, z - 1.1 - (k % 2) * 0.6, STONEC); } },
+    info() { return { see: ['A thick section of the stone city wall, with a mason’s mark carved into one block.',
+      isGuilty('fort') ? 'Some stones have been pulled out, leaving a hiding spot in the wall. The loose stones lie on the ground.' : 'Every stone is in place.'] }; } },
+  { key: 'd06', kind: 'witness', title: 'The potter at the kiln', at: [-78, GL, -30.5], tags: ['green', 'workshop'],
+    fact: 'Ordinary working neighborhoods lay below the upper town.',
+    build(g) { const y = fy(-79.6, -27); const k = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), cmat('#8c4a30')); k.position.set(-79.6, y, -26.8); k.castShadow = true; g.add(k);
+      cperson(g, -78, fy(-78, -30.5), -30.5, '#7d5a3a');
+      if (isGuilty('green')) ctracks(g, [[-80, -20], [-80, -33], [-79, -42]], y); },
+    info() { const gl = isGuilty('green') || isGuilty('workshop'), s = ['A potter working at a kiln in the Middle Town talks about the carts that pass at night.'];
+      if (isGuilty('green')) s.push('Fresh cart tracks run past the kiln.');
+      return { quote: gl ? 'A cart came through after dark with no grain on it.' : 'The farmer’s cart unloaded barley at the usual hour. A cart on the road is usually just a delivery.', audio: gl ? 'd06_g' : 'd06_n', see: s }; } },
+  { key: 'd07', kind: 'evidence', title: "Bead and shell workers' bench", at: [203, GL, -20], tags: ['plum', 'beads', 'workshop'],
+    fact: 'Skilled craft workshops stood outside the upper walls.',
+    build(g) { const x = 203, z = -20, y = fy(x, z), empty = isGuilty('beads') || isGuilty('workshop');
+      cbx(g, x - 0.9, y, z - 0.4, x + 0.9, y + 0.7, z + 0.4, '#7a5a38');
+      cbx(g, x - 0.7, y + 0.7, z - 0.25, x - 0.1, y + 0.74, z + 0.2, '#5a3d24');
+      if (!empty) for (let k = 0; k < 18; k++) csp(g, x - 0.65 + (k % 6) * 0.1, y + 0.76, z - 0.2 + Math.floor(k / 6) * 0.15, 0.028, ['#c0392b', '#e67e22', '#f2efe6', '#1f6f8b'][k % 4]);
+      for (let k = 0; k < 5; k++) csp(g, x + 0.2 + k * 0.12, y + 0.75, z + 0.1, 0.05, '#f2efe6', 0.5);
+      cnote(g, x + 0.45, y + 0.7, z - 0.38, 0, ['**Tally board', 'Beads made: 18', 'Shells: 5'], { noPost: true, w: 0.55, h: 0.4, hy: 0.25, size: 46 });
+      if (isGuilty('plum')) cbx(g, x - 0.68, y + 0.743, z - 0.02, x - 0.12, y + 0.748, z + 0.0, '#7b3f8f'); },
+    info() { const s = ['A workers’ bench with a bead tray, a few shell pieces and a tally board.'];
+      s.push(isGuilty('beads') || isGuilty('workshop') ? 'The bead tray is empty, but the tally board says 18 beads were made.' : 'The tray holds all 18 beads listed on the tally board.');
+      if (isGuilty('plum')) s.push('A purple-dyed thread is caught on the bead tray.');
+      return { see: s }; } },
+  { key: 'd08', kind: 'evidence', title: 'Festival game board', at: [-20, GL, 118], tags: ['dice'],
+    fact: 'This large open ground lay between the upper and middle towns, and games were a popular pastime.',
+    build(g) { const x = -20, z = 118, y = fy(x, z);
+      cplane(g, ctex((c, W, H) => { c.fillStyle = '#c9b79c'; c.fillRect(0, 0, W, H); c.strokeStyle = '#3a2a1c'; c.lineWidth = 6; for (let i = 0; i <= 6; i++) { c.beginPath(); c.moveTo(i * W / 6, 0); c.lineTo(i * W / 6, H); c.stroke(); c.beginPath(); c.moveTo(0, i * H / 6); c.lineTo(W, i * H / 6); c.stroke(); } }, 256, 256), 0.8, 0.8, x, y + 0.03, z, 0).rotation.x = -Math.PI / 2;
+      cbx(g, x + 0.55, y, z - 0.05, x + 0.66, y + 0.11, z + 0.06, '#ece4d6'); cbx(g, x + 0.62, y, z + 0.15, x + 0.73, y + 0.11, z + 0.26, isGuilty('dice') ? '#b9ab8e' : '#ece4d6');
+      if (isGuilty('dice')) csp(g, x + 0.675, y + 0.112, z + 0.205, 0.02, '#4a4a4a', 0.4); },
+    info() { const s = ['A game board and dice left on the ground after a festival.'];
+      s.push(isGuilty('dice') ? 'One die is heavier on one side: a lump of metal has been set into it, so it always lands the same way.' : 'Both dice are ordinary and roll fairly.');
+      return { see: s, herring: 'Games were a normal pastime. A board and dice are evidence only if something about them is wrong.' }; } },
+  { key: 'd09', kind: 'witness', title: 'The North Gate keeper', at: [-27.5, GL, 126], tags: ['fort', 'weights', 'seal', 'plum'],
+    fact: 'Structured gateways controlled who and what came into the upper town.',
+    build(g) { const y = fy(-27.5, 126); cperson(g, -27.5, y, 126, '#3d5180', { hat: '#c28a2f' });
+      ccy(g, -26.4, y + 0.5, 126, 0.05, 1.0, WOOD);
+      cnote(g, -26.4, y + 1.0, 126, -Math.PI / 2, ['**Load log', 'Load 1 · sealed', 'Load 2 · sealed', (isGuilty('plum') || isGuilty('weights') || isGuilty('seal')) ? 'Load 3 · NO SEAL' : 'Load 3 · sealed'], { noPost: true, w: 0.55, h: 0.48, hy: 0.15, size: 40 }); },
+    info() { const pl = isGuilty('plum'), ld = pl || isGuilty('weights') || isGuilty('seal');
+      return { quote: pl ? 'One load came through with no seal mark, and the bead maker waved it on.' : ld ? 'One load came through with no seal mark.' : 'Every load was weighed and sealed. The bead maker’s boxes matched the ledger.', audio: pl ? 'd09_g' : ld ? 'd09_g2' : 'd09_n',
+        see: ['The keeper of the North Gate stands at the foot of the grand stair with a load log.', ld ? 'The log shows one load that came through with no seal mark.' : 'Every load in the log carries a seal mark.'] }; } },
+  { key: 'd10', kind: 'doubt', title: 'What do the signs say?', at: [-44, GL, 125], tags: [],
+    fact: 'The Indus script is still undeciphered.',
+    build(g) { this.at[1] = fy(-44, 125); cdoubt(g, -44, this.at[1], 125, Math.PI, 'Ten large signs.', ['What do they say?', 'Nobody can read them.']); },
+    info() { return { see: ['A Historian’s Doubt sign below the famous signboard.'], herring: 'Nobody can read the Indus script, so the signboard can’t name a suspect. Any claim that it points to Mrs. White, the seal scribe, is an unproven theory.' }; } },
+  { key: 'd11', kind: 'evidence', title: 'Castle storeroom', at: [-29.5, CT, 203.6], tags: ['mustard', 'fort'],
+    fact: 'The castle was an elevated, walled compound in the upper town.',
+    build(g) { const x = -29.5, z = 207, y = fy(x, 203);
+      cbx(g, x - 2, y, z - 1.5, x + 2, y + 3, z + 1.5, '#b29b75'); cbx(g, x - 2.1, y + 3, z - 1.6, x + 2.1, y + 3.2, z + 1.6, '#c3ad88');
+      const open = isGuilty('fort');
+      const door = cbx(g, x - 0.6, y, z - 1.56, x + 0.6, y + 2.1, z - 1.5, open ? '#3a2614' : '#6b4a2c');
+      if (open) { for (let k = 0; k < 4; k++) csp(g, x - 1.2 + k * 0.6, y + 0.3, z - 2.3 - (k % 2) * 0.4, 0.3, CLOTH_B, 0.8, 1.2); }
+      if (isGuilty('mustard')) { ccy(g, x + 0.9, y + 1.45, z - 1.56, 0.01, 0.5, '#d9a400'); cbx(g, x + 0.86, y + 1.12, z - 1.6, x + 0.94, y + 1.24, z - 1.56, '#8a7a5a'); } },
+    info() { const s = ['A stone storeroom inside the castle walls.'];
+      s.push(isGuilty('fort') ? 'The storeroom door stands open, and sealed bundles inside match the missing cargo.' : 'The storeroom is shut and holds only the castle’s own stores.');
+      if (isGuilty('mustard')) s.push('A storeroom key hangs by the door on a gold cord.');
+      return { see: s, herring: 'High walls and a castle show importance, not guilt. Look for physical evidence.' }; } },
+  { key: 'd12', kind: 'witness', title: 'Steward of the Bailey', at: [-175, 0, 157], tags: ['scarlet', 'peacock'],
+    fact: 'The Bailey was a second walled area beside the castle.',
+    build(g) { this.at[1] = fy(-175, 157); cperson(g, -175, this.at[1], 157, '#5e6e3a', { hat: '#e3d6bd' }); },
+    info() { const sc = isGuilty('scarlet'), pe = isGuilty('peacock');
+      return { quote: sc ? 'The merchant was missing that night. Her courtyard sat dark and empty.' : pe ? 'The water steward was missing that night. No one saw her at any drain.' : 'The merchant hosted traders all night, and the water steward was out clearing a drain. A big house shows wealth, not guilt.',
+        audio: sc ? 'd12_gs' : pe ? 'd12_gp' : 'd12_n', see: ['The steward of the Bailey talks about Ms. Scarlet, the merchant, and Mrs. Peacock, the water steward.'] }; } },
+  { key: 'd13', kind: 'doubt', title: 'Graves, memorials, or something else?', at: [-466, 0, 133], tags: [],
+    fact: 'Archaeologists still debate what these circular structures were.',
+    build(g) { this.at[1] = fy(-466, 133); cdoubt(g, -466, this.at[1], 133, Math.PI / 4, 'What were these circles?', ['Graves, memorials, or', 'something else? No human', 'remains were found.']); },
+    info() { return { see: ['A Historian’s Doubt sign beside the spoked memorial circles.'], herring: 'When archaeologists still debate what something was, it can’t be used as proof. Treat it as an unproven theory.' }; } },
+  { key: 'd14', kind: 'board', title: 'Final case board', at: [-90, GL, -300], tags: [],
+    fact: 'The Indus cities declined for reasons still debated, and archaeologists rediscovered them thousands of years later.',
+    build(g) { const x = -90, z = -300, y = fy(x, z);
+      ccy(g, x - 1, y + 1, z, 0.06, 2.0, WOOD); ccy(g, x + 1, y + 1, z, 0.06, 2.0, WOOD);
+      cplane(g, ctex((c, W, H) => { c.fillStyle = '#5a3d24'; c.fillRect(0, 0, W, H); c.fillStyle = '#d9c398'; c.fillRect(16, 16, W - 32, H - 32); c.fillStyle = '#7c1d23'; c.font = 'bold 44px Georgia, serif'; c.fillText('CASE BOARD', 40, 72);
+        for (const [px, py, r] of [[60, 110, -0.08], [270, 120, 0.06]]) { c.save(); c.translate(px, py); c.rotate(r); c.fillStyle = '#efe3c7'; c.fillRect(0, 0, 170, 150); c.fillStyle = '#2a1a0e'; c.font = '20px Georgia'; c.fillText('MANIFEST', 14, 30); for (let i = 0; i < 5; i++) c.fillRect(14, 48 + i * 18, 130 - (i % 2) * 30, 4); c.restore(); }
+        c.strokeStyle = '#a3262e'; c.lineWidth = 4; c.beginPath(); c.moveTo(150, 190); c.lineTo(330, 200); c.stroke(); }, 512, 340), 2.2, 1.45, x, y + 1.6, z + 0.07, 0); },
+    info() {
+      const opened = caseOpened(), cov = caseCoverage();
+      const stamps = Object.keys(STAMP_WORDS).filter(k => k !== 'd14' && opened.includes(k)).map(k => `<span style="display:inline-block;font-family:ui-monospace,Menlo,monospace;border:1px solid #7c1d23;color:#7c1d23;border-radius:3px;padding:1px 6px;margin:2px">${stampFor(CASE.code, k)}</span>`).join('');
+      const row = (list, label) => `<tr><td colspan="2" style="padding-top:6px"><b>${label}</b></td></tr>` + list.map(id => `<tr><td class="${cov.has(id) ? 'ok' : ''}">${cov.has(id) ? '✓' : '·'}</td><td>${CARD_NAMES[id]}</td></tr>`).join('');
+      return { html: `<p>Put the two torn manifest pages together, then check your evidence.</p>
+        <div class="manifest"><div><b>MANIFEST</b> (Mohenjo-daro)<br>Cargo for Dholavira:<br>grain · beads · weights<br>sealed bundles ×6<br>Checked at the river…</div><div><b>…MANIFEST</b> (Dholavira)<br>Route: caravan through the North Gate.<br>Every bundle sealed.<br>Received by: ……</div></div>
+        <h4>Your evidence stamps (${opened.filter(k => k !== 'd14').length} of 28)</h4><div>${stamps || '<i>None yet. Open the clue at each stop to collect its stamp.</i>'}</div>
+        <h4>Game cards your clues cover: ${cov.size} of 18</h4><table class="cov">${row(CASE_SUS, 'Who')}${row(CASE_LOC, 'Where')}${row(CASE_WHAT, 'What')}</table>
+        <p style="font-size:13px;margin-top:8px">Type each stamp into the game's <i>Redeem a stamp</i> box to earn tokens, then make your suggestions and accusation in the game.</p>` }; } },
+];
+
+caseUI();
+setCase(caseLS.get('indusCase') || '');
+requestAnimationFrame(caseUpdate);
+window.__dbg = { CASE, CLUES, openClue, closeClue, setCase, caseEnvelope, stampFor, caseOpened,  tourUpdate, narr, speakStop, audioEl, season: typeof season !== 'undefined' ? season : null,  player, startTour, startWalk, gotoStop, tour, floorAt, featured, camera, setFly, STOPS, toggleMap, step, keys };
+</script>
+</body>
+</html>
