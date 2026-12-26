@@ -44,7 +44,7 @@ if(!/\/$|\.html$/.test(location.pathname))location.replace(location.pathname+"/"
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
   padding-block:0 calc(88px + env(safe-area-inset-bottom, 0px));}
-button,input{font:inherit;color:inherit}
+button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
@@ -240,6 +240,16 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 .mine-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .mine-head b{display:block;font-family:var(--display);font-size:17px}
 .mine-head small{display:block;color:var(--muted);font-size:13px;max-width:46ch}
+.mine-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mine-acts button,.primary,.second{min-height:46px;border-radius:12px;font-weight:700;border:1px solid var(--accent);padding:0 14px}
+.mine-acts button:first-child,.primary{background:var(--accent);color:var(--accent-ink)}
+.mine-acts button:last-child,.second{background:none;color:var(--accent)}
+.primary,.second{display:flex;align-items:center;justify-content:center;width:100%;text-decoration:none;margin-top:14px}
+.rform label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
+.rform label small{font-weight:500;color:var(--muted)}
+.rform input,.rform textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--bg);font-size:16px;line-height:1.45}
+.rform textarea{resize:vertical}
+.rform .err{color:var(--tomato);font-weight:600;font-size:14px;margin:12px 0 0}
 .mine-sub{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
 #cards{max-width:1080px;margin:20px auto 0}
 .rc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:6px 10px}
@@ -338,6 +348,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 
       <div class="mine" id="mine" hidden>
         <div class="mine-head"><div><b>Recipes you want this week</b><small>Tap a saved recipe to add it and its groceries to this week.</small></div></div>
+        <div class="mine-acts"><button id="addRec">Add a recipe</button><button id="askRec">Ask for a recipe</button></div>
         <div id="mineChips" style="display:grid;gap:10px"></div>
       </div>
 
@@ -767,6 +778,9 @@ const tamaleBlend=(id,name,minutes,meat,meatSteps,fill,tip)=>({id,title:`Blended
    fill,"Whisk the cornmeal, flour, sugar, baking powder and ½ tsp salt. Stir in the egg, creamed corn, milk and melted butter.","Spread half the batter in the dish and bake 10 minutes until set.",
    "Mix the two cheeses. Layer on half the cheese, all the filling and the rest of the batter.","Bake 25–30 minutes until golden and set in the center. Top with the rest of the cheese for the last 5 minutes. Rest 10 minutes and serve with lime, sour cream and salsa."],tip});
 PINREC.push(
+ {id:"lumpia",title:"Lumpia Bowls",src:"Manila Spoon (Lumpia Unwrapped) · 4.76★ (25 ratings)",servings:6,minutes:30,
+  ingredients:[pI("Ground pork (or ground beef)","1 lb","ground_pork",1),pI("Garlic, minced","6 cloves","garlic",6),pI("Fresh ginger, grated","2 tbsp","ginger",2),pI("Onion, diced","1 small","onion",1),pI("Soy sauce","2 tbsp, or to taste","soy",2),pX("Oyster sauce or fish sauce","1 tbsp, or to taste",2.49,3),pX("Green beans, sliced","1 cup",2.49,0),pP("Water","2 tbsp"),pI("Carrots, shredded","1 cup","carrots",.33),pX("Green cabbage, shredded","1 cup",2.49,0),pX("Water chestnuts (8 oz can)","1 small can, drained and sliced",1.29,3),pP("Oil, salt and pepper","as needed"),pI("Rice","for serving","rice",2),pX("Cilantro","optional, for topping",.79,0)],
+  steps:["Start the rice.","Heat a little oil in a large pan over medium. Cook the garlic, ginger and onion 2–3 minutes until soft.","Add the pork and brown it, breaking it up. Stir in the soy sauce and the oyster or fish sauce.","Add the green beans and 2 tbsp water and cook 2 minutes.","Add the carrots, cabbage and water chestnuts. Cover and simmer on low about 10 minutes, stirring now and then.","Season to taste and serve over rice, with cilantro if you like."],tip:"To use ground sausage, start with half the soy sauce, since sausage is already salty."},
  {id:"campbells",title:"Campbell’s Tamale Pie (1992)",src:"Campbell’s Simply Delicious Recipes · not rated",servings:6,minutes:50,
   ingredients:[pI("Ground beef or turkey","1 lb","ground_beef",1),pP("Chili powder","2 tsp"),pX("Condensed tomato soup (10¾ oz can)","1 can",1.29,3),pI("Green bell pepper, chopped","1 cup","bell_pepper",1),pX("Whole kernel corn (15 oz can)","1 cup",.79,3),pI("Salsa or taco sauce","½ cup","salsa",4),pP("Water","¼ cup"),pX("Corn muffin mix (12 oz package)","1 package",1.79,3),pP("Egg and milk for the muffin mix","as the package says")],
   steps:["Heat the oven to 400°F.","Brown the meat with the chili powder in a 10-inch skillet over medium, breaking it up. Spoon off the fat.","Stir in the soup, green pepper, corn, salsa and water. Bring to a boil, then cover and cook on low 5 minutes.","Pour into a 2-quart casserole.","Mix the corn muffin batter as the package says and spoon it evenly over the top.","Bake about 25 minutes, until a toothpick in the center of the topping comes out clean."],tip:"Have the egg and milk your muffin mix calls for. They aren’t on the grocery list."},
@@ -943,7 +957,7 @@ function renderCards(){
       <div class="rc-facts"><span>${ftime(r)}</span><span>${r.custom?`Recipe makes ${r.serves}`:`${serv} servings`}</span>${r.pro?`<span>${r.pro}g protein</span>`:""}</div></div>
       <div class="rc-body"><section><h3>Ingredients</h3><ul class="rc-ing">${ingl.map(([n,a],j)=>`<li><input type="checkbox" id="rc${i}-${j}" aria-label="${n}"><span>${n}</span><span class="num">${a}</span></li>`).join("")}</ul>
       ${r.custom&&r.serves!==serv?`<p class="leftout">Your grocery list buys enough for ${serv} servings${serv<r.serves?", not the full recipe. To make it all, buy the amounts shown here":""}.</p>`:""}</section>
-      <section>${S.diets.includes("lc")&&r.ing.some(x=>x[0]==="rice")?`<p class="leftout" style="margin:0 0 12px">Low-carb: use cauliflower rice in place of the rice.</p>`:""}<h3>Steps</h3><ol class="rc-steps">${(r.s||[]).map(s=>`<li><span>${s}</span></li>`).join("")}</ol>${r.tip?`<p class="leftout">${r.tip}</p>`:""}</section></div></article>`}).join("");
+      <section>${S.diets.includes("lc")&&r.ing.some(x=>x[0]==="rice")?`<p class="leftout" style="margin:0 0 12px">Low-carb: use cauliflower rice in place of the rice.</p>`:""}<h3>Steps</h3>${(r.s||[]).length?"":`<p class="hint">No steps added yet.</p>`}<ol class="rc-steps">${(r.s||[]).map(s=>`<li><span>${s}</span></li>`).join("")}</ol>${r.tip?`<p class="leftout">${r.tip}</p>`:""}</section></div></article>`}).join("");
 }
 document.addEventListener("click",e=>{
   const c=e.target.closest("[data-card]"),j=e.target.closest("[data-jump]"),li=e.target.closest(".rc-ing li");
@@ -1023,12 +1037,13 @@ function openRecipe(id){
    ${r.custom?customIng(r,serv):`<h3>Ingredients for ${serv}</h3><ul class="ing">${ings.map(([k,q])=>{const g=ING[k],a=q*f;return `<li><span>${g.n}</span><span class="num">${g.u?frac(a)+" "+g.u:frac(a)}</span></li>`}).join("")}
    <li><span>Olive oil, salt & spices</span><span>pantry</span></li></ul>`}
    ${left.length?`<p class="leftout">Left off because it's on your skip list: ${left.map(x=>ING[x[0]].n.toLowerCase()).join(", ")}.</p>`:""}
-   ${S.diets.includes("lc")&&r.ing.some(x=>x[0]==="rice")?`<p class="leftout">Low-carb: use cauliflower rice in place of the rice.</p>`:""}<h3>Steps</h3><ol class="steps">${r.s.map(s=>`<li>${s}</li>`).join("")}</ol>
-   ${plan&&plan.includes(id)?`<button class="hide-btn cardbtn" data-card="${id}">Open recipe card</button>`:""}${r.tip?`<p class="leftout">${r.tip}</p>`:""}${plan&&plan.includes(id)?(r.custom?`<button class="hide-btn" data-unpin="${id}">Remove from this week</button>`:`<button class="hide-btn" data-hide="${id}">Don't suggest this meal again</button>`):""}`;
+   ${S.diets.includes("lc")&&r.ing.some(x=>x[0]==="rice")?`<p class="leftout">Low-carb: use cauliflower rice in place of the rice.</p>`:""}<h3>Steps</h3>${r.s.length?"":`<p class="hint">No steps added yet.</p>`}<ol class="steps">${r.s.map(s=>`<li>${s}</li>`).join("")}</ol>
+   ${plan&&plan.includes(id)?`<button class="hide-btn cardbtn" data-card="${id}">Open recipe card</button>`:""}${r.tip?`<p class="leftout">${r.tip}</p>`:""}${plan&&plan.includes(id)?(r.custom?`<button class="hide-btn" data-unpin="${id}">Remove from this week</button>${CUSTOM.some(c=>c.id===id)?`<button class="hide-btn cardbtn" data-editrec="${id}">Edit recipe</button><button class="hide-btn" data-delrec="${id}">Delete recipe</button>`:""}`:`<button class="hide-btn" data-hide="${id}">Don't suggest this meal again</button>`):""}`;
   $("sheet").setAttribute("aria-labelledby","rTitle");
   $("scrim").hidden=false;$("closeBtn").focus();
 }
 function closeSheet(){$("scrim").hidden=true}
+function formOpen(){return !!$("sheet").querySelector("form.rform")}
 
 function setTab(t){tab=t;$("plan").hidden=t!=="plan";$("groceries").hidden=t!=="groceries";$("cards").hidden=t!=="cards";
   $("tPlan").setAttribute("aria-selected",t==="plan");$("tGro").setAttribute("aria-selected",t==="groceries");$("tCards").setAttribute("aria-selected",t==="cards");window.scrollTo(0,0)}
@@ -1088,8 +1103,8 @@ $("gro").addEventListener("click",e=>{if(e.target.id!=="copyBtn")return;
   try{navigator.clipboard.writeText(text).then(done,()=>fallback(text))}catch(err){fallback(text)}});
 function fallback(text){const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
   try{document.execCommand("copy");toast("Copied. Paste it into Notes or a text.")}catch(e){toast("Select the list and copy it manually")}ta.remove()}
-$("scrim").onclick=e=>{if(e.target.id==="scrim"||e.target.id==="closeBtn")closeSheet()};
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+$("scrim").onclick=e=>{if(e.target.id==="closeBtn"||(e.target.id==="scrim"&&!formOpen()))closeSheet()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!formOpen())closeSheet()});
 $("tPlan").onclick=()=>setTab("plan");$("tGro").onclick=()=>setTab("groceries");$("tCards").onclick=()=>setTab("cards");
 
 /* ---------- recipes from photos ---------- */
@@ -1131,6 +1146,154 @@ function ingest(j){
     kcal:Math.round(Number(j.kcal))||0,pro:Math.round(Number(j.protein))||0,serves:sv,ing,extra,orig,
     s:(Array.isArray(j.steps)?j.steps:[]).slice(0,15).map(s=>clean(s).slice(0,400)).filter(Boolean),guessed:!!j.guessed};
 }
+/* ---------- add or ask for a recipe ---------- */
+const U_WT={lb:16,lbs:16,pound:16,pounds:16,oz:1,ounce:1,ounces:1,g:.0353,gram:.0353,grams:.0353,kg:35.3},
+ U_VOL={cup:16,cups:16,tbsp:1,tbsps:1,tablespoon:1,tablespoons:1,tsp:1/3,tsps:1/3,teaspoon:1/3,teaspoons:1/3,ml:.0676,l:67.6,pint:32,pints:32,quart:64,quarts:64},
+ U_ONE=/^(cloves?|heads?|cans?|jars?|packages?|packs?|pkgs?|bags?|bunch(es)?|bottles?|boxe?s?|cartons?|containers?|tubs?|blocks?|stalks?|sticks?|slices?|pieces?|inch(es)?|in|links?|handfuls?|pinch(es)?|dash(es)?|sprigs?|heads?|dozen)$/;
+// ounces in a cup, and ounces in one piece, for groceries priced by weight
+const CUP_OZ={cheddar:4,mozzarella:4,pepper_jack:4,parmesan:3,feta:5,ricotta:8,yogurt:8,sour_cream:8,salsa:8,marinara:8,enchilada:8,bbq:9,pesto:8,spinach:1,mushrooms:3,cherry_tom:5,peas:5,coleslaw:3,sun_dried:4,pasta:3.5,orzo:6,carrots:4,egg_noodles:2,potato:5,ground_beef:8},
+ EACH_OZ={carrots:2.7,potato:8,chicken_breast:8,chicken_thigh:5,salmon:6,pork_chops:6,sausage:4,smoked_sausage:14,cherry_tom:.6,mushrooms:.7,sirloin:8};
+const FIND=[[/\btortillas?\b/,t=>/corn/.test(t)?null:"tortillas"],[/peanut butter/,"pb"],[/sweet potato|\byams?\b/,"sweet_potato"],[/ground (beef|chuck|round)|hamburger meat/,"ground_beef"],[/ground turkey/,"ground_turkey"],[/ground pork/,"ground_pork"],
+ [/smoked sausage|kielbasa|andouille/,"smoked_sausage"],[/italian sausage/,"sausage"],[/rotisserie/,"rotisserie"],[/coconut milk/,"coconut_milk"],[/broth|stock/,"broth"],[/bbq|barbecue/,"bbq"],[/enchilada sauce/,"enchilada"],
+ [/marinara|pasta sauce|spaghetti sauce/,"marinara"],[/curry paste/,"curry_paste"],[/chicken thighs?/,"chicken_thigh"],[/\bchicken( breasts?)?\b/,t=>/season|soup|wing|drumstick|ground|sausage|leg/.test(t)?null:"chicken_breast"],[/sirloin/,"sirloin"],[/\bsalmon\b/,"salmon"],[/\b(shrimp|prawns?)\b/,t=>/paste/.test(t)?null:"shrimp"],
+ [/pork (shoulder|butt)/,"pork_shoulder"],[/pork chops?/,"pork_chops"],[/\btofu\b/,"tofu"],[/egg noodles/,"egg_noodles"],[/rice noodles/,"rice_noodles"],[/cauliflower rice/,"cauli_rice"],[/soy sauce|\btamari\b/,"soy"],[/sour cream/,"sour_cream"],[/heavy cream|whipping cream/,"cream"],[/greek yogurt|plain yogurt|^yogurt/,"yogurt"],
+ [/pepper ?jack/,"pepper_jack"],[/cheddar/,"cheddar"],[/mozzarella/,t=>/fresh|pearl|ball/.test(t)?null:"mozzarella"],[/parmesan/,"parmesan"],[/\bfeta\b/,"feta"],[/ricotta/,"ricotta"],[/black beans?/,"black_beans"],[/chickpeas?|garbanzos?/,"chickpeas"],[/cannellini/,"cannellini"],[/lentils?/,"lentils"],
+ [/crushed tomato/,"crushed_tom"],[/sun.?dried tomato/,"sun_dried"],[/(cherry|grape) tomato/,"cherry_tom"],[/garam masala/,"garam"],[/gochujang/,"gochujang"],[/panko/,"panko"],[/\bpesto\b/,"pesto"],[/\bsalsa\b/,"salsa"],[/\borzo\b/,"orzo"],[/couscous/,"couscous"],[/gnocchi/,"gnocchi"],[/quinoa/,"quinoa"],[/\bnaan\b/,"naan"],[/hamburger buns?|burger buns?/,"buns"],[/coleslaw/,"coleslaw"]],
+ PANTRY_RE=/\b(salt|black pepper|white pepper|ground pepper|oil|cooking spray|vinegar|sugar|flour|baking (soda|powder)|cornstarch|cumin|paprika|cayenne|cinnamon|turmeric|oregano|thyme|coriander|nutmeg|bay lea(f|ves)|powder|seasoning|spices?|flakes|ketchup|mustard|mayo|mayonnaise|water(?! chestnut)|sriracha|worcestershire|sesame seeds?|vanilla)\b|^pepper$|^ground ginger$|dried (basil|parsley|dill|rosemary|sage|herbs?)/,
+ FIND2=[[/bell peppers?|\b(red|green|yellow) peppers?$/,"bell_pepper"],[/\bgarlic\b/,"garlic"],[/\bginger\b/,"ginger"],[/\bonions?\b/,t=>/green|spring|red|pearl|crispy|fried/.test(t)?null:"onion"],[/\bcarrots?\b/,"carrots"],[/broccoli/,"broccoli"],[/spinach/,"spinach"],[/zucchini/,"zucchini"],[/\bpotato(es)?\b/,"potato"],[/\blimes?\b/,"lime"],[/\blemons?\b/,"lemon"],[/avocados?/,"avocado"],
+ [/red cabbage/,"cabbage"],[/cucumbers?/,"cucumber"],[/mushrooms?/,"mushrooms"],[/^(large |medium )?eggs?( yolks?| whites?)?$/,"eggs"],[/\bbutter\b/,"butter"],[/\bhoney\b/,"honey"],[/\bpeas\b/,t=>/snap|snow|black/.test(t)?null:"peas"],[/\brice\b/,t=>/paper|wrapper|wine/.test(t)?null:"rice"],[/\b(pasta|spaghetti|penne|rigatoni|linguine|fettuccine|macaroni|ziti|rotini)\b/,"pasta"],[/\bapples?\b/,"apple"]],
+ // everything else: [words, aisle, rough price]
+ GUESS=[[/water chestnut|\bcan(ned)?\b|sauce|paste|noodle|wrapper|vermicelli|soup|broth|\bmix\b|\bnuts?\b|cashew|peanut|almond|tahini|olives?|capers|pickle/,3,2.49],[/frozen/,5,2.49],[/steak|beef|pork|sausage|chicken|turkey|lamb|bacon|\bham\b|\bfish\b|\bcod\b|tilapia|tuna|crab|\bmeat/,1,5.99],[/cheese|\bmilk\b|cream|half-and-half|yogurt|tzatziki/,2,2.99],[/bread|\bpita|\bbuns?\b|rolls|tortilla|bagel/,4,2.99],
+ [/cilantro|parsley|basil|\bmint\b|scallion|onion|celery|lettuce|cabbage|kale|sprouts|tomato|pepper|jalape|green beans|squash|radish|\bcorn\b|snap peas|snow peas|cauliflower|asparagus|eggplant|mango|pineapple|orange|herbs?/,0,1.69]];
+const FR={"¼":.25,"½":.5,"¾":.75,"⅓":1/3,"⅔":2/3,"⅛":.125,"⅜":.375,"⅝":.625,"⅞":.875};
+function readAmount(t){ // leading "1 1/2", "1½", "2-3" (a range buys the larger)
+  const one="(?:\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d*\\.\\d+|\\d+\\s?[¼½¾⅓⅔⅛⅜⅝⅞]|\\d+|[¼½¾⅓⅔⅛⅜⅝⅞])",m=t.match(new RegExp("^(?:about |~)?("+one+")(?:\\s*(?:-|–|to|or)\\s*("+one+"))?","i"));
+  if(!m)return null;
+  const num=x=>{let v=0;x=x.replace(/[¼½¾⅓⅔⅛⅜⅝⅞]/,c=>{v+=FR[c];return ""}).trim();x.split(/\s+/).forEach(q=>{if(!q)return;const [a,b]=q.split("/");v+=b?a/b:+a});return v};
+  return {q:num(m[2]||m[1]),len:m[0].length}}
+function pick(list,t){for(const [re,k] of list)if(re.test(t)){const v=typeof k==="function"?k(t):k;return v||""}return undefined}
+function toKeyQty(key,q,unit){ // recipe amount in the unit this grocery is priced in; null means buy one package
+  const g=ING[key];if(q==null)return null;const u=(unit||"").toLowerCase().replace(/\.$/,""),wt=U_WT[u],vol=U_VOL[u],gu=g.u;
+  if(gu==="lb"||gu==="oz"){const div=gu==="lb"?16:1;let oz=null;
+    if(wt)oz=q*wt;else if(vol&&CUP_OZ[key])oz=q*vol/16*CUP_OZ[key];else if((!u||/^(pieces?|links?)$/.test(u))&&EACH_OZ[key])oz=q*EACH_OZ[key];
+    else if(/^(cans?|jars?|packages?|packs?|pkgs?|bags?|bottles?|box(es)?|containers?|tubs?|blocks?|cartons?)$/.test(u))return q*g.p;
+    return oz==null?null:oz/div}
+  if(gu==="cup"||gu==="tbsp"||gu==="tsp"){const per={cup:16,tbsp:1,tsp:1/3}[gu];
+    if(vol)return q*vol/per;if(key==="butter"){if(/^sticks?$/.test(u))return q*8;if(wt)return q*wt*2}
+    if(key==="rice"&&wt)return q*wt/7;if(key==="broth"&&wt)return q*wt/8;
+    return /^(cans?|cartons?|packages?|bags?|bottles?|jars?|box(es)?)$/.test(u)?q*g.p:null}
+  if(gu==="clove"){if(/^heads?$/.test(u))return q*10;if(vol)return q*vol*3;return !u||/^cloves?$/.test(u)?q:null}
+  if(gu==="in")return vol?q*vol:/^in/.test(u)?q:null;
+  if(gu==="can")return wt?q*wt/15:vol?q*vol/28:q;
+  if(u==="dozen")return q*12;
+  if(vol)return key==="lemon"||key==="lime"?Math.max(1,q*vol/(key==="lemon"?3:2)):key==="eggs"?null:Math.max(.5,q*vol/16);
+  if(wt)return null;
+  return q}
+function readIngredient(line){
+  let t=line.replace(/^[\s•*▢☐✓–-]+/,"").replace(/\*\*/g,"").replace(/⁄/g,"/").trim();if(!t)return null;
+  let amount="",name=t,q=null,unit="";
+  const bar=t.split("|");
+  const src=bar.length>1?bar[0].trim():t,a=readAmount(src);
+  if(a){let rest=src.slice(a.len),pre="";const par=rest.match(/^\s*\([^)]*\)/);if(par){pre=par[0];rest=rest.slice(pre.length)}
+    const w=rest.match(/^\s*([a-zA-Z]+)\.?(?=\s|$|,)/),lw=w?w[1].toLowerCase():"";q=a.q;
+    let used=a.len+pre.length;if(w&&(U_WT[lw]||U_VOL[lw]||U_ONE.test(lw))){unit=lw;used+=w[0].length}
+    amount=src.slice(0,used).trim();if(bar.length<2)name=src.slice(used).replace(/^\s*(of\s+)?/,"").trim()}
+  if(bar.length>1){amount=bar[0].trim();name=bar.slice(1).join(" ").trim()}
+  if(!name){name=amount;amount=""}
+  name=name.charAt(0).toUpperCase()+name.slice(1);
+  const low=name.toLowerCase().replace(/\([^)]*\)/g,"").split(/,| for | such as /)[0].trim()||name.toLowerCase();
+  let key=pick(FIND,low);
+  if(key===undefined&&PANTRY_RE.test(low))return {name,amount,pantry:true};
+  if(key===undefined)key=pick(FIND2,low);
+  if(key){const n=toKeyQty(key,q,unit);return {name,amount,key,qty:n>0?n:Math.min(ING[key].p,ING[key].u===""?1:ING[key].p)}}
+  const g=GUESS.find(x=>x[0].test(low))||[0,3,2.99];
+  return {name,amount,key:null,qty:1,aisle:g[1],price:g[2]};
+}
+function splitIngredients(text){const l=text.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  return (l.length===1?l[0].split(/[,;]\s*(?![^(]*\))/):l).map(readIngredient).filter(Boolean)}
+const splitSteps=text=>text.split(/\n/).map(x=>x.replace(/^\s*(?:(?:step\s*)?\d+\s*[.):]\s*|[•*–-]\s+)/i,"").replace(/\*\*/g,"").trim()).filter(Boolean);
+// reads Claude's answer, or most recipes copied from a site
+function readRecipe(text){
+  const o={title:"",servings:"",minutes:"",src:"",ing:[],steps:[]};let part="";
+  text.replace(/\r/g,"").split("\n").forEach(raw=>{
+    const l=raw.replace(/^[#>\s]+/,"").replace(/\*\*/g,"").replace(/^```.*/,"").trim();if(!l)return;let m;
+    if(m=l.match(/^(title|recipe|name)\s*:\s*(.+)/i)){o.title=m[2];part="";return}
+    if(m=l.match(/^(serves|servings|yield|makes)\s*:?\s*(\d+)/i)){o.servings=m[2];return}
+    if(m=l.match(/^(minutes|total time|total|time)\s*:?\s*(.+)/i)){const h=m[2].match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\b/i),n=m[2].match(/(\d+)\s*(?:minutes?|mins?|m)?\s*$/i);
+      if(h||n){o.minutes=Math.round((h?h[1]*60:0)+(n&&!(h&&/h/i.test(m[2].slice(-5)))?+n[1]:0));return}}
+    if(m=l.match(/^source\s*:\s*(.+)/i)){o.src=m[1];return}
+    if(/^ingredients\b[^.]{0,20}:?$/i.test(l)){part="i";return}
+    if(/^(steps|instructions|directions|method|preparation)\b[^.]{0,20}:?$/i.test(l)){part="s";return}
+    if(/^(notes?|nutrition|tips?)\b\s*:?/i.test(l)&&part==="s"){part="x";return}
+    if(part==="i"){if(!/:$/.test(l))o.ing.push(l.replace(/^[•*▢☐–-]+\s*/,""))}else if(part==="s")o.steps.push(l);else if(!part&&!o.title&&l.length<80)o.title=l});
+  o.steps=splitSteps(o.steps.join("\n"));return o}
+
+const attr=x=>String(x??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+function showForm(html,focus){$("sheet").innerHTML=html;$("sheet").setAttribute("aria-labelledby","rTitle");$("scrim").hidden=false;$("sheet").scrollTop=0;if(focus)$(focus).focus()}
+const formTop=t=>`<div class="sheet-top"><h2 id="rTitle">${t}</h2><button type="button" class="close" id="closeBtn" aria-label="Close">×</button></div>`;
+let editing=null,formSrc="";
+function openAdd(d={},id=null){editing=id;formSrc=d.src||"";
+  showForm(`<form class="rform" id="recForm">${formTop(id?"Edit recipe":d.ing?"Check and save":"Add a recipe")}
+   <label for="fName">Name</label><input id="fName" maxlength="80" autocomplete="off" placeholder="Lumpia bowls" value="${attr(d.title)}">
+   <div class="row2"><div><label for="fServes">Serves</label><input id="fServes" type="number" inputmode="numeric" min="1" max="20" value="${attr(d.servings||4)}"></div>
+   <div><label for="fMin">Minutes</label><input id="fMin" type="number" inputmode="numeric" min="5" max="1440" value="${attr(d.minutes||30)}"></div></div>
+   <label for="fIng">Ingredients <small>one per line, or separated by commas</small></label>
+   <textarea id="fIng" rows="7" placeholder="1 lb ground sausage&#10;1 onion&#10;2 carrots&#10;1½ cups rice">${attr((d.ing||[]).join("\n"))}</textarea>
+   <p class="hint">Add amounts if you know them. Without one, the grocery list buys one package.</p>
+   <label for="fSteps">Steps <small>optional, one per line</small></label><textarea id="fSteps" rows="6">${attr((d.steps||[]).join("\n"))}</textarea>
+   <p class="err" id="fErr" role="alert" hidden></p>
+   <button class="primary" type="submit">${id?"Save changes":"Save and add to this week"}</button></form>`,id||d.ing?null:"fName")}
+function requestText(dish,have){
+  const skip=[...S.avoid.map(x=>AVM[x].n.toLowerCase()),...S.custom.map(x=>ING[x].n.toLowerCase())];
+  return `Search the web for the highest-rated recipe for ${dish||"the dish in the photo I attached"}.${have?` I want it to include: ${have}.`:""}${skip.length?` We don't eat: ${skip.join(", ")}.`:""}
+Keep the ingredient amounts from the original recipe and write the steps in your own words. If you change an ingredient, say so in the steps.
+Reply with only the recipe, as plain text in exactly this format:
+
+Title: name of the dish
+Serves: number
+Minutes: total minutes as a number
+Source: site name, star rating and number of ratings
+Ingredients:
+1 lb | ground pork
+2 tbsp | soy sauce
+Steps:
+1. First step
+2. Second step`}
+function openAsk(){showForm(`<form class="rform" id="askForm">${formTop("Ask for a recipe")}
+   <p class="hint">Claude looks up a top-rated recipe on your own Claude account, and you bring the answer back here.</p>
+   <label for="aDish">What would you like?</label><input id="aDish" autocomplete="off" placeholder="Lumpia bowls">
+   <label for="aHave">Ingredients to include <small>optional</small></label><textarea id="aHave" rows="2" placeholder="ground sausage, onion, carrots, rice, cilantro"></textarea>
+   <p class="hint">Have a photo of a meal? Leave the name blank and attach the photo in Claude.</p>
+   <a class="primary" id="aGo" target="_blank" rel="noopener" href="https://claude.ai/new">1. Copy request and open Claude</a>
+   <p class="hint" id="aNote">If the request isn’t already filled in, paste it into Claude and send it. Then copy the whole answer and come back.</p>
+   <label for="aPaste">2. Paste the answer here</label><textarea id="aPaste" rows="6" placeholder="A recipe copied from a website usually works too"></textarea>
+   <p class="err" id="fErr" role="alert" hidden></p>
+   <button class="second" type="submit">3. Read the recipe</button></form>`);
+  const upd=()=>{$("aGo").href="https://claude.ai/new?q="+encodeURIComponent(requestText($("aDish").value.trim(),$("aHave").value.trim()))};
+  $("aDish").oninput=$("aHave").oninput=upd;upd()}
+function formErr(m){$("fErr").textContent=m;$("fErr").hidden=false;$("fErr").scrollIntoView({block:"center"})}
+$("addRec").onclick=()=>openAdd();$("askRec").onclick=openAsk;
+$("sheet").addEventListener("click",e=>{
+  if(e.target.id==="aGo"){const t=requestText($("aDish").value.trim(),$("aHave").value.trim());
+    try{navigator.clipboard.writeText(t).catch(()=>{})}catch(x){}return}
+  const ed=e.target.closest("[data-editrec]"),del=e.target.closest("[data-delrec]");
+  if(ed){const r=RM[ed.dataset.editrec];openAdd({title:r.n,servings:r.serves,minutes:r.t,src:r.src,ing:r.orig.map(o=>o.a?`${o.a} | ${o.n}`:o.n),steps:r.s},r.id)}
+  else if(del){if(!del.dataset.sure){del.dataset.sure=1;del.textContent="Tap again to delete for good";return}
+    const id=del.dataset.delrec,n=RM[id].n;CUSTOM=CUSTOM.filter(c=>c.id!==id);store.set("custom",CUSTOM);PINNED=PINNED.filter(x=>x!==id);if(plan)plan=plan.filter(x=>x!==id);
+    delete RM[id];closeSheet();placeWeek();toast(`Deleted ${n}`)}
+});
+$("sheet").addEventListener("submit",e=>{e.preventDefault();
+  if(e.target.id==="askForm"){const t=$("aPaste").value.trim();if(!t)return formErr("Paste the recipe first.");
+    const o=readRecipe(t);if(!o.ing.length)return formErr("I couldn’t find an ingredient list in that. Copy the whole answer, including the word “Ingredients”.");
+    if(!o.title)o.title=$("aDish").value.trim();openAdd(o);return}
+  const title=$("fName").value.trim(),ingredients=splitIngredients($("fIng").value);
+  if(!title)return formErr("Give the recipe a name.");if(!ingredients.length)return formErr("Add at least one ingredient.");
+  const r=ingest({title,servings:$("fServes").value,minutes:$("fMin").value,ingredients,steps:splitSteps($("fSteps").value)});r.src=clean(formSrc).slice(0,120);
+  if(editing){r.id=editing;CUSTOM=CUSTOM.map(c=>c.id===editing?r:c)}else CUSTOM.push(r);
+  hydrate(r);store.set("custom",CUSTOM);closeSheet();
+  const full=!editing&&PINNED.length>=7;if(!editing&&!full)PINNED.push(r.id);placeWeek();
+  toast(editing?`Saved ${r.n}`:full?`Saved ${r.n}. This week already has 7 recipes.`:`Added ${r.n} to this week`);editing=null});
+
 /* ---------- boot ---------- */
 const fmt=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
 function openSetup(){$("setupBody").hidden=false;$("sumBtn").setAttribute("aria-expanded",true)}
