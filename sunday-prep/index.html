@@ -1094,7 +1094,7 @@ function customIng(r,serv){return `<h3>Ingredients (recipe makes ${r.serves})</h
   ${r.serves!==serv?`<p class="leftout">Your grocery list buys enough for ${serv} servings${serv<r.serves?", not the full recipe. To make it all, buy the amounts shown here":""}.</p>`:""}
   ${r.guessed?`<p class="leftout">The photo didn’t show an ingredient list, so this is a typical recipe for the dish.</p>`:""}`}
 function renderMine(){
-  const saved=[...PINS,...CUSTOM].filter(r=>!PINNED.includes(r.id));
+  const saved=[...PINS,...CUSTOM].filter(r=>!PINNED.includes(r.id)).sort((a,b)=>a.n.localeCompare(b.n));
   $("mineChips").innerHTML=(PINNED.length?`<div><span class="mine-sub">This week</span><div class="chipset">${PINNED.map(id=>`<button class="chip" aria-pressed="true" data-unpin="${id}" aria-label="Remove ${RM[id].n} from this week">${RM[id].n} ✕</button>`).join("")}</div></div>`:"")
    +(saved.length?`<div><span class="mine-sub">Your saved recipes · tap to add to this week</span><div class="chipset">${saved.map(r=>`<button class="chip" data-pin="${r.id}" aria-label="Add ${r.n} to this week">+ ${r.n}</button>`).join("")}</div></div>`:"");
 }
