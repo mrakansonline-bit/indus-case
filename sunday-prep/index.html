@@ -264,7 +264,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 .rc-ing input:checked{background:var(--accent);border-color:var(--accent)}
 .rc-ing input:checked::after{content:"";width:5px;height:9px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .rc-ing li.done span{color:var(--muted);text-decoration:line-through}
-.rc-ing .num{color:var(--muted);white-space:nowrap;text-align:right}
+.rc-ing .num{color:var(--muted);max-width:150px;text-align:right}
 .rc-steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
 .rc-steps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
 .rc-steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
@@ -449,6 +449,8 @@ const ING={
  couscous:{n:"Couscous",u:"cup",p:1.5,c:2.99,a:3,k:"10 oz box"},
  gnocchi:{n:"Shelf-stable gnocchi",u:"oz",p:16,c:2.99,a:3,k:"1 lb pack"},
  buns:{n:"Hamburger buns",u:"",p:8,c:2.49,a:4,k:"8-pack"},
+ sirloin:{n:"Sirloin steak",u:"lb",p:1,c:10.99,a:1,k:"1 lb pack"},
+ pepper_jack:{n:"Shredded pepper jack",u:"oz",p:8,c:2.99,a:2,k:"8 oz bag"},
  cauli_rice:{n:"Frozen cauliflower rice",u:"cup",p:4,c:2.49,a:5,k:"12 oz bag"},
 };
 // recipes serve 4. t minutes, kcal & pro per serving, m main ingredient for variety, col plate colours
@@ -638,7 +640,7 @@ R.forEach(r=>r.ing.forEach(x=>{if(OPT[r.id]&&OPT[r.id].includes(x[0]))x[2]=1}));
 const AVOID=[
  {id:"seafood",g:"p",n:"Seafood & fish",ing:["salmon","shrimp"]},
  {id:"chicken",g:"p",n:"Chicken",ing:["chicken_thigh","chicken_breast","rotisserie"]},
- {id:"beef",g:"p",n:"Beef",ing:["ground_beef"]},
+ {id:"beef",g:"p",n:"Beef",ing:["ground_beef","sirloin"]},
  {id:"turkey",g:"p",n:"Turkey",ing:["ground_turkey"]},
  {id:"eggs",g:"p",n:"Eggs",ing:["eggs"]},
  {id:"tofu",g:"p",n:"Tofu",ing:["tofu"]},
@@ -649,7 +651,7 @@ const AVOID=[
  {id:"mushroom",g:"f",n:"Mushrooms",ing:["mushrooms"]},
  {id:"coconut",g:"f",n:"Coconut",ing:["coconut_milk"]},
  {id:"peanut",g:"f",n:"Peanuts",ing:["pb"]},
- {id:"cheese",g:"f",n:"Cheese",ing:["cheddar","feta","parmesan","mozzarella","ricotta"]},
+ {id:"cheese",g:"f",n:"Cheese",ing:["cheddar","feta","parmesan","mozzarella","ricotta","pepper_jack"]},
  {id:"spicy",g:"f",n:"Spicy food",ing:[]},
 ];
 const AVM=Object.fromEntries(AVOID.map(a=>[a.id,a]));
@@ -685,6 +687,7 @@ const COSTCO={
  rotisserie:[1,4.99,"whole chicken"], pork_shoulder:[9,17.91,"~9 lb twin pack"], pork_chops:[5.5,16.45,"~5.5 lb pack"], sausage:[5,15.99,"5 lb pack"],
  mozzarella:[40,9.99,"2.5 lb bag"], cream:[8,9.49,"half gallon"], sour_cream:[48,5.99,"3 lb tub"], honey:[64,12.99,"3 lb jar"],
  buns:[12,4.99,"12-pack"], marinara:[96,10.99,"3 × 32 oz jars"], apple:[12,9.99,"5 lb bag"], ricotta:[48,7.99,"3 lb tub"],
+ sirloin:[4,39.96,"~4 lb pack"],
  sun_dried:[29,9.49,"29 oz jar"], coleslaw:[48,4.99,"3 lb bag"], smoked_sausage:[42,12.99,"3 × 14 oz links"], cauli_rice:[20,9.99,"5 lb bag"],
 };
 const PERISH=new Set([0,4]); // produce & bakery: always buy the size you need
@@ -711,7 +714,7 @@ let CUSTOM=store.get("custom",[]);
 function hydrate(r){(r.extra||[]).forEach(x=>{ING[x.k]={n:x.n,u:"",p:1,c:x.price,a:x.aisle}});
   Object.assign(r,{m:"custom",tags:[],st:[],col:["#C9A06B","#7BA05B","#E8C27A"],custom:true});RM[r.id]=r}
 CUSTOM.forEach(hydrate);
-// the 8 top-rated recipes from the Pinterest board, saved in the app
+// saved recipes, found from photos and pins
 const pI=(name,amount,key,qty)=>({name,amount,key,qty}),pX=(name,amount,price,aisle)=>({name,amount,key:null,qty:1,price,aisle}),pP=(name,amount)=>({name,amount,pantry:true});
 const PINREC=[
  {id:"huli",title:"Huli Huli Chicken",src:"RecipeTin Eats · 5.0★ (63 ratings)",servings:5,minutes:30,
@@ -737,7 +740,25 @@ const PINREC=[
   steps:["In a large pot over medium-high, cook the beef, sausage, onion and garlic until no pink remains. Drain the fat.","Add the broth, both cans of tomatoes, peppers, Worcestershire, Italian seasoning and pepper.","Bring to a boil, then simmer uncovered on medium-low 25–30 minutes until the peppers are tender.","Stir in the cooked rice and parsley and simmer 5 minutes. Season to taste."],tip:"For leftovers, keep the rice separate and add it to each bowl."},
  {id:"burger",title:"Burger Bowls with Special Sauce",src:"Erin Lives Whole · 5.0★ (58 ratings)",servings:3,minutes:50,
   ingredients:[pP("Olive oil","2 tbsp"),pI("Small yellow onion, diced","1","onion",1),pI("Ground beef","1 lb","ground_beef",1),pX("Romaine lettuce","10 oz",2.49,0),pX("Roma tomatoes","3",1.2,0),pX("Dill pickles","1 cup diced + 1 tbsp juice",1.89,3),pI("Shredded cheddar","1 cup","cheddar",4),pI("Sweet potatoes","2","sweet_potato",2),pP("Oil for the fries","2 tbsp"),pP("Mayonnaise","⅓ cup"),pP("Ketchup","2 tbsp"),pP("Mustard","1 tbsp"),pP("Worcestershire, smoked paprika, onion and garlic powder","1 tsp + ¼ tsp each")],
-  steps:["Heat the oven to 425°F and line a sheet pan with parchment.","Cut the sweet potatoes into thin fries, toss with oil, spread out and bake about 40 minutes, turning a few times.","Soften the onion in olive oil over medium-high for 2–3 minutes, add the beef and cook until no pink remains. Season with salt and pepper.","Whisk the sauce ingredients with the pickle juice.","Fill bowls with romaine and top with the beef, tomatoes, pickles, cheddar and fries. Drizzle with sauce."],tip:"Lighter version: 93% lean beef and Greek yogurt in place of mayo."}
+  steps:["Heat the oven to 425°F and line a sheet pan with parchment.","Cut the sweet potatoes into thin fries, toss with oil, spread out and bake about 40 minutes, turning a few times.","Soften the onion in olive oil over medium-high for 2–3 minutes, add the beef and cook until no pink remains. Season with salt and pepper.","Whisk the sauce ingredients with the pickle juice.","Fill bowls with romaine and top with the beef, tomatoes, pickles, cheddar and fries. Drizzle with sauce."],tip:"Lighter version: 93% lean beef and Greek yogurt in place of mayo."},
+ {id:"lemonbowl",title:"Mediterranean Lemon Chicken Bowls",src:"Dished by Kate · 5.0★ (7 ratings)",servings:4,minutes:35,kcal:488,protein:39,
+  ingredients:[pI("Boneless skinless chicken thighs, diced","1 lb","chicken_thigh",1),pI("Garlic, crushed","4 cloves","garlic",4),pI("Lemon juice","2 tbsp","lemon",1),pP("White wine vinegar","1 tbsp"),pP("Olive oil","1 tbsp"),pP("Dried oregano","2 tbsp"),pI("Greek yogurt","2 tbsp","yogurt",1),pP("Smoked paprika","1 tsp"),pP("Ground cumin","1 tsp chicken + 1 tsp rice"),pP("Salt and pepper","1 tsp chicken, ½ tsp rice, ½ tsp salad"),pI("Long-grain rice, such as basmati","1½ cups","rice",1.5),pI("Butter","2 tbsp","butter",2),pP("Ground turmeric","1 tsp"),pI("Chicken stock","2½ cups","broth",2.5),pI("Cucumber","1 large","cucumber",1),pI("Cherry tomatoes","7 oz","cherry_tom",7),pP("Sumac","2 tsp"),pX("Tzatziki","½ cup",2.99,2),pX("Flat-leaf parsley","a handful",.89,0),pP("Soft flatbreads","optional")],
+  steps:["Heat the oven to 450°F. Mix the garlic, lemon juice, vinegar, oil, oregano, yogurt, paprika, 1 tsp cumin and 1 tsp salt, and toss with the chicken. Cook it now or marinate up to 24 hours.","Melt the butter in a lidded pot over medium. Cook the turmeric and 1 tsp cumin for 1 minute, then stir in the rice and toast for a few minutes.","Add the stock, ½ tsp salt and pepper. Bring to a boil, cover and cook on the lowest heat 15 minutes. Leave covered off the heat for 10 minutes.","Meanwhile, spread the chicken on a lined sheet pan and roast 15–20 minutes until charred at the edges and 165°F inside.","Dice the cucumber, quarter the tomatoes and toss with the sumac and ½ tsp salt.","Build bowls with the rice, chicken, salad, tzatziki and parsley."],tip:"Your photo shows feta in the salad, so crumble some on if you like. No sumac? Use a little lemon zest."},
+ {id:"caprese",title:"Sheet-Pan Caprese Chicken Gnocchi",src:"Tasting Table · 5.0★ (31 ratings)",servings:4,minutes:34,kcal:550,protein:48,
+  ingredients:[pI("Small boneless skinless chicken breasts","4 (about 1¼ lb)","chicken_breast",1.25),pI("Garlic, thinly sliced","3 large cloves","garlic",3),pI("Cherry tomatoes, whole","2 cups","cherry_tom",10),pI("Potato gnocchi","16 oz package","gnocchi",16),pP("Olive oil","3 tbsp"),pX("Baby arugula","2 cups",2.49,0),pX("Fresh basil","1 cup sliced",2.49,0),pX("Fresh mozzarella balls (8 oz)","1½ cups",3.49,2),pP("Balsamic vinegar","1 tbsp"),pP("Salt and pepper","to taste")],
+  steps:["Put a rimmed baking sheet in the oven and heat it to 425°F.","Season the chicken with salt and pepper and rub with 1 tbsp of the oil. Roast on the hot sheet, smooth side down, for about 6 minutes until browned underneath.","Toss the garlic, tomatoes and gnocchi with the other 2 tbsp of oil and season.","Flip the chicken and scatter the gnocchi mixture around it. Roast about 18 minutes, until the gnocchi are golden, the tomatoes are soft and the chicken is 165°F.","Move the chicken to a board and slice it. Toss the arugula, basil and mozzarella into the hot pan.","Put the chicken back, drizzle with the balsamic and serve."]},
+ {id:"piccata",title:"Lemon Chicken Breasts with Capers (Piccata)",src:"Spend With Pennies · 4.95★ (448 ratings)",servings:4,minutes:50,kcal:530,protein:51,
+  ingredients:[pI("Boneless skinless chicken breasts","4 (about 1½ lb)","chicken_breast",1.5),pP("All-purpose flour","½ cup + 1½ tbsp"),pI("Lemon","1 tsp zest + juice of ½","lemon",1),pP("Olive oil","2 tbsp, plus more as needed"),pP("Salt and pepper","to taste"),pI("Salted butter","¼ cup","butter",4),pI("Chicken broth","1 cup","broth",1),pP("Dry white wine (or chicken broth)","½ cup"),pX("Capers","3 tbsp, drained",2.29,3),pX("Flat-leaf parsley","2 tbsp chopped",.89,0),pP("Shredded parmesan","optional, for garnish")],
+  steps:["Pound the chicken to about ½ inch thick, cutting larger breasts in half first.","Mix ½ cup flour with the lemon zest, salt and pepper. Coat the chicken and shake off the extra.","Heat the oil in a skillet over medium-high. Cook the chicken in two batches, 4–5 minutes per side, to 165°F. Set aside.","Turn the heat to medium and melt the butter. Whisk in 1½ tbsp flour and cook 2 minutes, scraping up the browned bits.","Whisk in the broth a little at a time until smooth. Add the lemon juice, wine and capers and simmer 3 minutes.","Return the chicken and simmer 2–3 minutes. Season, stir in the parsley and serve."]},
+ {id:"shawarma2",title:"Chicken Shawarma with White Sauce & Homemade Pita",src:"From your photo · no rating shown",servings:6,minutes:165,
+  ingredients:[pI("Boneless chicken thighs","1 kg (2.2 lb)","chicken_thigh",2.2),pI("Plain yogurt","½ cup marinade + ½ cup sauce","yogurt",8),pP("Olive oil","3 tbsp marinade + 1 tbsp pita"),pI("Lemon juice","2 tbsp marinade + 1 tbsp sauce","lemon",2),pI("Garlic","6 cloves","garlic",6),pP("Paprika","2 tsp"),pP("Ground cumin","2 tsp"),pP("Ground coriander","2 tsp"),pP("Turmeric","½ tsp"),pP("Cinnamon","¼ tsp"),pP("Black pepper","1 tsp marinade + ¼ tsp sauce"),pP("Salt","1½ tsp marinade + ½ tsp sauce + 1 tsp pita"),pX("Mayonnaise","1 cup",2.99,3),pP("White vinegar","1 tsp"),pP("Garlic powder","1 tsp"),pP("All-purpose flour","3 cups (375 g)"),pX("Instant yeast","2 tsp",1.79,3),pP("Sugar","1 tsp"),pP("Warm water","1 cup + 2 tbsp (270 ml)")],
+  steps:["Marinade: mix ½ cup yogurt, 3 tbsp oil, 2 tbsp lemon juice, the garlic, paprika, cumin, coriander, turmeric, cinnamon, 1 tsp pepper and 1½ tsp salt. Coat the chicken and refrigerate at least 2 hours, or overnight.","White sauce: stir together the mayonnaise, ½ cup yogurt, 1 tbsp lemon juice, vinegar, garlic powder, ½ tsp salt and ¼ tsp pepper. Chill.","Pita dough: mix the flour, yeast, sugar, 1 tsp salt, warm water and 1 tbsp oil. Knead 5 minutes, cover and let rise about 90 minutes until doubled.","Heat the oven to 425°F. Spread the chicken on a sheet pan and bake about 30 minutes, to 165°F. Rest 5 minutes and slice thinly.","Divide the dough into 8 balls and rest 15 minutes. Roll each to about 7 inches wide.","Cook each pita in a hot, lightly oiled cast-iron skillet over medium-high: 30 seconds, flip, 1 minute until puffed, flip, 1 minute more.","Fill the warm pitas with chicken and white sauce."],tip:"Your photo had ingredients but no directions. The steps follow standard shawarma and pita methods, and 6 servings is an estimate."},
+ {id:"philly",title:"Low-Carb Philly Cheesesteak Casserole",src:"The Big Man’s World · 5.0★ (376 ratings)",servings:8,minutes:40,kcal:293,protein:35,
+  ingredients:[pI("Sirloin steak, sliced","2 lb","sirloin",2),pI("Butter","1 tbsp","butter",1),pP("Salt and pepper","½ tsp salt, ¼ tsp pepper"),pI("Bell peppers, sliced","2 large","bell_pepper",2),pI("Onion, chopped","1 large","onion",1),pI("Garlic, minced","2 cloves","garlic",2),pX("Cream cheese (8 oz)","½ cup",1.99,2),pX("Half-and-half","6 tbsp",2.29,2),pI("Shredded cheddar","1 cup","cheddar",4),pI("Shredded pepper jack or mozzarella","1 cup","pepper_jack",4)],
+  steps:["Heat the oven to 350°F and grease a 9×13-inch baking dish.","Melt the butter in a nonstick skillet over medium. Season the steak, cook until no longer pink and set aside.","Cook the peppers, onion and garlic 4–5 minutes until soft. Stir in the cream cheese and half-and-half and simmer 5 minutes.","Return the steak to the pan with half of both cheeses and mix well.","Spread in the baking dish, top with the rest of the cheese and bake 15–20 minutes until bubbling and golden."],tip:"Your photo has mushrooms and this recipe doesn’t. To add them, cook 8 oz sliced mushrooms with the peppers."},
+ {id:"tamale",title:"Chipotle Pulled Pork Tamale Pie",src:"Savor the Best · 4.75★ (27 ratings)",servings:8,minutes:285,kcal:754,protein:35,
+  ingredients:[pI("Bone-in pork shoulder","3½–4 lb (you’ll use 4 cups cooked)","pork_shoulder",3),pP("Salt (pork)","1 tbsp"),pP("Black pepper, chipotle chili powder","½ tsp each"),pP("Ground cumin, dried oregano","1 tsp each"),pI("Onions","1 for the pork + 1 small","onion",2),pX("Jalapeño","1",.4,0),pX("Chipotle peppers in adobo (7 oz can)","1–2 peppers",1.99,3),pI("Garlic","4–5 cloves pork + 2 filling","garlic",7),pP("Fresh oregano","1 tbsp"),pX("Cilantro","½ cup chopped",.79,0),pI("Beef broth (or water)","1 cup","broth",1),pX("Poblano peppers","3–4",2.99,0),pP("Olive oil","2 tbsp"),pI("Salsa","1 cup, plus more to serve","salsa",12),pI("Black beans (15 oz can)","1 can","black_beans",1),pI("Shredded pepper jack","2½ cups","pepper_jack",10),pX("Medium-grind cornmeal","2 cups (240 g)",2.49,3),pP("All-purpose flour","½ cup (60 g)"),pP("Sugar","1 tbsp"),pP("Baking powder","1 tsp"),pP("Salt (crust)","½ tsp"),pI("Egg","1 large","eggs",1),pX("Cream-style corn (15 oz can)","1 can",.89,3),pX("Milk","½ cup",1.99,2),pI("Butter, melted","½ cup","butter",8),pI("Limes","1–2, in wedges","lime",2),pI("Sour cream","for serving","sour_cream",4)],
+  steps:["Pork, can be done days ahead: heat the oven to 250°F. Rub the pork with 1 tbsp salt, the pepper, chili powder, cumin and dried oregano.","Put 1 onion, the jalapeño, chipotles, 4–5 garlic cloves, fresh oregano and cilantro in a Dutch oven. Add the pork and broth and bring to a boil. Cover and bake 2½–3 hours until it falls apart, then shred 4 cups.","Broil the oiled poblanos 10–12 minutes, turning, until charred. Cover for 15 minutes, then peel, seed and cut into 1-inch pieces.","Cook the small onion in oil over medium-high 3–5 minutes and 2 garlic cloves for 30 seconds. Stir in the pork and 1 cup salsa for 2–3 minutes, then let cool.","Heat the oven to 400°F. Whisk the cornmeal, flour, sugar, baking powder and ½ tsp salt. Stir in the egg, creamed corn, milk and melted butter.","Spread half the batter in a cast-iron skillet and bake 10 minutes until set.","Layer on 1 cup cheese, the pork, poblanos, beans and 1 cup cheese. Spread the rest of the batter on top and add the last ½ cup cheese.","Bake 25–30 minutes, covering loosely with foil if it browns too fast. Serve with lime, salsa and sour cream."],tip:"The pork takes about 3 hours, so make it the day before. Leftover pork is good in tacos. Already have pulled pork? Start at step 3."}
 ];
 const PINS=PINREC.map(j=>{const r=ingest(j);r.id="p_"+j.id;r.src=j.src;r.tip=j.tip||"";hydrate(r);return r});
 let PINNED=store.get("pinned",[]).filter(id=>RM[id]);
@@ -903,7 +924,7 @@ function renderCards(){
       ${r.src?`<div class="rc-src">${r.src}</div>`:""}
       <div class="rc-facts"><span>${ftime(r)}</span><span>${r.custom?`Recipe makes ${r.serves}`:`${serv} servings`}</span>${r.pro?`<span>${r.pro}g protein</span>`:""}</div></div>
       <div class="rc-body"><section><h3>Ingredients</h3><ul class="rc-ing">${ingl.map(([n,a],j)=>`<li><input type="checkbox" id="rc${i}-${j}" aria-label="${n}"><span>${n}</span><span class="num">${a}</span></li>`).join("")}</ul>
-      ${r.custom&&r.serves!==serv?`<p class="leftout">Your grocery list buys enough for ${serv} servings.</p>`:""}</section>
+      ${r.custom&&r.serves!==serv?`<p class="leftout">Your grocery list buys enough for ${serv} servings, not the full recipe. To make it all, buy the amounts shown here.</p>`:""}</section>
       <section>${S.diets.includes("lc")&&r.ing.some(x=>x[0]==="rice")?`<p class="leftout" style="margin:0 0 12px">Low-carb: use cauliflower rice in place of the rice.</p>`:""}<h3>Steps</h3><ol class="rc-steps">${(r.s||[]).map(s=>`<li><span>${s}</span></li>`).join("")}</ol>${r.tip?`<p class="leftout">${r.tip}</p>`:""}</section></div></article>`}).join("");
 }
 document.addEventListener("click",e=>{
@@ -1055,7 +1076,7 @@ $("tPlan").onclick=()=>setTab("plan");$("tGro").onclick=()=>setTab("groceries");
 
 /* ---------- recipes from photos ---------- */
 function customIng(r,serv){return `<h3>Ingredients (recipe makes ${r.serves})</h3><ul class="ing">${(r.orig||[]).map(o=>`<li><span>${o.n}</span><span class="num">${o.a}</span></li>`).join("")}</ul>
-  ${r.serves!==serv?`<p class="leftout">Your grocery list buys enough for ${serv} servings.</p>`:""}
+  ${r.serves!==serv?`<p class="leftout">Your grocery list buys enough for ${serv} servings, not the full recipe. To make it all, buy the amounts shown here.</p>`:""}
   ${r.guessed?`<p class="leftout">The photo didn’t show an ingredient list, so this is a typical recipe for the dish.</p>`:""}`}
 function renderMine(){
   const saved=[...PINS,...CUSTOM].filter(r=>!PINNED.includes(r.id));
