@@ -924,7 +924,7 @@ function renderCards(){
       ${r.src?`<div class="rc-src">${r.src}</div>`:""}
       <div class="rc-facts"><span>${ftime(r)}</span><span>${r.custom?`Recipe makes ${r.serves}`:`${serv} servings`}</span>${r.pro?`<span>${r.pro}g protein</span>`:""}</div></div>
       <div class="rc-body"><section><h3>Ingredients</h3><ul class="rc-ing">${ingl.map(([n,a],j)=>`<li><input type="checkbox" id="rc${i}-${j}" aria-label="${n}"><span>${n}</span><span class="num">${a}</span></li>`).join("")}</ul>
-      ${r.custom&&r.serves!==serv?`<p class="leftout">Your grocery list buys enough for ${serv} servings, not the full recipe. To make it all, buy the amounts shown here.</p>`:""}</section>
+      ${r.custom&&r.serves!==serv?`<p class="leftout">Your grocery list buys enough for ${serv} servings${serv<r.serves?", not the full recipe. To make it all, buy the amounts shown here":""}.</p>`:""}</section>
       <section>${S.diets.includes("lc")&&r.ing.some(x=>x[0]==="rice")?`<p class="leftout" style="margin:0 0 12px">Low-carb: use cauliflower rice in place of the rice.</p>`:""}<h3>Steps</h3><ol class="rc-steps">${(r.s||[]).map(s=>`<li><span>${s}</span></li>`).join("")}</ol>${r.tip?`<p class="leftout">${r.tip}</p>`:""}</section></div></article>`}).join("");
 }
 document.addEventListener("click",e=>{
@@ -1076,7 +1076,7 @@ $("tPlan").onclick=()=>setTab("plan");$("tGro").onclick=()=>setTab("groceries");
 
 /* ---------- recipes from photos ---------- */
 function customIng(r,serv){return `<h3>Ingredients (recipe makes ${r.serves})</h3><ul class="ing">${(r.orig||[]).map(o=>`<li><span>${o.n}</span><span class="num">${o.a}</span></li>`).join("")}</ul>
-  ${r.serves!==serv?`<p class="leftout">Your grocery list buys enough for ${serv} servings, not the full recipe. To make it all, buy the amounts shown here.</p>`:""}
+  ${r.serves!==serv?`<p class="leftout">Your grocery list buys enough for ${serv} servings${serv<r.serves?", not the full recipe. To make it all, buy the amounts shown here":""}.</p>`:""}
   ${r.guessed?`<p class="leftout">The photo didn’t show an ingredient list, so this is a typical recipe for the dish.</p>`:""}`}
 function renderMine(){
   const saved=[...PINS,...CUSTOM].filter(r=>!PINNED.includes(r.id));
