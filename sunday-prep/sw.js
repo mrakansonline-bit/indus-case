@@ -2,7 +2,7 @@
 // so updates arrive on the next open; everything else comes from the saved copy.
 // Change the version whenever an icon, font or the manifest changes.
 const CACHE = "sunday-prep-v1";
-const FILES = ["./", "manifest.webmanifest", "bricolage-grotesque.woff2", "figtree.woff2",
+const FILES = ["./", "manifest.json", "bricolage-grotesque.woff2", "figtree.woff2",
   "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
