@@ -163,6 +163,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;
     <li>Bonus: type your class code into the 3D tour too. Its clues will match your case, and each clue has an evidence stamp you can redeem here for a free hint.</li>
     <li>When one suspect, one place and one crime are left, make your accusation and explain the evidence.</li>
   </ol>
+  <p><b>The clock:</b> a wrong chest code adds 30 seconds, a hint adds 1 minute (unless you use a free hint), a failed checkpoint adds 1 minute, and a wrong accusation adds 1 minute.</p>
   <p><b>Tip:</b> keep the tour open in a second tab and play it alongside the game. Every class code is a different crime, so another class's answers won't help you.</p>
   <div class="row"><button class="btn solid" id="howClose">Got it</button></div>
 </dialog>
@@ -233,7 +234,7 @@ const CHESTS=[
   F:'Rulers were found buried inside every memorial circle, with their treasure.',src:'Dholavira stop 13, Memorial Circles'}
 ];
 const CHECKS={4:'Mohenjo-daro checkpoint',8:'Dholavira checkpoint'};
-const WAIT_CODE=15,WAIT_CHECK=30,HINT_PEN=60,CHECK_PEN=60;
+const WAIT_CODE=15,WAIT_CHECK=30,HINT_PEN=60,CHECK_PEN=60,CODE_PEN=30,ACCUSE_PEN=60;
 
 // ---- case engine: same hash, generator and order of picks as the 3D tour ----
 const caseHash=str=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(const ch of str){const k=ch.charCodeAt(0);h1=Math.imul(h1^k,2654435761);h2=Math.imul(h2^k,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);return h1>>>0};
@@ -407,7 +408,7 @@ function certView(){
   return `<div class="cert"><div class="eyebrow" style="color:#6d5a45">Case closed · class ${esc(caseNorm(S.code))}</div>
   <h2>Team ${esc(S.team)} solved it!</h2>
   <p class="big">${esc(CARDS.who[e.who].n)} (${esc(CARDS.who[e.who].d)}) committed ${esc(CARDS.what[e.what].n)}, ${esc(CARDS.what[e.what].d)}, at ${esc(CARDS.where[e.where].n)}.</p>
-  <p class="big">Time: ${fmt(elapsed())} · Wrong codes: ${S.wrongs} · Stamps: ${S.stamps.length}</p>
+  <p class="big">Time: ${fmt(elapsed())} · Wrong codes: ${S.wrongs} · Wrong accusations: ${S.wrongAcc||0} · Stamps: ${S.stamps.length}</p>
   <blockquote><b>Our evidence:</b><br>${esc(S.why)}</blockquote>
   <div class="row noprint" style="justify-content:center"><button class="btn solid" onclick="print()">Print or save as PDF</button></div></div>`;
 }
@@ -427,7 +428,7 @@ function render(){
 function bind(){
   const tr=$('#try');if(tr){const go=()=>{const C=CHESTS[S.i];const g=norm($('#code').value);if(!g)return;
     if(C.a.includes(g)){S.phase='argue';S.msg='';S.until=0}
-    else{S.wrongs++;S.msg='The lock won’t budge. The answer is somewhere in the tour, on the screen or in the caption.';S.until=now()+WAIT_CODE*1000}
+    else{S.wrongs++;S.pen+=CODE_PEN;S.msg='The lock won’t budge (+30 seconds). The answer is somewhere in the tour, on the screen or in the caption.';S.until=now()+WAIT_CODE*1000}
     save();render()};tr.onclick=go;$('#code').onkeydown=e=>{if(e.key==='Enter')go()};$('#code').focus()}
   const hi=$('#hint');if(hi)hi.onclick=()=>{if(tokens()>0)S.tokUsed++;else S.pen+=HINT_PEN;S.hintShown[S.i]=1;save();render()};
   document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.picks[S.i]=b.dataset.pick;S.msg='';S.phase='reveal';save();render();scrollTo(0,0)});
@@ -450,7 +451,7 @@ function bind(){
       const n=why.value.trim().split(/\s+/).filter(Boolean).length;
       if(CATS.some(c=>a[c]===''))S.msg='Choose a suspect, a place and a crime.';
       else if(n<25)S.msg='Explain your evidence in at least 25 words.';
-      else if(CATS.some(c=>+a[c]!==CASE.env[c]))S.msg='That isn’t what’s in the envelope. Look at your sheet: which cards are still not crossed off?';
+      else if(CATS.some(c=>+a[c]!==CASE.env[c])){S.pen+=ACCUSE_PEN;S.wrongAcc=(S.wrongAcc||0)+1;S.msg='That isn’t what’s in the envelope (+1 minute). Look at your sheet: which cards are still not crossed off?'}
       else{S.doneAt=now();S.msg=''}
       save();render();scrollTo(0,0)}}
 }
