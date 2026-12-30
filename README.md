@@ -6,6 +6,6 @@ Each class code (for example PERIOD-1, PERIOD-2) is its own version of the crime
 
 Play it at: https://indus.meanwhileinhistory.org/
 
-The site is hosted on Cloudflare Pages (project `indus-case`, also at https://indus-case.pages.dev/), which redeploys on its own after every push to `main`. The older copy at https://indus-case.onrender.com/ is a backup and only updates when a deploy is started by hand.
+The site is hosted on Cloudflare Pages (project `indus-case`, also at https://indus-case.pages.dev/), which redeploys on its own after every push to `main`. Its build command copies only `index.html`, `tour/`, `fonts/` and `_headers` into `public/`, so nothing else in this repo is published there. The older copy at https://indus-case.onrender.com/ is a backup and only updates when a deploy is started by hand.
 
 The game is one file, `index.html`. The narrated 3D tour lives in `tour/` on the same site, at https://indus.meanwhileinhistory.org/tour/, with a narration speed menu (1×, 1.15×, 1.3×). It runs in the browser with no logins, and saves each team's progress in that browser.
