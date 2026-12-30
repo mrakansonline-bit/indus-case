@@ -1,0 +1,11 @@
+/tour/audio/*
+  Cache-Control: public, max-age=2592000
+/tour/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/tour/*.jpg
+  Cache-Control: public, max-age=2592000
+/*
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
