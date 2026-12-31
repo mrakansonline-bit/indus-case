@@ -1,0 +1,854 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Macomb Mock Ballot 2026</title></head><body>
+<style>
+/* Layout: one paper ballot column, black section bands, oval targets like the real Michigan ballot. Single paper theme by choice. */
+:root {
+  --paper: #ffffff;
+  --desk: #e9ecef;
+  --ink: #111417;
+  --muted: #555c63;
+  --rule: #1b1e21;
+  --band: #1b1e21;
+  --band-ink: #ffffff;
+  --sub: #eef1f4;
+  --pick: #0b3d91;
+  --pick-soft: #e3ebf8;
+  --warn: #9a3412;
+  --warn-soft: #fff1e6;
+  --ok: #166534;
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html, body { background: var(--desk); color: var(--ink); }
+body { margin: 0; font-family: var(--font); font-size: 17px; line-height: 1.35; -webkit-text-size-adjust: 100%; }
+button { font-family: inherit; font-size: inherit; color: inherit; -webkit-appearance: none; border-radius: 0; touch-action: manipulation; }
+.wrap { max-width: 760px; margin: 0 auto; padding-top: 16px; padding-bottom: 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sheet { background: var(--paper); border: 2px solid var(--rule); }
+.btn { display: block; width: 100%; padding: 18px 16px; background: var(--pick); color: #fff; border: 0; font-weight: 700; font-size: 20px; cursor: pointer; text-align: center; }
+.btn.alt { background: var(--paper); color: var(--ink); border: 2px solid var(--rule); }
+.btn.danger { background: var(--warn); }
+.btn + .btn { margin-top: 12px; }
+.btn:focus, .opt:focus, .link:focus { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+/* Start screen */
+.start { text-align: center; padding: 28px 20px; }
+.start .kicker { font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.start h1 { font-size: 34px; margin: 10px 0 6px; line-height: 1.1; }
+.start .place { font-size: 18px; margin: 0 0 22px; }
+.start .how { text-align: left; border-top: 2px solid var(--rule); border-bottom: 2px solid var(--rule); padding: 14px 0; margin: 0 0 22px; }
+.start .how p { margin: 0 0 8px; }
+.start .how p:last-child { margin: 0; }
+.mini-oval { display: inline-block; width: 26px; height: 15px; border: 2px solid var(--ink); border-radius: 50%; vertical-align: -2px; }
+.mini-oval.on { background: var(--ink); }
+.count-line { margin-top: 18px; font-size: 14px; color: var(--muted); }
+.link { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 10px; font-size: 15px; cursor: pointer; }
+
+/* Ballot */
+.head { padding: 14px 16px; border-bottom: 2px solid var(--rule); text-align: center; }
+.head .t1 { font-weight: 800; font-size: 20px; letter-spacing: .04em; }
+.head .t2 { font-size: 15px; margin-top: 2px; }
+.mock { background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 700; padding: 6px 10px; margin-top: 10px; display: inline-block; letter-spacing: .04em; text-transform: uppercase; }
+.section { background: var(--band); color: var(--band-ink); text-align: center; font-weight: 800; letter-spacing: .14em; padding: 9px 10px; font-size: 16px; }
+.group { background: var(--sub); text-align: center; font-weight: 700; font-size: 15px; padding: 6px 10px; border-bottom: 1px solid var(--rule); letter-spacing: .04em; }
+.race { border-bottom: 2px solid var(--rule); }
+.race-h { padding: 10px 14px 8px; border-bottom: 1px solid var(--rule); text-align: center; }
+.race-h .rt { font-weight: 800; font-size: 18px; text-transform: uppercase; }
+.race-h .rs { font-size: 14px; }
+.race-h .rv { font-size: 14px; font-style: italic; margin-top: 2px; }
+.opt { display: table; table-layout: fixed; width: 100%; background: var(--paper); border: 0; border-bottom: 1px solid #c9ced3; padding: 0; text-align: left; cursor: pointer; }
+.opt:last-child { border-bottom: 0; }
+.opt > span { display: table-cell; vertical-align: middle; padding: 14px 10px; }
+.opt .ov { width: 62px; padding-left: 14px; }
+.oval { display: block; width: 38px; height: 22px; border: 2.5px solid var(--ink); border-radius: 50%; }
+.opt .nm { font-weight: 700; font-size: 18px; }
+.opt .nm small { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
+.opt .pt { width: 34%; font-size: 15px; color: var(--muted); padding-right: 14px; }
+.opt.on { background: var(--pick-soft); }
+.opt.on .oval { background: var(--ink); }
+.limit { background: var(--warn-soft); color: var(--warn); font-weight: 700; font-size: 15px; padding: 10px 14px; border-top: 1px solid var(--warn); }
+.prop-body { padding: 10px 16px 6px; font-size: 15px; }
+.prop-body p { margin: 0 0 10px; }
+.prop-body ul { margin: 0 0 10px; padding-left: 20px; }
+.prop-body .q { font-weight: 700; }
+.foot { padding: 18px 16px; }
+
+/* Review */
+.rev-h { padding: 18px 16px; border-bottom: 2px solid var(--rule); }
+.rev-h h2 { margin: 0 0 4px; font-size: 26px; }
+.rev-h p { margin: 0; color: var(--muted); }
+.rev-row { display: table; width: 100%; table-layout: fixed; border-bottom: 1px solid #c9ced3; }
+.rev-row > div { display: table-cell; vertical-align: top; padding: 12px 14px; }
+.rev-row .rr { font-size: 14px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+.rev-row .rc { font-weight: 700; margin-top: 2px; }
+.rev-row .rc.none { color: var(--warn); font-weight: 400; font-style: italic; }
+.rev-row .re { width: 84px; text-align: right; }
+.rev-row .re button { background: none; border: 2px solid var(--rule); padding: 6px 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.under { background: var(--warn-soft); color: var(--warn); padding: 12px 16px; font-size: 15px; border-bottom: 1px solid var(--warn); }
+
+/* Done */
+.done { text-align: center; padding: 34px 20px; }
+.sticker { width: 170px; height: 170px; margin: 0 auto 18px; border-radius: 50%; background: #b91c1c; color: #fff; display: table; border: 6px solid #fff; box-shadow: 0 0 0 3px #b91c1c; }
+.sticker span { display: table-cell; vertical-align: middle; font-weight: 900; font-size: 32px; line-height: 1; letter-spacing: .02em; }
+.sticker small { display: block; font-size: 14px; font-weight: 700; margin-top: 6px; letter-spacing: .1em; }
+.done h2 { font-size: 28px; margin: 0 0 8px; }
+.done p { margin: 0 0 20px; color: var(--muted); }
+
+/* Teacher */
+.pin-box { padding: 24px 16px; text-align: center; }
+.pin-box input { font-size: 28px; width: 180px; text-align: center; padding: 10px; border: 2px solid var(--rule); letter-spacing: .3em; margin: 12px 0; -webkit-appearance: none; border-radius: 0; }
+.err { color: var(--warn); font-weight: 700; min-height: 22px; }
+.res-race { padding: 12px 16px; border-bottom: 1px solid #c9ced3; }
+.res-race h3 { margin: 0 0 8px; font-size: 16px; text-transform: uppercase; }
+.res-row { margin-bottom: 8px; }
+.res-top { display: table; width: 100%; table-layout: fixed; font-size: 15px; }
+.res-top > span { display: table-cell; }
+.res-top .n { text-align: right; width: 110px; font-variant-numeric: tabular-nums; font-weight: 700; }
+.bar { height: 8px; background: var(--sub); margin-top: 3px; }
+.bar i { display: block; height: 8px; background: var(--pick); }
+.res-row.lead .res-top span:first-child { font-weight: 700; }
+textarea.copy { width: 100%; height: 160px; font-size: 13px; font-family: Menlo, Courier, monospace; border: 1px solid var(--rule); padding: 8px; }
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; }
+.field input { width: 100%; font-size: 18px; padding: 10px; border: 2px solid var(--rule); border-radius: 0; -webkit-appearance: none; }
+.sync { margin-top: 12px; padding: 10px 12px; background: var(--sub); font-size: 15px; }
+.sync .btn { margin-top: 8px; }
+.sync .good { color: var(--ok); font-weight: 700; }
+.sync .bad { color: var(--warn); font-weight: 700; }
+.btn.small { padding: 10px 12px; font-size: 16px; }
+.tabs { display: table; width: 100%; table-layout: fixed; border-bottom: 2px solid var(--rule); }
+.tab { display: table-cell; padding: 14px 8px; background: var(--sub); border: 0; font-weight: 700; font-size: 17px; cursor: pointer; color: var(--muted); }
+.tab.on { background: var(--paper); color: var(--ink); box-shadow: inset 0 -4px 0 var(--pick); }
+.sumline { padding: 12px 16px; font-weight: 700; border-bottom: 1px solid #c9ced3; background: var(--paper); }
+.sub-h { margin: 0 0 4px; font-size: 18px; }
+.note { margin: 0 0 10px; font-size: 15px; color: var(--muted); }
+.ipad-row { display: table; width: 100%; table-layout: fixed; border-top: 1px solid #c9ced3; margin-top: 0; }
+.ipad-row > span { display: table-cell; vertical-align: middle; padding: 10px 0; }
+.ipad-row .x { width: 96px; text-align: right; }
+.ipad-row .x button { background: none; border: 2px solid var(--rule); padding: 6px 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.list-h { margin: 18px 0 4px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ok-msg { color: var(--ok); }
+.confirm { background: var(--warn-soft); border: 2px solid var(--warn); padding: 14px; margin-top: 12px; }
+.confirm p { margin: 0 0 12px; color: var(--warn); font-weight: 700; }
+</style>
+
+<div class="wrap">
+
+  <!-- START -->
+  <div id="scrStart" class="sheet start">
+    <div class="kicker">Classroom Mock Election</div>
+    <h1>Official Ballot</h1>
+    <p class="place">State General Election · Tuesday, November 3, 2026<br>Macomb County, Michigan · Chesterfield Township, Precinct 10</p>
+    <div class="how">
+      <p><strong>How to vote:</strong> Tap a name to fill in its oval <span class="mini-oval on"></span>. Tap it again to clear it <span class="mini-oval"></span>.</p>
+      <p>Each race tells you how many you may choose. You may skip any race.</p>
+      <p>When you finish, you will review your ballot before you cast it.</p>
+    </div>
+    <button class="btn" id="btnBegin" type="button">Begin my ballot</button>
+    <div class="count-line" id="countLine"></div>
+    <button class="link" id="btnTeacher" type="button">Teacher</button>
+  </div>
+
+  <!-- BALLOT -->
+  <div id="scrBallot" class="sheet" hidden>
+    <div class="head">
+      <div class="t1">OFFICIAL BALLOT</div>
+      <div class="t2">State General · November 3, 2026</div>
+      <div class="t2">Macomb County, Michigan · Chesterfield Township, Precinct 10</div>
+      <div class="mock">Mock election · for classroom use</div>
+    </div>
+    <div id="ballotBody"></div>
+    <div class="foot">
+      <button class="btn" id="btnReview" type="button">Review my ballot</button>
+    </div>
+  </div>
+
+  <!-- REVIEW -->
+  <div id="scrReview" class="sheet" hidden>
+    <div class="rev-h">
+      <h2>Review your ballot</h2>
+      <p>Check every choice. Tap Change to fix one. Your vote is not counted until you tap Cast my ballot.</p>
+    </div>
+    <div id="underNote" class="under" hidden></div>
+    <div id="reviewBody"></div>
+    <div class="foot">
+      <button class="btn" id="btnCast" type="button">Cast my ballot</button>
+      <button class="btn alt" id="btnBack" type="button">Go back to my ballot</button>
+    </div>
+  </div>
+
+  <!-- DONE -->
+  <div id="scrDone" class="sheet done" hidden>
+    <div class="sticker"><span>I VOTED<small>MOCK ELECTION 2026</small></span></div>
+    <h2>Your ballot has been cast.</h2>
+    <p>Thank you for voting. Please hand the iPad to the next voter.</p>
+    <button class="btn" id="btnNext" type="button">Next voter</button>
+    <div class="count-line" id="autoLine"></div>
+  </div>
+
+  <!-- TEACHER PIN -->
+  <div id="scrPin" class="sheet pin-box" hidden>
+    <h2 style="margin:0">Teacher results</h2>
+    <p style="margin:6px 0 0;color:var(--muted)">Enter the teacher PIN.</p>
+    <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">
+    <div class="err" id="pinErr"></div>
+    <button class="btn" id="btnPinGo" type="button">Show results</button>
+    <button class="btn alt" id="btnPinCancel" type="button">Cancel</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="scrResults" class="sheet" hidden>
+    <div class="rev-h">
+      <h2>Teacher results</h2>
+      <div class="field">
+        <label for="devName">This iPad's name</label>
+        <input id="devName" type="text" maxlength="30" autocomplete="off" placeholder="iPad 1">
+      </div>
+      <div class="sync" id="syncBox">
+        <div id="syncLine"></div>
+        <button class="btn alt small" id="btnSend" type="button">Send to Google Sheet now</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button type="button" id="tabMine" class="tab on">This iPad</button>
+      <button type="button" id="tabAll" class="tab">All iPads combined</button>
+    </div>
+
+    <div id="paneMine">
+      <div class="sumline" id="resTotal"></div>
+      <div id="resBody"></div>
+      <div class="foot">
+        <h3 class="sub-h">Move these results to another iPad</h3>
+        <p class="note">Use this if this iPad has no Wi-Fi. Share or copy this code, then paste it on the iPad you are combining on.</p>
+        <textarea class="copy" id="resText" readonly></textarea>
+        <button class="btn alt" id="btnShare" type="button" style="margin-top:12px">Share code (AirDrop)</button>
+        <button class="btn alt" id="btnCopy" type="button">Copy code</button>
+      </div>
+    </div>
+
+    <div id="paneAll" hidden>
+      <div class="foot">
+        <h3 class="sub-h">Add another iPad's results</h3>
+        <p class="note">Paste a results code from another iPad, then tap Add. Adding the same iPad again replaces its old numbers, so nothing is counted twice.</p>
+        <textarea class="copy" id="pasteBox" placeholder="Paste a results code here"></textarea>
+        <div class="err" id="pasteMsg"></div>
+        <button class="btn" id="btnAdd" type="button">Add these results</button>
+        <div id="ipadList"></div>
+      </div>
+      <div class="sumline" id="allTotal"></div>
+      <div id="allBody"></div>
+    </div>
+
+    <div class="foot">
+      <button class="btn alt" id="btnResBack" type="button">Back to start screen</button>
+      <button class="btn danger" id="btnClear" type="button">Clear all votes on this iPad</button>
+      <div class="confirm" id="clearBox" hidden>
+        <p>This erases every ballot cast on this iPad and any results added from other iPads. The Google Sheet keeps its numbers until this iPad sends again. This cannot be undone.</p>
+        <button class="btn danger" id="btnClearYes" type="button">Yes, erase all votes</button>
+        <button class="btn alt" id="btnClearNo" type="button">Keep the votes</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var TEACHER_PIN = "2026";
+  // Paste your Google Sheet web app link (ends in /exec) between the quotes:
+  var SHEET_URL = "";
+  var STORE_KEY = "macombMockBallot2026_v1";
+  var OTHERS_KEY = "macombMockBallot2026_others";
+  var DEVICE_KEY = "macombMockBallot2026_device";
+  var SENT_KEY = "macombMockBallot2026_sent";
+  var AUTO_RESET_SECONDS = 15;
+
+  // BALLOT-START
+  var D ="Democratic", R = "Republican", L = "Libertarian", T = "U.S. Taxpayers",
+      G = "Green", NL = "Natural Law", WC = "Working Class";
+
+  function c(name, party, sub) { return { n: name, p: party || "", s: sub || "" }; }
+  function pair(a, b, party) { return { n: a, s: b, p: party }; }
+
+  var BALLOT = [
+    { section: "PARTISAN SECTION" },
+    { group: "Presidential (Classroom Mock Race)" },
+    { id: "pres", title: "President and Vice President of the United States", max: 1, cands: [
+      pair("Arnold Vinick", "Ray Sullivan", R),
+      pair("Matt Santos", "Leo McGarry", D),
+      pair("Sarah Miller", "Harper Vance", "Green Party"),
+      pair("Elias Reed", "Morgan Thorne", "Libertarian Party"),
+      pair("Julian Hayes", "Avery Brooks", "Independent")
+    ]},
+    { group: "State" },
+    { id: "gov", title: "Governor and Lieutenant Governor", max: 1, cands: [
+      pair("Jocelyn Benson", "Winnie Brinks", D),
+      pair("John James", "Jay DeBoyer", R),
+      pair("Anthony Hudson", "Beau Parmenter", L),
+      pair("Donna Brandenburg", "Robert Donald Cowper II", T),
+      pair("Douglas Campbell", "Bobbie Clay", G)
+    ]},
+    { id: "sos", title: "Secretary of State", max: 1, cands: [
+      c("Garlin Gilchrist II", D), c("Anthony G. Forlini", R), c("Christine Sloan", L),
+      c("Scott E. Aughney", T), c("Eric Borregard", G)
+    ]},
+    { id: "ag", title: "Attorney General", max: 1, cands: [
+      c("Eli Savit", D), c("Doug Lloyd", R), c("Jason Dye", L),
+      c("John Perry Ludtke Jr", T), c("Jeff Polonowski", G), c("Doug Dern", NL)
+    ]},
+    { group: "Congressional" },
+    { id: "ussen", title: "United States Senator", max: 1, cands: [
+      c("Abdul El-Sayed", D), c("Mike Rogers", R), c("Lydia Christensen", L),
+      c("Tim Long", T), c("Douglas P. Marsh", G), c("Walter P. Kristy", NL)
+    ]},
+    { id: "cong9", title: "Representative in Congress", sub: "9th District", max: 1, cands: [
+      c("Ray Pooley", D), c("Lisa McClain", R), c("Kevin Vayko", L),
+      c("John Vlahos", T), c("Destiny Clayton", G), c("Jim Walkowicz", WC)
+    ]},
+    { group: "Legislative" },
+    { id: "stsen12", title: "State Senator", sub: "12th District", max: 1, cands: [
+      c("Kevin Hertel", D), c("John Goldwater", R)
+    ]},
+    { id: "strep60", title: "Representative in State Legislature", sub: "60th District · 2 Year Term", max: 1, cands: [
+      c("Amy Gray", D), c("Joseph Aragona", R)
+    ]},
+    { id: "strep63", title: "Representative in State Legislature", sub: "63rd District · 2 Year Term", max: 1, cands: [
+      c("Jamie Sonneberger", D), c("Pamela Hornberger", R)
+    ]},
+    { group: "State Boards" },
+    { id: "sboe", title: "Member of the State Board of Education", max: 2, cands: [
+      c("Judith Pritchett", D), c("Tiffany Tilley", D), c("Terence Collins", R), c("Bree Moeggenberg", R),
+      c("Charles Essner", L), c("William Mohr II", T), c("Christine C. Schwartz", T),
+      c("Wissam Charafeddine", G), c("Mary Anne Hering", WC), c("Kelli Monroe", NL)
+    ]},
+    { id: "um", title: "Regent of the University of Michigan", max: 2, cands: [
+      c("Paul Brown", D), c("Amir Makled", D), c("Lena Epstein", R), c("Michael Schostak", R),
+      c("Andrew Chadderdon", L), c("Kyle Maas", T)
+    ]},
+    { id: "msu", title: "Trustee of Michigan State University", max: 2, cands: [
+      c("Brianna Scott", D), c("Kelly Tebay Zemke", D), c("Julie Maday", R), c("Roger Victory", R),
+      c("Daniel R. Patterson", L), c("Will Tyler White", L), c("Janet Sanger", T), c("John Sanger", T),
+      c("John Anthony La Pietra", G), c("Yaz Ozbek", WC)
+    ]},
+    { id: "wsu", title: "Governor of Wayne State University", max: 2, cands: [
+      c("Shereef Akeel", D), c("Richard Mack", D), c("Andy Anuzis", R), c("Christa Murphy", R),
+      c("Alex Avery", L), c("Jami Van Alstine", L), c("Jeff McDonald", T), c("Paul M. Ragan", G),
+      c("Suzanne Roehrig", WC), c("Kathleen Oakford", NL)
+    ]},
+    { group: "County" },
+    { id: "cexec", title: "County Executive", max: 1, cands: [
+      c("Mark A. Hackel", D), c("Richard Moore", R)
+    ]},
+
+    { section: "NONPARTISAN SECTION" },
+    { group: "Judicial" },
+    { id: "supct", title: "Justice of Supreme Court", max: 2, cands: [
+      c("Megan Kathleen Cavanagh", "", "Justice of Supreme Court"),
+      c("Noah P. Hood", "", "Justice of Supreme Court"),
+      c("Thomas W. Howe"), c("Casandra Morse-Bills"), c("Michael Warren"), c("Jody White")
+    ]},
+    { id: "coa", title: "Judge of Court of Appeals", sub: "Court of Appeals District 2 · Incumbent Position", max: 2, cands: [
+      c("Sima G. Patel", "", "Judge of Court of Appeals"),
+      c("Christopher M. Trebilcock", "", "Judge of Court of Appeals")
+    ]},
+    { id: "circ_inc", title: "Judge of Circuit Court", sub: "16th Circuit Court · Incumbent Position · 6 Year Term", max: 4, cands: [
+      c("Julie Gatti", "", "Judge of Circuit Court"),
+      c("Tanya A. Grillo", "", "Judge of Circuit Court"),
+      c("James M. Maceroni", "", "Judge of Circuit Court"),
+      c("Matthew S. Switalski", "", "Judge of Circuit Court")
+    ]},
+    { id: "circ_new", title: "Judge of Circuit Court", sub: "16th Circuit Court · Non-Incumbent Position · 6 Year Term", max: 1, cands: [
+      c("James L. Spagnuolo"), c("Genevieve L. Taylor")
+    ]},
+    { id: "probate", title: "Judge of Probate Court", sub: "Macomb County Probate Court · Incumbent Position", max: 1, cands: [
+      c("Sara A. Schimke", "", "Judge of Probate Court")
+    ]},
+    { group: "Community College" },
+    { id: "mcc", title: "Community College Board of Trustees Member", sub: "Macomb Community College", max: 3, cands: [
+      c("Joseph A. Backus"), c("Frank Cusumano"), c("Dwayne Anthony Haywood"), c("Drake Kress"),
+      c("Ronald P. Papa"), c("Vito Pianello"), c("Richard D. Shaffer"), c("Shelley Vitale"), c("Vince Viviano")
+    ]},
+    { group: "Local School District" },
+    { id: "lc6", title: "Local School District Board Member", sub: "L'Anse Creuse Public Schools · 6 Year Term", max: 2, cands: [
+      c("Jon A. Kopczyk"), c("Adam Lipski"), c("Andrea Marble"), c("Steven Maul"), c("Dale VanDeWater")
+    ]},
+    { id: "nh6", title: "Local School District Board Member", sub: "New Haven Community Schools · 6 Year Term", max: 3, cands: [
+      c("Tanya France"), c("Shana Mayer"), c("Regina Patton")
+    ]},
+    { id: "lcpart", title: "Local School District Board Member", sub: "L'Anse Creuse Public Schools · Partial Term Ending 12/31/2030", max: 1, cands: [
+      c("Jeffrey Cyprus")
+    ]},
+
+    { section: "PROPOSAL SECTION" },
+    { group: "State" },
+    { id: "p1", prop: true, title: "Proposal 2026-1", sub: "A Proposal To Convene A Constitutional Convention For The Purpose Of Drafting A General Revision Of The State Constitution", html:
+      '<p class="q">Shall a convention of elected delegates be convened in 2027 to draft a general revision of the State Constitution for presentation to the state’s voters for their approval or rejection?</p>' },
+    { id: "p2", prop: true, title: "Proposal 2026-2", sub: "A Proposed Initiated Law To Prohibit Campaign Contributions From Certain Regulated Utilities And Government Contractors And Apply Campaign Finance Laws And Regulations To Additional Types Of Political Communications", html:
+      '<p>The proposal would:</p><ul>' +
+      '<li>Prohibit regulated electric and gas utilities, contractors with over $250,000 annually in government contracts, and people and organizations with substantial connections to these utilities/contractors from making direct or indirect campaign contributions to those who run for or hold offices that impact them.</li>' +
+      '<li>Expand laws regulating spending on political communications, including those requiring disclosing donor information, to apply to communications clearly identifying candidates or ballot questions, even if they do not expressly advocate voting for/against them.</li>' +
+      '<li>Expressly apply the law requiring disclosure of who paid for political communications to internet political communications.</li></ul>' +
+      '<p class="q">Should this proposal be adopted?</p>' },
+    { group: "County" },
+    { id: "p3", prop: true, title: "Macomb County Veterans’ Millage", html:
+      '<p>If approved, this proposal will levy for four (4) years, 2027, 2028, 2029 and 2030, 0.0690 mills by Macomb County that expires in 2026. This will continue funding the financial aid and services for Macomb County veterans and support the administration of the Macomb County Department of Veteran Affairs and Macomb County Veteran Affairs Commission.</p>' +
+      '<p class="q">Shall the 0.0690 millage be renewed and restore the remaining 0.0017 mills that was reduced due to required rollback, for a total authorized rate of 0.0690 mills for the years 2027 through 2030, (6.9 cents per $1,000 of taxable value), be levied for four (4) years, 2027, 2028, 2029 and 2030 inclusive, by Macomb County on taxable real and personal property for the purpose of providing financial aid and services for Macomb County Veterans and to support the administration of the Macomb County Department of Veterans Affairs and Macomb County Veterans Affairs Commission? It is estimated that a levy of 0.0690 mills will raise approximately $2,877,813 in the first calendar year of the levy. For example, on a property having a residential market value of $100,000 (estimated taxable value of $50,000), 0.0690 mills would be $3.45 of levied tax annually.</p>' },
+    { id: "p4", prop: true, title: "Public Transportation Millage", html:
+      '<p>A 0.95 mill tax ($0.95 per $1,000 of taxable value) was previously approved by the voters for tax years 2022 through 2026 for the purpose of supporting the Suburban Mobility Authority for Regional Transportation (SMART) in providing a public transportation system serving older adults, persons with disabilities, and the general public of Macomb County. That millage is scheduled to expire after 2026.</p>' +
+      '<p>This proposal would authorize a new 0.94 mill tax to replace the previously approved and expiring millage. The new 0.94 mill tax for tax years 2027 through 2031, inclusive (five (5) years), is to provide funds for public transportation services serving older adults, persons with disabilities, and the general public of Macomb County. If approved, this millage rate would raise approximately $39,204,999 in the first year.</p>' +
+      '<p>Revenue from the millage shall be disbursed to SMART and to the following: the Townships of Armada, Bruce, Chesterfield, Clinton, Harrison, Lenox, Macomb, Ray, Richmond, Shelby, and Washington; the Cities of Center Line, Eastpointe, Fraser, Grosse Pointe Shores Village, Memphis, Mount Clemens, New Baltimore, Richmond, Roseville, Saint Clair Shores, Sterling Heights, Utica, and Warren; and the Villages of Armada, New Haven, and Romeo, and shall be used by those entities to accomplish the purposes of the millage. Each of the respective local units of government would receive 12.5% of the ad valorem tax collections raised by this millage from their respective jurisdictions to provide them funds for public transportation services serving older adults, persons with disabilities, and the general public.</p>' +
+      '<p class="q">For the purpose of providing funds in support of public transportation serving older adults, persons with disabilities, and the general public, shall the limitation on the amount of taxes assessed on taxable property located within Macomb County, be established at .94 mills for tax years 2027 through 2031, inclusive (five (5) years)?</p>' },
+    { group: "Authority" },
+    { id: "p5", prop: true, title: "Renewal Of Macomb County Zoological Authority Millage In Support Of The Detroit Zoo", html:
+      '<p>In 2008 and 2016, pursuant to Public Act 49 of 2008, Macomb County voters renewed a 10 year property tax millage to fund zoological services through the Macomb County Zoological Authority, supporting animal care for more than 2,000 animals and 200 species, educational and senior programs, and facility maintenance at the Detroit Zoo.</p>' +
+      '<p>To continue providing these services, the Authority seeks to renew and restore the millage to the originally voter approved rate of 0.10 mill (10 cents per $1,000 of taxable value). This proposal would renew the millage at 0.0922 mill and restore the remaining 0.0078 mill that was reduced due to required rollback, for a total authorized rate of 0.10 mill on taxable real and personal property for ten (10) years.</p>' +
+      '<p>If approved, the millage rate would be unchanged from those approved by voters in 2008 and 2016. Funds will be disbursed to the Authority and transferred to the Detroit Zoo as permitted by law. All funds are subject to annual independent audits. It is estimated that $3,845,426 will be collected in the first year.</p>' +
+      '<p class="q">Do you approve the renewal and restoration of the levy of 0.10 mill on all taxable property in Macomb County for a period of ten (10) years, from 2028 through 2037?</p>' }
+  ];
+
+  // Proposals get YES / NO choices
+  var RACES = [];
+  for (var i = 0; i < BALLOT.length; i++) {
+    var it = BALLOT[i];
+    if (it.prop) { it.max = 1; it.cands = [c("YES"), c("NO")]; }
+    if (it.id) RACES.push(it);
+  }
+  // BALLOT-END
+
+  // ---------- storage (works even if Safari blocks it) ----------
+  var memStore = null;
+  function blankTally() {
+    var t = { ballots: 0, races: {} };
+    for (var i = 0; i < RACES.length; i++) {
+      var arr = [];
+      for (var j = 0; j < RACES[i].cands.length; j++) arr.push(0);
+      t.races[RACES[i].id] = arr;
+    }
+    return t;
+  }
+  function loadTally() {
+    var t = null;
+    try { var raw = window.localStorage.getItem(STORE_KEY); if (raw) t = JSON.parse(raw); } catch (e) { t = memStore; }
+    if (!t) t = memStore || blankTally();
+    // make sure every race exists
+    var b = blankTally();
+    for (var k in b.races) { if (!t.races[k] || t.races[k].length !== b.races[k].length) t.races[k] = b.races[k]; }
+    return t;
+  }
+  function saveTally(t) {
+    memStore = t;
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(t)); } catch (e) {}
+  }
+
+  // ---------- helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  var screens = ["scrStart", "scrBallot", "scrReview", "scrDone", "scrPin", "scrResults"];
+  function show(id) {
+    for (var i = 0; i < screens.length; i++) $(screens[i]).hidden = (screens[i] !== id);
+    window.scrollTo(0, 0);
+  }
+  function word(n) { return ["zero", "one", "two", "three", "four", "five"][n] || String(n); }
+  function candLabel(cd) { return cd.n + (cd.s && cd.p ? " / " + cd.s : ""); }
+
+  // ---------- ballot state ----------
+  var picks = {};
+  function resetPicks() { picks = {}; for (var i = 0; i < RACES.length; i++) picks[RACES[i].id] = []; }
+
+  function buildBallot() {
+    var h = [];
+    for (var i = 0; i < BALLOT.length; i++) {
+      var it = BALLOT[i];
+      if (it.section) { h.push('<div class="section">' + esc(it.section) + '</div>'); continue; }
+      if (it.group) { h.push('<div class="group">' + esc(it.group) + '</div>'); continue; }
+      h.push('<div class="race" id="race-' + it.id + '">');
+      h.push('<div class="race-h"><div class="rt">' + esc(it.title) + '</div>');
+      if (it.sub) h.push('<div class="rs">' + esc(it.sub) + '</div>');
+      h.push('<div class="rv">Vote for not more than ' + word(it.max) + ' (' + it.max + ')</div></div>');
+      if (it.html) h.push('<div class="prop-body">' + it.html + '</div>');
+      for (var j = 0; j < it.cands.length; j++) {
+        var cd = it.cands[j];
+        var nm = esc(cd.n);
+        if (cd.s) nm += '<small>' + esc(cd.s) + '</small>';
+        h.push('<button type="button" class="opt" id="opt-' + it.id + '-' + j + '" data-r="' + it.id + '" data-c="' + j + '" aria-pressed="false">' +
+          '<span class="ov"><span class="oval"></span></span>' +
+          '<span class="nm">' + nm + '</span>' +
+          (cd.p ? '<span class="pt">' + esc(cd.p) + '</span>' : '') +
+          '</button>');
+      }
+      h.push('<div class="limit" id="lim-' + it.id + '" hidden></div>');
+      h.push('</div>');
+    }
+    $("ballotBody").innerHTML = h.join("");
+  }
+
+  function raceById(id) { for (var i = 0; i < RACES.length; i++) if (RACES[i].id === id) return RACES[i]; return null; }
+
+  function paintRace(id) {
+    var r = raceById(id);
+    for (var j = 0; j < r.cands.length; j++) {
+      var on = picks[id].indexOf(j) !== -1;
+      var el = $("opt-" + id + "-" + j);
+      el.className = on ? "opt on" : "opt";
+      el.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+
+  var limitTimers = {};
+  function tapOption(id, j) {
+    var r = raceById(id), p = picks[id], k = p.indexOf(j), lim = $("lim-" + id);
+    if (k !== -1) { p.splice(k, 1); lim.hidden = true; }
+    else if (r.max === 1) { picks[id] = [j]; lim.hidden = true; }
+    else if (p.length >= r.max) {
+      lim.textContent = "You may choose only " + r.max + " in this race. Tap a filled oval to clear it first.";
+      lim.hidden = false;
+      clearTimeout(limitTimers[id]);
+      limitTimers[id] = setTimeout(function () { lim.hidden = true; }, 5000);
+      return;
+    } else { p.push(j); lim.hidden = true; }
+    paintRace(id);
+  }
+
+  $("ballotBody").addEventListener("click", function (e) {
+    var t = e.target;
+    while (t && t !== this && !(t.getAttribute && t.getAttribute("data-r"))) t = t.parentNode;
+    if (!t || t === this) return;
+    tapOption(t.getAttribute("data-r"), parseInt(t.getAttribute("data-c"), 10));
+  });
+
+  // ---------- review ----------
+  function buildReview() {
+    var h = [], under = 0;
+    for (var i = 0; i < RACES.length; i++) {
+      var r = RACES[i], p = picks[r.id].slice().sort(function (a, b) { return a - b; });
+      if (p.length < r.max) under++;
+      var label = r.prop ? r.title : r.title + (r.sub ? " – " + r.sub.split(" · ")[0] : "");
+      var choice;
+      if (!p.length) choice = '<div class="rc none">No selection</div>';
+      else {
+        var names = [];
+        for (var j = 0; j < p.length; j++) names.push(esc(candLabel(r.cands[p[j]])));
+        choice = '<div class="rc">' + names.join("<br>") + '</div>';
+        if (p.length < r.max) choice += '<div class="rc none">You chose ' + p.length + ' of ' + r.max + '</div>';
+      }
+      h.push('<div class="rev-row"><div><div class="rr">' + esc(label) + '</div>' + choice + '</div>' +
+        '<div class="re"><button type="button" data-edit="' + r.id + '">Change</button></div></div>');
+    }
+    $("reviewBody").innerHTML = h.join("");
+    var u = $("underNote");
+    if (under) { u.textContent = "You have " + under + " race" + (under === 1 ? "" : "s") + " with fewer choices than allowed. That is OK. You may still cast your ballot."; u.hidden = false; }
+    else u.hidden = true;
+  }
+
+  $("reviewBody").addEventListener("click", function (e) {
+    var t = e.target, id = t.getAttribute && t.getAttribute("data-edit");
+    if (!id) return;
+    show("scrBallot");
+    var el = $("race-" + id);
+    if (el) window.scrollTo(0, el.getBoundingClientRect().top + (window.pageYOffset || 0) - 10);
+  });
+
+  // ---------- flow ----------
+  var autoTimer = null;
+  function updateCount() {
+    var n = loadTally().ballots;
+    $("countLine").textContent = "Ballots cast on this iPad: " + n;
+  }
+  function goStart() { clearInterval(autoTimer); resetPicks(); buildBallot(); updateCount(); show("scrStart"); }
+
+  $("btnBegin").addEventListener("click", function () { resetPicks(); buildBallot(); show("scrBallot"); });
+  $("btnReview").addEventListener("click", function () { buildReview(); show("scrReview"); });
+  $("btnBack").addEventListener("click", function () { show("scrBallot"); });
+  $("btnCast").addEventListener("click", function () {
+    var t = loadTally();
+    t.ballots++;
+    for (var i = 0; i < RACES.length; i++) {
+      var id = RACES[i].id;
+      for (var j = 0; j < picks[id].length; j++) t.races[id][picks[id][j]]++;
+    }
+    saveTally(t);
+    pushAll();
+    resetPicks();
+    show("scrDone");
+    var left = AUTO_RESET_SECONDS;
+    $("autoLine").textContent = "Returning to the start screen in " + left + " seconds.";
+    clearInterval(autoTimer);
+    autoTimer = setInterval(function () {
+      left--;
+      if (left <= 0) { goStart(); return; }
+      $("autoLine").textContent = "Returning to the start screen in " + left + " seconds.";
+    }, 1000);
+  });
+  $("btnNext").addEventListener("click", goStart);
+
+  // ---------- this iPad's identity ----------
+  function loadJSON(key, fallback) {
+    try { var raw = window.localStorage.getItem(key); if (raw) return JSON.parse(raw); } catch (e) {}
+    return fallback;
+  }
+  function saveJSON(key, val) { try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+  var device = loadJSON(DEVICE_KEY, null);
+  if (!device || !device.id) {
+    device = { id: "ipad-" + Math.random().toString(36).slice(2, 8), name: "" };
+    saveJSON(DEVICE_KEY, device);
+  }
+  function deviceName() { return device.name || ("Unnamed iPad (" + device.id.slice(5) + ")"); }
+
+  // ---------- results codes ----------
+  var CODE_PREFIX = "MOCKBALLOT26:";
+  function tallyToRecord(t, id, name) {
+    var arr = [];
+    for (var i = 0; i < RACES.length; i++) arr.push(t.races[RACES[i].id].slice());
+    return { v: 1, id: id, name: name, ballots: t.ballots, t: arr, at: new Date().getTime() };
+  }
+  function myRecord() { return tallyToRecord(loadTally(), device.id, deviceName()); }
+  function recordToTally(rec) {
+    var t = blankTally();
+    t.ballots = rec.ballots;
+    for (var i = 0; i < RACES.length; i++) t.races[RACES[i].id] = rec.t[i].slice();
+    return t;
+  }
+  function parseCode(str) {
+    var k = str.indexOf(CODE_PREFIX);
+    if (k === -1) return null;
+    var body = str.slice(k + CODE_PREFIX.length).replace(/^\s+|\s+$/g, "");
+    var end = body.lastIndexOf("}");
+    if (end === -1) return null;
+    var rec;
+    try { rec = JSON.parse(body.slice(0, end + 1)); } catch (e) { return null; }
+    if (!rec || rec.v !== 1 || !rec.id || typeof rec.ballots !== "number" || !rec.t || rec.t.length !== RACES.length) return null;
+    for (var i = 0; i < RACES.length; i++) {
+      if (!rec.t[i] || rec.t[i].length !== RACES[i].cands.length) return null;
+    }
+    return rec;
+  }
+
+  // ---------- other iPads added here ----------
+  var others = loadJSON(OTHERS_KEY, {}) || {};
+  function saveOthers() { saveJSON(OTHERS_KEY, others); }
+  function otherList() {
+    var a = [];
+    for (var k in others) if (others.hasOwnProperty(k) && k !== device.id) a.push(others[k]);
+    a.sort(function (x, y) { return x.name < y.name ? -1 : x.name > y.name ? 1 : 0; });
+    return a;
+  }
+  function combinedTally() {
+    var t = loadTally(), list = otherList(), out = blankTally();
+    out.ballots = t.ballots;
+    for (var i = 0; i < RACES.length; i++) {
+      var id = RACES[i].id;
+      for (var j = 0; j < out.races[id].length; j++) out.races[id][j] = t.races[id][j];
+    }
+    for (var n = 0; n < list.length; n++) {
+      out.ballots += list[n].ballots;
+      for (var r = 0; r < RACES.length; r++) {
+        var rid = RACES[r].id;
+        for (var c2 = 0; c2 < out.races[rid].length; c2++) out.races[rid][c2] += list[n].t[r][c2];
+      }
+    }
+    return out;
+  }
+
+  // ---------- Google Sheet push (JSONP, works on iOS 12) ----------
+  var jsonpSeq = 0, pushing = false, pushAgain = false;
+  var sent = loadJSON(SENT_KEY, null);
+  function sendRecord(rec, cb) {
+    var name = "mbcb" + (++jsonpSeq) + "_" + new Date().getTime();
+    var s = document.createElement("script"), done = false, timer;
+    function finish(err) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      try { delete window[name]; } catch (e) { window[name] = undefined; }
+      if (s.parentNode) s.parentNode.removeChild(s);
+      cb(err);
+    }
+    window[name] = function (res) { finish(res && res.ok ? null : ((res && res.error) || "The Sheet did not accept the results.")); };
+    s.onerror = function () { finish("Could not reach the Google Sheet."); };
+    timer = setTimeout(function () { finish("The Google Sheet took too long to answer."); }, 20000);
+    var payload = { v: 1, id: rec.id, name: rec.name, ballots: rec.ballots, t: rec.t };
+    s.src = SHEET_URL + (SHEET_URL.indexOf("?") === -1 ? "?" : "&") + "callback=" + name + "&data=" + encodeURIComponent(JSON.stringify(payload));
+    document.body.appendChild(s);
+  }
+  function pushAll() {
+    if (!SHEET_URL) { paintSync(); return; }
+    if (pushing) { pushAgain = true; return; }
+    if (navigator.onLine === false) { sent = { ok: false, at: new Date().getTime(), msg: "No Wi-Fi right now. Results are safe on this iPad and will send later." }; saveJSON(SENT_KEY, sent); paintSync(); return; }
+    pushing = true; pushAgain = false;
+    var queue = [myRecord()].concat(otherList()), count = queue.length;
+    paintSync("Sending to Google Sheet…");
+    (function next() {
+      if (!queue.length) {
+        pushing = false;
+        sent = { ok: true, at: new Date().getTime(), msg: "Sent " + count + " iPad" + (count === 1 ? "" : "s") + " to Google Sheet." };
+        saveJSON(SENT_KEY, sent); paintSync();
+        if (pushAgain) pushAll();
+        return;
+      }
+      sendRecord(queue.shift(), function (err) {
+        if (err) {
+          pushing = false;
+          sent = { ok: false, at: new Date().getTime(), msg: err + " Results are safe on this iPad." };
+          saveJSON(SENT_KEY, sent); paintSync();
+          return;
+        }
+        next();
+      });
+    })();
+  }
+  function timeText(ms) {
+    var d = new Date(ms), h = d.getHours(), m = d.getMinutes();
+    return (h % 12 || 12) + ":" + (m < 10 ? "0" : "") + m + (h < 12 ? " AM" : " PM");
+  }
+  function paintSync(busy) {
+    var line = $("syncLine"), btn = $("btnSend");
+    if (!SHEET_URL) {
+      line.innerHTML = "Google Sheet is not set up yet. Results are saved on this iPad.";
+      btn.hidden = true; return;
+    }
+    btn.hidden = false;
+    btn.disabled = !!busy;
+    if (busy) { line.textContent = busy; return; }
+    if (!sent) { line.textContent = "Not sent to Google Sheet yet."; return; }
+    line.innerHTML = '<span class="' + (sent.ok ? "good" : "bad") + '">' + esc(sent.msg) + '</span> (' + timeText(sent.at) + ')';
+  }
+
+  // ---------- teacher screens ----------
+  $("btnTeacher").addEventListener("click", function () { $("pinInput").value = ""; $("pinErr").textContent = ""; show("scrPin"); });
+  $("btnPinCancel").addEventListener("click", goStart);
+  function tryPin() {
+    if ($("pinInput").value === TEACHER_PIN) { openResults(); }
+    else { $("pinErr").textContent = "That PIN is not correct."; $("pinInput").value = ""; }
+  }
+  $("btnPinGo").addEventListener("click", tryPin);
+  $("pinInput").addEventListener("keydown", function (e) { if (e.keyCode === 13) tryPin(); });
+
+  function openResults() {
+    $("devName").value = device.name;
+    $("pasteBox").value = ""; $("pasteMsg").textContent = "";
+    setTab("mine");
+    buildResults();
+    show("scrResults");
+    pushAll();
+  }
+
+  function renderTally(t) {
+    var h = [];
+    for (var i = 0; i < RACES.length; i++) {
+      var r = RACES[i], counts = t.races[r.id], max = 0, total = 0;
+      for (var j = 0; j < counts.length; j++) { total += counts[j]; if (counts[j] > max) max = counts[j]; }
+      var label = r.prop ? r.title : r.title + (r.sub ? " – " + r.sub.split(" · ")[0] : "");
+      h.push('<div class="res-race"><h3>' + esc(label) + '</h3>');
+      for (var k = 0; k < counts.length; k++) {
+        var pct = total ? Math.round(counts[k] * 100 / total) : 0;
+        var lead = max > 0 && counts[k] === max;
+        h.push('<div class="res-row' + (lead ? ' lead' : '') + '"><div class="res-top"><span>' + esc(candLabel(r.cands[k])) +
+          (r.cands[k].p ? ' <span style="color:var(--muted);font-weight:400">(' + esc(r.cands[k].p) + ')</span>' : '') +
+          '</span><span class="n">' + counts[k] + ' · ' + pct + '%</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>');
+      }
+      h.push('</div>');
+    }
+    return h.join("");
+  }
+
+  function buildResults() {
+    var t = loadTally();
+    $("resTotal").textContent = deviceName() + ": " + t.ballots + " ballot" + (t.ballots === 1 ? "" : "s") + " cast";
+    $("resBody").innerHTML = renderTally(t);
+    $("resText").value = CODE_PREFIX + JSON.stringify(myRecord());
+
+    var list = otherList(), h = [];
+    h.push('<div class="list-h">iPads in the combined total</div>');
+    h.push('<div class="ipad-row"><span><strong>' + esc(deviceName()) + '</strong> (this iPad) · ' + t.ballots + ' ballots</span><span class="x"></span></div>');
+    for (var i = 0; i < list.length; i++) {
+      h.push('<div class="ipad-row"><span><strong>' + esc(list[i].name) + '</strong> · ' + list[i].ballots + ' ballots</span>' +
+        '<span class="x"><button type="button" data-remove="' + esc(list[i].id) + '">Remove</button></span></div>');
+    }
+    $("ipadList").innerHTML = h.join("");
+    var all = combinedTally(), n = list.length + 1;
+    $("allTotal").textContent = "All " + n + " iPad" + (n === 1 ? "" : "s") + ": " + all.ballots + " ballot" + (all.ballots === 1 ? "" : "s") + " cast";
+    $("allBody").innerHTML = renderTally(all);
+    $("clearBox").hidden = true;
+    paintSync();
+  }
+
+  function setTab(which) {
+    $("tabMine").className = which === "mine" ? "tab on" : "tab";
+    $("tabAll").className = which === "all" ? "tab on" : "tab";
+    $("paneMine").hidden = which !== "mine";
+    $("paneAll").hidden = which !== "all";
+  }
+  $("tabMine").addEventListener("click", function () { setTab("mine"); });
+  $("tabAll").addEventListener("click", function () { setTab("all"); });
+
+  function saveName() {
+    var v = $("devName").value.replace(/^\s+|\s+$/g, "");
+    if (v === device.name) return;
+    device.name = v; saveJSON(DEVICE_KEY, device);
+    buildResults(); pushAll();
+  }
+  $("devName").addEventListener("change", saveName);
+  $("devName").addEventListener("blur", saveName);
+
+  $("btnSend").addEventListener("click", pushAll);
+
+  $("btnAdd").addEventListener("click", function () {
+    var msg = $("pasteMsg"), rec = parseCode($("pasteBox").value);
+    msg.className = "err";
+    if (!rec) { msg.textContent = "That is not a results code from this ballot. Copy the whole code from the other iPad and try again."; return; }
+    if (rec.id === device.id) { msg.textContent = "That code is from this iPad. Its votes are already included."; return; }
+    var replaced = others.hasOwnProperty(rec.id);
+    others[rec.id] = rec; saveOthers();
+    $("pasteBox").value = "";
+    buildResults();
+    msg.className = "err ok-msg";
+    msg.textContent = (replaced ? "Updated " : "Added ") + rec.name + " (" + rec.ballots + " ballots).";
+    pushAll();
+  });
+  $("ipadList").addEventListener("click", function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute("data-remove");
+    if (!id) return;
+    delete others[id]; saveOthers(); buildResults();
+    $("pasteMsg").textContent = "";
+  });
+
+  function selectCode() {
+    var ta = $("resText");
+    ta.removeAttribute("readonly"); ta.focus(); ta.setSelectionRange(0, ta.value.length);
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    ta.setAttribute("readonly", "readonly");
+    return ok;
+  }
+  $("btnCopy").addEventListener("click", function () {
+    var btn = this, text = $("resText").value;
+    function fallback() { btn.textContent = selectCode() ? "Copied" : "Code selected. Tap Copy in the menu."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { btn.textContent = "Copied"; }, fallback);
+    } else fallback();
+  });
+  $("btnShare").addEventListener("click", function () {
+    var btn = this, text = $("resText").value;
+    if (navigator.share) {
+      navigator.share({ title: "Mock ballot results: " + deviceName(), text: text }).then(function () {}, function () {});
+    } else {
+      btn.textContent = selectCode() ? "Sharing isn't available. Code copied instead." : "Sharing isn't available. Code selected; tap Copy.";
+    }
+  });
+
+  $("btnResBack").addEventListener("click", goStart);
+  $("btnClear").addEventListener("click", function () { $("clearBox").hidden = false; });
+  $("btnClearNo").addEventListener("click", function () { $("clearBox").hidden = true; });
+  $("btnClearYes").addEventListener("click", function () {
+    memStore = blankTally();
+    saveTally(blankTally());
+    others = {}; saveOthers();
+    buildResults();
+  });
+
+  goStart();
+})();
+</script>
+
+</body></html>
